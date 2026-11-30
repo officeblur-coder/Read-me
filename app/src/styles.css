@@ -319,7 +319,7 @@ h1,h2,h3,h4{margin:0;font-weight:700;text-wrap:balance}
   .cart-sheet .cp{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
   @keyframes up{from{transform:translate(-50%,40%);opacity:.3}}
 }
-@media (min-width:1100px){.tb-cart{display:none}.cart-sheet{display:none}}
+@media (min-width:1100px){.tb-cart{display:none}.cart-sheet:not(.rw-sheet){display:none}}
 @media (max-width:860px){
   .tb-in{flex-wrap:wrap;gap:10px}
   .tb-mode{order:3;flex:1}
