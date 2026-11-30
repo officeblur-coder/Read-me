@@ -131,6 +131,7 @@ const XF = 0.8;                       // cross-fade between scenes
 const SCENES = [
   { type: "intro", dur: 6 },
   { type: "festive" },
+  { type: "xmas" },
   { type: "trio", cat: "mic-dejun", ids: ["mic-dejun-englezesc", "bruschete", "iaurt-oua-posate"] },
   { type: "hero", id: "ciolan-varza-rosie", badge: "Noutate · Új · New" },
   { type: "hero", id: "sarmale", badge: "Rețeta casei · Házi recept" },
@@ -149,13 +150,14 @@ const SCENES = [
   { type: "hero", id: "pastrav", badge: "Cuptor pe cărbune · Faszén" },
   { type: "trio", cat: "salate", ids: ["salata-halloumi", "camembert", "salata-pui"] },
   { type: "festive" },
+  { type: "xmas" },
   { type: "trio", cat: "desert", ids: ["papanas", "somloi", "cinnamon-rolls"] },
   { type: "trio", cat: "desert", ids: ["lapte-pasare", "clatite", "panna-cotta"] },
   { type: "trio", cat: "cocktails", ids: ["aperol", "hugo", "limoncello"] },
   { type: "trio", cat: "limonade", ids: ["limonada-capsuni", "limonada-soc", "apple-pie"] },
   { type: "outro", dur: 8 }
 ];
-SCENES.forEach(s => { s.dur = s.dur || (s.type === "festive" ? 9.5 : s.type === "hero" ? 6.6 : 7.4); });
+SCENES.forEach(s => { s.dur = s.dur || (s.type === "festive" ? 9.5 : s.type === "xmas" ? 8.5 : s.type === "hero" ? 6.6 : 7.4); });
 let acc = 0; SCENES.forEach(s => { s.start = acc; acc += s.dur - XF; });
 const TOTAL = acc + XF;               // loops seamlessly: outro fades into intro
 window.LYRA_TV_TOTAL = TOTAL;
@@ -183,6 +185,17 @@ function heroHTML(s) {
       <div class="rule r"></div>
       <div class="pricebox r"><div class="price">${fmt(it.p)}<small>LEI</small></div>${it.w ? `<div class="weight">${esc(it.w)}</div>` : ""}</div>
     </div>`;
+}
+function xmasHTML(s) {
+  const D = [["craciun-ciolan", "Ciolan cu varză călită", "500 / 200 / 100 g", 72],
+             ["craciun-vinete", "Vinete cu maioneză", "500 g · 4–5 persoane", 40],
+             ["craciun-ciorba-burta", "Ciorbă de burtă", "400 g burtă / 1200 g · 4–5 pers.", 100]];
+  return `<div class="trio-bg" style="background-image:url(${BG("craciun-ciolan")})"></div><div class="fest-glow"></div>
+    ${[[60,300],[1850,290],[330,330],[1560,335],[1866,620],[34,640],[960,340],[1460,70],[400,60],[30,980],[1880,985],[760,330]].map(([x, y], k) => `<div class="tw" style="left:${x}px;top:${y}px;width:${22 + (k % 3) * 10}px;height:${22 + (k % 3) * 10}px">${STAR}</div>`).join("")}
+    <div class="trio-head" style="top:96px"><div class="eyebrow r" style="margin-bottom:14px">Crăciun &amp; Revelion · Livrate de Lyra</div><div class="t gold-t r" style="font-style:italic">Bucate de sărbători</div><div class="s r">Ünnepi fogások · Holiday dishes</div></div>
+    <div class="cards" style="bottom:130px">${D.map(([im, n, w, pr]) => `<div class="card r" style="border:2px solid rgba(216,180,106,.85);box-shadow:0 40px 80px rgba(0,0,0,.55),0 0 50px rgba(216,180,106,.25)"><div class="ci" style="height:400px"><img src="${IMG(im)}" alt=""></div>
+      <div class="cb" style="height:150px"><div><div class="cn">${esc(n)}</div><div class="cs" style="font-family:var(--sans);font-style:normal;font-size:19px">${esc(w)}</div></div><div class="price">${pr}<small>LEI</small></div></div></div>`).join("")}</div>
+    <div class="abs r" style="left:0;right:0;bottom:70px;text-align:center;font-size:24px;color:var(--text)">Comenzi <b style="color:var(--gold2)">0751 585 105</b> · lyrasdelivery.ro · Crăciun <b style="color:var(--gold2)">2–22 dec.</b> · Revelion <b style="color:var(--gold2)">2–29 dec.</b> · Prețurile includ ambalajul</div>`;
 }
 function trioHTML(s) {
   const t = s.title || [catName(s.cat, 0), `${catName(s.cat, 2)} · ${catName(s.cat, 1)}`];
@@ -235,7 +248,7 @@ const outroHTML = () => `<div class="backdrop" style="background-image:url(${BG(
 SCENES.forEach((s, i) => {
   const el = document.createElement("div"); el.className = "scene " + s.type;
   if (s.feat) el.classList.add("feat");
-  el.innerHTML = s.type === "festive" ? festiveHTML(s) : s.type === "hero" ? heroHTML(s) : s.type === "trio" ? trioHTML(s) : s.type === "intro" ? introHTML() : outroHTML();
+  el.innerHTML = s.type === "festive" ? festiveHTML(s) : s.type === "xmas" ? xmasHTML(s) : s.type === "hero" ? heroHTML(s) : s.type === "trio" ? trioHTML(s) : s.type === "intro" ? introHTML() : outroHTML();
   stage.appendChild(el); s.el = el; s.reveal = [...el.querySelectorAll(".r")];
   s.img = el.querySelector(".fframe img, .photo img, .frame img"); s.cards = [...el.querySelectorAll(".card img")];
   s.welcome = [...el.querySelectorAll(".welcome span, .bye span")]; s.tw = [...el.querySelectorAll(".tw")];
