@@ -22,8 +22,12 @@ function kz_data_dir(): string {
 function kz_db(): PDO {
   static $db = null;
   if ($db) return $db;
-  $db = new PDO('sqlite:' . kz_data_dir() . '/stats.sqlite', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
-  $db->exec('PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA busy_timeout=3000;');
+  $file = kz_data_dir() . '/stats.sqlite'; $fresh = !file_exists($file);
+  // wait for other writers instead of failing (several visitors write at the same moment)
+  $db = new PDO('sqlite:' . $file, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, PDO::ATTR_TIMEOUT => 8]);
+  $db->exec('PRAGMA busy_timeout=8000');
+  if ($fresh || $db->query('PRAGMA journal_mode')->fetchColumn() !== 'wal') { try { $db->exec('PRAGMA journal_mode=WAL'); } catch (Throwable $e) { /* another request is switching it */ } }
+  $db->exec('PRAGMA synchronous=NORMAL');
   $db->exec("CREATE TABLE IF NOT EXISTS events (
       id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, day TEXT NOT NULL, vid TEXT NOT NULL, sid TEXT NOT NULL, type TEXT NOT NULL,
       path TEXT, title TEXT, name TEXT, value TEXT, ref TEXT, src TEXT, medium TEXT, campaign TEXT,

@@ -5,7 +5,13 @@ Adresa: **https://www.kitzalpen.at/admin/**. Rulează pe hostingul cyber_Folks, 
 ## Prima pornire
 1. Urcă arhiva site-ului ca de obicei. Folderele `admin/` și `stats/` sunt incluse.
 2. Deschide `/admin/` și creează contul: cheia de configurare (din `admin/config.php`, primită separat), utilizator și parolă de minimum 10 caractere.
-3. După creare, cheia nu mai poate face nimic: contul există deja. Parola se schimbă din fila „Cont”.
+3. După creare, cheia nu mai poate face nimic: contul există deja.
+
+## Utilizatori (maximum 3, conectați în același timp)
+- Primul cont creat este **administrator**. Din fila „Cont” poate adăuga încă 2 utilizatori, le poate schimba parola sau îi poate șterge.
+- Fiecare utilizator își schimbă singur parola din fila „Cont”.
+- Toți pot fi conectați deodată, fiecare din browserul sau telefonul lui.
+- Un utilizator șters este deconectat imediat.
 
 ## Ce arată
 - **Live** (se actualizează la 5 secunde):

@@ -4,34 +4,51 @@ declare(strict_types=1);
 define('KZ_STATS', 1);
 require __DIR__ . '/auth.php';
 
-$err = ''; $acc = kz_account(); $act = $_POST['act'] ?? ($_GET['act'] ?? '');
+$err = ''; $ok = ''; $users = kz_users(); $acc = $users ? true : false; $act = $_POST['act'] ?? ($_GET['act'] ?? '');
+$login = function (string $u) { session_regenerate_id(true); $_SESSION['kz_user'] = $u; $_SESSION['kz_ua'] = hash('sha256', $_SERVER['HTTP_USER_AGENT'] ?? ''); header('Location: ./'); exit; };
+$validUser = fn($u) => (bool) preg_match('/^[A-Za-z0-9._@-]{3,40}$/', $u);
 if ($act === 'logout') { $_SESSION = []; session_destroy(); header('Location: ./'); exit; }
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !hash_equals(kz_csrf(), (string) ($_POST['csrf'] ?? ''))) { $err = 'Sesiunea a expirat. Încercați din nou.'; $act = ''; }
 if (!$acc && $act === 'setup') {
   $u = trim((string) ($_POST['user'] ?? '')); $p = (string) ($_POST['pass'] ?? '');
   if (KZ_SETUP_KEY === '' || !hash_equals(KZ_SETUP_KEY, trim((string) ($_POST['key'] ?? '')))) $err = 'Cheia de configurare nu este corectă.';
-  elseif (!preg_match('/^[A-Za-z0-9._@-]{3,40}$/', $u)) $err = 'Utilizator: 3–40 caractere (litere, cifre, . _ - @).';
+  elseif (!$validUser($u)) $err = 'Utilizator: 3–40 caractere (litere, cifre, . _ - @).';
   elseif (strlen($p) < 10) $err = 'Parola trebuie să aibă cel puțin 10 caractere.';
   elseif ($p !== (string) ($_POST['pass2'] ?? '')) $err = 'Parolele nu coincid.';
-  else {
-    file_put_contents(kz_account_file(), json_encode(['user' => $u, 'hash' => password_hash($p, PASSWORD_DEFAULT), 'created' => date('c')]), LOCK_EX);
-    @chmod(kz_account_file(), 0600);
-    session_regenerate_id(true); $_SESSION['kz_user'] = $u; $_SESSION['kz_ua'] = hash('sha256', $_SERVER['HTTP_USER_AGENT'] ?? '');
-    header('Location: ./'); exit;
-  }
+  else { kz_save_users([['user' => $u, 'hash' => password_hash($p, PASSWORD_DEFAULT), 'role' => 'admin', 'created' => date('c')]]); $login($u); }
 }
 if ($acc && $act === 'login') {
+  $i = kz_find($users, trim((string) ($_POST['user'] ?? '')));
   if (kz_throttled()) $err = 'Prea multe încercări. Așteptați 15 minute.';
-  elseif (hash_equals($acc['user'], trim((string) ($_POST['user'] ?? ''))) && password_verify((string) ($_POST['pass'] ?? ''), $acc['hash'])) {
-    session_regenerate_id(true); $_SESSION['kz_user'] = $acc['user']; $_SESSION['kz_ua'] = hash('sha256', $_SERVER['HTTP_USER_AGENT'] ?? '');
-    header('Location: ./'); exit;
-  } else { kz_throttled(true); usleep(600000); $err = 'Utilizator sau parolă greșită.'; }
+  elseif ($i !== null && password_verify((string) ($_POST['pass'] ?? ''), $users[$i]['hash'])) $login($users[$i]['user']);
+  else { kz_throttled(true); usleep(600000); $err = 'Utilizator sau parolă greșită.'; }
 }
-if ($acc && $act === 'password' && kz_logged_in()) {
-  $p = (string) ($_POST['pass'] ?? '');
-  if (!password_verify((string) ($_POST['old'] ?? ''), $acc['hash'])) $err = 'Parola actuală nu este corectă.';
-  elseif (strlen($p) < 10 || $p !== (string) ($_POST['pass2'] ?? '')) $err = 'Parola nouă: minimum 10 caractere, de două ori la fel.';
-  else { $acc['hash'] = password_hash($p, PASSWORD_DEFAULT); file_put_contents(kz_account_file(), json_encode($acc), LOCK_EX); $err = 'Parola a fost schimbată.'; }
+if ($acc && kz_logged_in()) {
+  $me = kz_find($users, $_SESSION['kz_user']);
+  if ($act === 'password') {
+    $p = (string) ($_POST['pass'] ?? '');
+    if (!password_verify((string) ($_POST['old'] ?? ''), $users[$me]['hash'])) $err = 'Parola actuală nu este corectă.';
+    elseif (strlen($p) < 10 || $p !== (string) ($_POST['pass2'] ?? '')) $err = 'Parola nouă: minimum 10 caractere, de două ori la fel.';
+    else { $users[$me]['hash'] = password_hash($p, PASSWORD_DEFAULT); kz_save_users($users); $ok = 'Parola a fost schimbată.'; }
+  }
+  if (kz_is_admin() && $act === 'adduser') {
+    $u = trim((string) ($_POST['user'] ?? '')); $p = (string) ($_POST['pass'] ?? '');
+    if (count($users) >= KZ_MAX_USERS) $err = 'Sunt deja ' . KZ_MAX_USERS . ' utilizatori. Ștergeți unul întâi.';
+    elseif (!$validUser($u)) $err = 'Utilizator: 3–40 caractere (litere, cifre, . _ - @).';
+    elseif (kz_find($users, $u) !== null) $err = 'Acest utilizator există deja.';
+    elseif (strlen($p) < 10) $err = 'Parola trebuie să aibă cel puțin 10 caractere.';
+    else { $users[] = ['user' => $u, 'hash' => password_hash($p, PASSWORD_DEFAULT), 'role' => 'user', 'created' => date('c')]; kz_save_users($users); $ok = "Utilizatorul „{$u}” a fost adăugat."; }
+  }
+  if (kz_is_admin() && in_array($act, ['deluser', 'resetpass'], true)) {
+    $i = kz_find($users, (string) ($_POST['user'] ?? ''));
+    if ($i === null || $i === $me) $err = 'Acțiune nepermisă.';
+    elseif ($act === 'deluser') { $name = $users[$i]['user']; array_splice($users, $i, 1); kz_save_users($users); $ok = "Utilizatorul „{$name}” a fost șters."; }
+    else {
+      $p = (string) ($_POST['pass'] ?? '');
+      if (strlen($p) < 10) $err = 'Parola nouă trebuie să aibă cel puțin 10 caractere.';
+      else { $users[$i]['hash'] = password_hash($p, PASSWORD_DEFAULT); kz_save_users($users); $ok = "Parola pentru „{$users[$i]['user']}” a fost schimbată."; }
+    }
+  }
 }
 $csrf = kz_csrf();
 $h = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
@@ -103,6 +120,7 @@ ul{list-style:none;margin:0;padding:0}
 </header>
 <main>
   <?php if ($err): ?><div class="card err" style="margin-bottom:16px"><?= $h($err) ?></div><?php endif; ?>
+  <?php if ($ok): ?><div class="card" style="margin-bottom:16px;color:var(--green)"><?= $h($ok) ?></div><?php endif; ?>
   <!-- LIVE -->
   <section id="tab-live">
     <div class="grid g2">
@@ -145,7 +163,28 @@ ul{list-style:none;margin:0;padding:0}
         <label>Parola nouă (minimum 10 caractere)</label><input name="pass" type="password" required autocomplete="new-password">
         <label>Repetați parola nouă</label><input name="pass2" type="password" required autocomplete="new-password">
         <p style="margin-top:16px"><button class="btn">Salvează</button></p></form>
-      <div class="card"><h2>Sesiune</h2><p>Conectat ca <b><?= $h($_SESSION['kz_user']) ?></b>.</p><p><a class="btn ghost" href="?act=logout">Deconectare</a></p></div>
+      <div class="card"><h2>Sesiune</h2><p>Conectat ca <b><?= $h($_SESSION['kz_user']) ?></b><?= kz_is_admin() ? ' (administrator)' : '' ?>.</p><p class="muted" style="font-size:13px">Până la <?= KZ_MAX_USERS ?> utilizatori pot fi conectați în același timp, fiecare din browserul lui.</p><p><a class="btn ghost" href="?act=logout">Deconectare</a></p></div>
+      <?php if (kz_is_admin()): ?>
+      <div class="card"><h2>Utilizatori (<?= count($users) ?> / <?= KZ_MAX_USERS ?>)</h2>
+        <table><tbody>
+        <?php foreach ($users as $x): ?>
+          <tr><td><b><?= $h($x['user']) ?></b><div class="path"><?= ($x['role'] ?? '') === 'admin' ? 'administrator' : 'utilizator' ?> · din <?= $h(substr((string) ($x['created'] ?? ''), 0, 10)) ?></div></td>
+          <td class="num"><?php if ($x['user'] !== $_SESSION['kz_user']): ?>
+            <form method="post" style="display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><input type="hidden" name="csrf" value="<?= $h($csrf) ?>"><input type="hidden" name="user" value="<?= $h($x['user']) ?>">
+              <input name="pass" type="password" placeholder="parolă nouă" autocomplete="new-password" style="width:150px;padding:8px 10px">
+              <button class="btn ghost" name="act" value="resetpass" style="min-height:38px">Schimbă parola</button>
+              <button class="btn ghost" name="act" value="deluser" style="min-height:38px;color:var(--red)" onclick="return confirm('Ștergeți utilizatorul <?= $h($x['user']) ?>?')">Șterge</button></form>
+          <?php else: ?><span class="muted">(dvs.)</span><?php endif; ?></td></tr>
+        <?php endforeach; ?>
+        </tbody></table>
+        <?php if (count($users) < KZ_MAX_USERS): ?>
+        <form method="post" style="margin-top:16px"><input type="hidden" name="act" value="adduser"><input type="hidden" name="csrf" value="<?= $h($csrf) ?>">
+          <label>Utilizator nou</label><input name="user" required autocomplete="off">
+          <label>Parolă (minimum 10 caractere)</label><input name="pass" type="password" required autocomplete="new-password">
+          <p style="margin-top:14px"><button class="btn">Adaugă utilizator</button></p></form>
+        <?php endif; ?>
+      </div>
+      <?php endif; ?>
     </div>
   </section>
 </main>
@@ -229,6 +268,7 @@ document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click
   if (b.dataset.tab === 'rep') report();
 }));
 document.querySelectorAll('[data-range]').forEach((b) => b.addEventListener('click', () => { range = b.dataset.range; document.querySelectorAll('[data-range]').forEach((x) => x.classList.toggle('on', x === b)); report(); }));
+<?php if (in_array($act, ['adduser','deluser','resetpass','password'], true)): ?>document.querySelector('[data-tab=acc]').click();<?php endif; ?>
 live(); setInterval(() => { if (!document.hidden) live(); }, 5000);
 setInterval(() => { if (!document.hidden && !$('#tab-rep').classList.contains('hide')) report(); }, 60000);
 </script>
