@@ -93,8 +93,9 @@ def page(p):
 <div class=bottom><div class=tag>{H.escape(p['tag'])}</div><h1>{p['h1']}</h1>{sub}{extra}{chips}{foot}{cta}{bar}</div></div>"""
     return f"<!doctype html><html><head><meta charset=utf-8><style>{CSS}</style></head><body>{body}</body></html>"
 
-out=sys.argv[1]; os.makedirs(D+'/html',exist_ok=True)
-only=set(int(x) for x in sys.argv[2:])
-for p in POSTS:
-    if only and p['n'] not in only: continue
-    f=f"{D}/html/{p['n']:02d}_{p['date']}.html"; open(f,'w').write(page(p)); print(f)
+if __name__=='__main__':
+    out=sys.argv[1]; os.makedirs(D+'/html',exist_ok=True)
+    only=set(int(x) for x in sys.argv[2:])
+    for p in POSTS:
+        if only and p['n'] not in only: continue
+        f=f"{D}/html/{p['n']:02d}_{p['date']}.html"; open(f,'w').write(page(p)); print(f)
