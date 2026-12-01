@@ -106,5 +106,14 @@
   "note_hu": null,
   "sort": 100,
   "active": true
+ },
+ {
+  "id": "pachete-supe",
+  "name_ro": "Pachete ciorbă & supă · 4/5 persoane",
+  "name_hu": null,
+  "note_ro": "Preț de pachet, pentru toată familia",
+  "note_hu": null,
+  "sort": 15,
+  "active": true
  }
 ]

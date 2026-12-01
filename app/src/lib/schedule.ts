@@ -92,16 +92,16 @@ export function holidaySlotDays(h: Hours, now = Date.now()): SlotDay[] {
 const FULLDAY_MIN = 600;
 export const isFullDay = (iso: string, tz = "Europe/Bucharest") => parts(new Date(iso).getTime(), tz).min === FULLDAY_MIN;
 /** până când trebuie livrată o precomandă: sfârșitul intervalului, sau ora de închidere pentru „pe parcursul zilei” */
-export function slotEnd(iso: string, close = "21:30", tz = "Europe/Bucharest") {
+export function slotEnd(iso: string, close = "21:30", tz = "Europe/Bucharest", mode?: string) {
   const t = new Date(iso).getTime();
   if (!isFullDay(iso, tz)) return t + 3600000;
   const p = parts(t, tz);
-  return zoned(p.y, p.mo, p.d, mins(close, 1290), tz);
+  return zoned(p.y, p.mo, p.d, mode === "ridicare" ? 660 : mins(close, 1290), tz);   // Crăciun / Revelion: ridicare până la 11:00
 }
 /** "13:00–14:00": the one-hour interval that starts at iso; „pe parcursul zilei” la Crăciun / Revelion */
-export function slotRange(iso: string, tz = "Europe/Bucharest") {
+export function slotRange(iso: string, tz = "Europe/Bucharest", mode?: string) {
   const m = parts(new Date(iso).getTime(), tz).min;
-  if (m === FULLDAY_MIN) return "pe parcursul zilei";
+  if (m === FULLDAY_MIN) return mode === "ridicare" ? "ridicare până la 11:00" : "pe parcursul zilei";
   return `${hhmm(m)}–${hhmm((m + 60) % 1440)}`;
 }
 /** "azi", "mâine", "joi 5 nov." */
@@ -111,6 +111,6 @@ export function slotDay(iso: string, tz = "Europe/Bucharest", now = Date.now()) 
   return dayDiff === 0 ? "azi" : dayDiff === 1 ? "mâine" : `${WD[p.dow]} ${p.d} ${MO[p.mo - 1]}`;
 }
 /** "azi, 13:00–14:00", "mâine, 13:00–14:00", "joi 5 nov., 13:00–14:00" */
-export function whenLabel(iso: string, tz = "Europe/Bucharest", now = Date.now()) {
-  return `${slotDay(iso, tz, now)}, ${slotRange(iso, tz)}`;
+export function whenLabel(iso: string, tz = "Europe/Bucharest", now = Date.now(), mode?: string) {
+  return `${slotDay(iso, tz, now)}, ${slotRange(iso, tz, mode)}`;
 }

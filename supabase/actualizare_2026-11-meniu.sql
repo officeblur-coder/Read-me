@@ -234,6 +234,12 @@ create index if not exists orders_status_idx on public.orders(status, created_at
 alter table public.orders add column if not exists scheduled_for timestamptz;
 -- bonusul de bun venit folosit la comandă (lei)
 alter table public.orders add column if not exists welcome_value numeric(8,2) not null default 0;
+-- bacșiș ales de client la finalizare (0 / 5 / 10 / 15 / 20% din produse, după reduceri)
+alter table public.orders add column if not exists tip_pct int not null default 0;
+alter table public.orders add column if not exists tip numeric(8,2) not null default 0;
+-- produse fără reduceri (ex. pachetele de ciorbă) și prețul „de listă” afișat tăiat
+alter table public.items add column if not exists no_discount boolean not null default false;
+alter table public.items add column if not exists old_price numeric(10,2);
 create index if not exists orders_customer_idx on public.orders(customer_id, created_at desc);
 
 create table if not exists public.order_messages (
@@ -350,6 +356,8 @@ declare
   welc     numeric := 0;
   hol      boolean := false;   -- produse de sărbători în coș (19_sarbatori.sql): doar cu precomandă
   wine_n   int := 0;           -- sticle de vin din partea casei (una la fiecare Platou Festiv)
+  tip_p    int := 0;
+  tip_v    numeric := 0;
 begin
   select * into s from public.settings where id = 1;
   select * into cfg from public.rewards_settings where id = 1;
@@ -413,7 +421,7 @@ begin
     else
       -- reducere procentuală din admin (07_discounts.sql), după livrare / ridicare: doar pe prețul produsului, nu pe extra
       -- produsele de sărbători (kind = 'holiday') sunt mereu la preț întreg
-      dpct := case when it.kind = 'holiday' then 0 else public.item_discount_pct(it.id, v_mode) end;
+      dpct := case when it.kind = 'holiday' or coalesce(it.no_discount, false) then 0 else public.item_discount_pct(it.id, v_mode) end;
       if dpct > 0 then old_unit := unit; unit := round(unit * (100 - dpct) / 100.0, 2); end if;
       for ex_id in select jsonb_array_elements_text(coalesce(line->'extras','[]')) loop
         select * into ex from public.items where id = ex_id and active and available;
@@ -434,7 +442,7 @@ begin
       'extras', ex_arr, 'note', left(coalesce(line->>'note',''), 200), 'pack', lpack, 'sgr', lsgr,
       'promo', case when is_promo then pr.title end,
       'disc_pct', case when dpct > 0 then dpct end, 'old_unit', old_unit, 'giftcard', case when is_gc then true end,
-      'holiday', case when it.kind = 'holiday' then true end);
+      'fullprice', case when it.kind = 'holiday' or coalesce(it.no_discount, false) then true end);   -- fără coduri promoționale
   end loop;
   fsub := sub - gc_sum;
   -- vinul din partea casei: o sticlă la fiecare Platou Festiv, gratuit
@@ -455,10 +463,10 @@ begin
       -- codul nu se cumulează cu reducerile pe produse: se aplică doar produselor fără reducere
       if pc.category_id is null then
         select round(coalesce(sum((l->>'unit')::numeric * (l->>'qty')::int), 0) * pc.percent / 100.0, 2) into disc
-          from jsonb_array_elements(lines) l where l->>'disc_pct' is null and l->>'giftcard' is null and l->>'holiday' is null;
+          from jsonb_array_elements(lines) l where l->>'disc_pct' is null and l->>'giftcard' is null and l->>'fullprice' is null;
       else
         select round(coalesce(sum((l->>'unit')::numeric * (l->>'qty')::int), 0) * pc.percent / 100.0, 2) into disc
-          from jsonb_array_elements(lines) l where l->>'category' = pc.category_id and l->>'promo' is null and l->>'disc_pct' is null and l->>'holiday' is null;
+          from jsonb_array_elements(lines) l where l->>'category' = pc.category_id and l->>'promo' is null and l->>'disc_pct' is null and l->>'fullprice' is null;
       end if;
       disc_lbl := pc.label;
     end if;
@@ -524,15 +532,20 @@ begin
   earn  := case when coalesce(cfg.enabled, false) then floor(rbase)::int else 0 end;
 
   total := greatest(sub - disc - pts_val - welc + fee, 0) + pack + sgr;
+  -- bacșiș (opțional): procent din produse, după reduceri
+  tip_p := coalesce(nullif(p->>'tip_pct', '')::int, 0);
+  if tip_p not in (0, 5, 10, 15, 20) then raise exception 'Bacșișul poate fi 0, 5, 10, 15 sau 20%%.' using errcode = 'P0001'; end if;
+  tip_v := round(greatest(sub - disc - pts_val - welc, 0) * tip_p / 100.0, 2);
+  total := total + tip_v;
 
   insert into public.orders(customer_id, name, phone, email, address, mode, payment, note, items, allergies,
     subtotal, discount, discount_label, points_used, points_value, delivery_fee, packaging, sgr, total, points_earned, source,
-    reward_tier, reward_base, voucher_id, lat, lng, zone_name, scheduled_for, welcome_value)
+    reward_tier, reward_base, voucher_id, lat, lng, zone_name, scheduled_for, welcome_value, tip_pct, tip)
   values (cust.id, left(trim(p->>'name'),80), left(trim(p->>'phone'),30), coalesce(nullif(trim(p->>'email'),''), cust.email),
     case when v_mode = 'livrare' then left(trim(p->>'address'),200) else 'Ridicare din restaurant' end,
     v_mode, coalesce(p->>'payment','card'), left(p->>'note',300), lines, allg,
     sub, disc, disc_lbl, pts_used, pts_val, fee, pack, sgr, total, earn, left(p->>'source',30),
-    rtier, rbase, vo_id, case when v_mode = 'livrare' then v_lat end, case when v_mode = 'livrare' then v_lng end, zone_nm, v_sched, welc)
+    rtier, rbase, vo_id, case when v_mode = 'livrare' then v_lat end, case when v_mode = 'livrare' then v_lng end, zone_nm, v_sched, welc, tip_p, tip_v)
   returning * into o;
   if welc > 0 then
     update public.customers set welcome_used_at = now(), welcome_order_id = o.id where id = cust.id;
@@ -571,7 +584,7 @@ language sql stable security definer set search_path = public as $$
   select to_jsonb(x) from (
     select o.number, o.status, o.mode, o.address, o.items, o.subtotal, o.discount, o.discount_label,
            o.points_value, o.delivery_fee, o.packaging, o.total, o.points_earned, o.eta_min, o.created_at,
-           o.accepted_at, o.road_at, o.done_at, o.reject_reason, o.rating, o.scheduled_for, o.welcome_value,
+           o.accepted_at, o.road_at, o.done_at, o.reject_reason, o.rating, o.scheduled_for, o.welcome_value, o.tip, o.tip_pct,
            coalesce((select jsonb_agg(jsonb_build_object('body', m.body, 'at', m.created_at) order by m.created_at)
                      from public.order_messages m where m.order_id = o.id), '[]') as messages
     from public.orders o where o.token = p_token
@@ -2393,7 +2406,7 @@ begin
   return (select to_jsonb(x) from (
     select o.number, o.status, o.mode, o.address, o.items, o.subtotal, o.discount, o.discount_label,
            o.points_value, o.delivery_fee, o.packaging, o.sgr, o.total, o.points_earned, o.eta_min, o.created_at,
-           o.accepted_at, o.road_at, o.done_at, o.reject_reason, o.rating, o.scheduled_for, o.welcome_value,
+           o.accepted_at, o.road_at, o.done_at, o.reject_reason, o.rating, o.scheduled_for, o.welcome_value, o.tip, o.tip_pct,
            o.offered_at, o.offer_eta, o.offer_answer, o.cancelled_by, o.payment, o.pay_status, s.offer_window_min as offer_window, s.offer_window_sec, s.offer_timeout, now() as server_now,
            coalesce((select jsonb_agg(jsonb_build_object('body', m.body, 'at', m.created_at) order by m.created_at)
                      from public.order_messages m where m.order_id = o.id), '[]') as messages
@@ -3517,7 +3530,7 @@ begin
     values (new.name, new.phone, case when new.mode = 'livrare' then new.address else 'Ridicare din restaurant' end, new.email, ln, q, new.total,
       'Comandă online', (new.created_at at time zone tz)::date,
       coalesce((new.scheduled_for at time zone tz)::date, (now() at time zone tz)::date),
-      case when public.is_fullday(new.scheduled_for) then 'pe parcursul zilei'
+      case when public.is_fullday(new.scheduled_for) then case when new.mode = 'ridicare' then 'ridicare până la 11:00' else 'pe parcursul zilei' end
            else coalesce(to_char(new.scheduled_for at time zone tz, 'HH24:MI') || '–' || to_char((new.scheduled_for + interval '1 hour') at time zone tz, 'HH24:MI'), '') end,
       trim(both ' ·' from concat_ws(' · ', case when new.mode = 'ridicare' then 'RIDICARE' else 'LIVRARE' end, nullif(new.note, ''),
         case when coalesce(new.discount, 0) > 0 then new.discount_label end)),
@@ -3538,10 +3551,39 @@ create trigger orders_to_platters after insert or update of pay_status, status o
 create or replace function public.order_due(o public.orders) returns timestamptz
 language sql stable set search_path = public as $$
   select case when o.scheduled_for is not null and public.is_fullday(o.scheduled_for)
-              then (((o.scheduled_for at time zone s.tz)::date + s.close_time) at time zone s.tz)
+              -- Crăciun / Revelion: ridicarea până la 11:00, livrarea până la închidere
+              then (((o.scheduled_for at time zone s.tz)::date + case when o.mode = 'ridicare' then time '11:00' else s.close_time end) at time zone s.tz)
               else coalesce(o.scheduled_for + interval '1 hour', o.accepted_at + make_interval(mins => coalesce(o.eta_min, 0))) end
   from public.settings s where s.id = 1;
 $$;
+
+
+-- =====================================================================
+-- Pachete de ciorbă și supă pentru 4–5 persoane (fără reduceri de livrare / ridicare sau coduri; prețul vechi apare tăiat)
+-- Poza, descrierea și alergenii vin de la ciorba originală din meniu.
+-- =====================================================================
+insert into public.categories(id, name_ro, name_hu, note_ro, note_hu, sort, active)
+select 'pachete-supe', 'Pachete ciorbă & supă · 4/5 persoane', 'Leves csomagok · 4/5 fő', 'Preț de pachet, pentru toată familia', null,
+       coalesce((select sort from public.categories where id = 'supe'), 80) - 1, true
+on conflict (id) do nothing;
+
+insert into public.items(id, category_id, name_ro, name_hu, desc_ro, desc_hu, price, old_price, no_discount, grams, image, allergens, tags, packaging, sgr, kind, active, available, sort)
+select v.id, 'pachete-supe', 'Pachet ' || v.name, coalesce('Csomag · ' || s.name_hu, null), s.desc_ro, s.desc_hu, v.price, v.old, true, '4/5 persoane',
+       coalesce(s.image, v.img), coalesce(s.allergens, '{}'), '{}', coalesce(s.packaging, 2), 0, 'dish', true, true, v.sort
+from (values
+  ('pachet-burta', 'burta', 'Ciorbă de burtă', 102, 136, 'burta.jpg', 1),
+  ('pachet-fasole-pita', 'ciorba-pita-ciolan', 'Ciorbă de fasole în pită prăjită', 119, 158, 'ciorba-pita-ciolan.jpg', 2),
+  ('pachet-gulas', 'gulas', 'Supă gulaș', 117, 156, 'gulas.jpg', 3),
+  ('pachet-supa-salata', 'supa-salata', 'Supă de salată verde cu mămăliguță', 162, 216, 'supa-salata.jpg', 4),
+  ('pachet-lascute', 'lascute', 'Ciorbă de lășcuțe cu ciolan', 81, 108, 'lascute.jpg', 5),
+  ('pachet-fasole', 'ciorba-fasole-ciolan', 'Ciorbă de fasole', 96, 128, 'ciorba-fasole-ciolan.jpg', 6),
+  ('pachet-vita', 'ciorba-vita', 'Ciorbă de legume și carne de vită', 102, 136, 'ciorba-vita.jpg', 7),
+  ('pachet-supa-pui', 'supa-pui', 'Supă de pui cu tăiței', 87, 116, 'supa-pui.jpg', 8),
+  ('pachet-supa-crema', 'supa-crema', 'Supă cremă de legume', 87, 116, 'supa-crema.jpg', 9),
+  ('pachet-legume', 'ciorba-legume-supe', 'Ciorbă de legume', 87, 116, 'ciorba-legume-supe.jpg', 10)
+) as v(id, src, name, price, old, img, sort)
+left join public.items s on s.id = v.src
+on conflict (id) do update set no_discount = true, category_id = 'pachete-supe';
 
 
 -- =====================================================================

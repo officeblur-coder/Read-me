@@ -73,13 +73,13 @@ export default function Track() {
   const msgs = pick ? o.messages : o.messages.filter(m => !/e pe drum spre tine|a preluat comanda/i.test(m.body));
   let ring = null, title = "", sub: React.ReactNode = "", offer: React.ReactNode = null;
   const refundNote = o.pay_status === "refunding" || o.pay_status === "refunded";
-  const sched = o.scheduled_for ? whenLabel(o.scheduled_for) : "";
+  const sched = o.scheduled_for ? whenLabel(o.scheduled_for, undefined, undefined, o.mode) : "";
   const later = !!o.scheduled_for && new Date(o.scheduled_for).getTime() - now > 60 * 60000;
   if (o.status === "new" && sched && o.pay_status !== "pending") {
-    ring = <div className="ring wait"><svg viewBox="0 0 184 184"><circle cx="92" cy="92" r={R} style={{ stroke: "var(--surface-3)" }} strokeWidth="10" fill="none" /></svg><div className="c"><b className="num" style={{ fontSize: 23 }}>{slotRange(o.scheduled_for!)}</b><small>{slotDay(o.scheduled_for!)}</small></div></div>;
+    ring = <div className="ring wait"><svg viewBox="0 0 184 184"><circle cx="92" cy="92" r={R} style={{ stroke: "var(--surface-3)" }} strokeWidth="10" fill="none" /></svg><div className="c"><b className="num" style={{ fontSize: 23 }}>{slotRange(o.scheduled_for!, undefined, o.mode)}</b><small>{slotDay(o.scheduled_for!)}</small></div></div>;
     title = "Precomandă trimisă"; sub = <>Ai programat comanda pentru <b>{sched}</b>, plătită online. Restaurantul o confirmă în program și primești confirmarea aici.</>;
   } else if ((st === "prep") && later) {
-    ring = <div className="ring"><svg viewBox="0 0 184 184"><circle cx="92" cy="92" r={R} style={{ stroke: "var(--ok)" }} strokeWidth="10" fill="none" /></svg><div className="c"><b className="num" style={{ fontSize: 23 }}>{slotRange(o.scheduled_for!)}</b><small>{slotDay(o.scheduled_for!)}</small></div></div>;
+    ring = <div className="ring"><svg viewBox="0 0 184 184"><circle cx="92" cy="92" r={R} style={{ stroke: "var(--ok)" }} strokeWidth="10" fill="none" /></svg><div className="c"><b className="num" style={{ fontSize: 23 }}>{slotRange(o.scheduled_for!, undefined, o.mode)}</b><small>{slotDay(o.scheduled_for!)}</small></div></div>;
     title = "Precomandă confirmată"; sub = <>{pick ? "Comanda e gata de ridicat" : "Comanda ajunge"} <b>{sched}</b>{!pick && o.address ? ` · ${o.address}` : ""}</>;
   } else if (o.status === "new" && o.pay_status === "pending") {
     ring = <div className="ring wait"><svg viewBox="0 0 184 184"><circle cx="92" cy="92" r={R} style={{ stroke: "var(--surface-3)" }} strokeWidth="10" fill="none" /><circle cx="92" cy="92" r={R} style={{ stroke: "var(--gold)" }} strokeWidth="10" fill="none" strokeLinecap="round" strokeDasharray={`${CIRC * 0.22} ${CIRC}`} /></svg><div className="c"><b style={{ fontSize: 32 }}>#{o.number}</b><small>plată</small></div></div>;
@@ -165,6 +165,7 @@ export default function Track() {
           {Number(o.packaging) > 0 && <div><span>Ambalaj</span><span className="num">{lei(Number(o.packaging))}</span></div>}
           {Number(o.sgr) > 0 && <div><span>Garanție SGR</span><span className="num">{lei(Number(o.sgr))}</span></div>}
           {!pick && <div><span>Livrare</span><span className="num">{o.delivery_fee ? lei(o.delivery_fee) : "gratuit"}</span></div>}
+          {Number(o.tip) > 0 && <div><span>Bacșiș ({o.tip_pct}%) · mulțumim!</span><span className="num">{lei(Number(o.tip))}</span></div>}
           <div className="tot"><span>Total</span><span className="num">{lei(o.total)}</span></div>
         </div>
         <Link to="/" className="big ghost" style={{ textDecoration: "none" }}>Înapoi la meniu</Link>

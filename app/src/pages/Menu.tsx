@@ -94,6 +94,7 @@ export default function Menu({ source }: { source?: string }) {
   const [form, setForm] = useState<Form>(loadForm);
   const [orderNote, setOrderNote] = useState("");
   const [pay, setPay] = useState<"card" | "cash" | "online">("card");
+  const [tipPct, setTipPct] = useState(0);
   const [redeemWant, setRedeemWant] = useState(0);              // Lyra Rewards points the customer chose to use
   const [voucherItem, setVoucherItem] = useState("");          // dessert picked for the free-dessert voucher
   const [codeInput, setCodeInput] = useState("");
@@ -210,7 +211,7 @@ export default function Menu({ source }: { source?: string }) {
   // voucherul cadou nu are reduceri (nici de livrare, nici de ridicare)
   const isGift = (id: string) => byId[id]?.kind === "gift";
   // cardul cadou și produsele de sărbători sunt mereu la preț întreg
-  const isHolId = (id: string) => byId[id]?.kind === "holiday";
+  const isHolId = (id: string) => byId[id]?.kind === "holiday" || !!byId[id]?.no_discount;   // preț întreg, fără coduri
   const pctOf = (id: string) => (isGift(id) || isHolId(id) ? 0 : dsc.pct[id] || 0);
   // reducerea din admin se aplică doar prețului produsului (nu și extra), exact ca în baza de date
   const baseOf = (it: Item, vi?: number) => cut(fullOf(it, vi), pctOf(it.id));
@@ -283,7 +284,9 @@ export default function Menu({ source }: { source?: string }) {
   const wHas = !!customer && wCredit > 0 && !customer.welcome_used_at;
   const wOk = wHas && fsub >= wMin && disc === 0;
   const welc = wOk && useWelcome ? Math.min(wCredit, Math.max(0, fsub - disc - ptsVal)) : 0;
-  const total = Math.max(0, sub - disc - ptsVal - welc + fee) + pack + sgr;
+  // bacșiș opțional: 0 / 5 / 10 / 15 / 20% din produse, după reduceri (ca în place_order)
+  const tip = Math.round(Math.max(0, sub - disc - ptsVal - welc) * tipPct) / 100;
+  const total = Math.max(0, sub - disc - ptsVal - welc + fee) + pack + sgr + tip;
   const earn = rwOn ? Math.floor(Math.max(0, fsub - disc - ptsVal - welc)) : 0;
   const count = validCart.reduce((s, l) => s + l.qty, 0);
   const qtyOf = (id: string) => validCart.filter(l => l.id === id && !l.promo).reduce((s, l) => s + l.qty, 0);
@@ -391,6 +394,7 @@ export default function Menu({ source }: { source?: string }) {
         lat: mode === "livrare" && geo ? geo.lat : null, lng: mode === "livrare" && geo ? geo.lng : null,
         scheduled_for: whenEff === "later" && slot ? slot.iso : null,
         use_welcome: welc > 0,
+        tip_pct: tipPct,
         note: orderNote, code: code?.code || "", redeem_points: plan.points,
         voucher_id: voucherPick && !hasHol ? voucher!.id : null, voucher_item: (!hasHol && voucherPick) || null,
         source: source || new URLSearchParams(rloc.search).get("s") || "site",
@@ -405,7 +409,7 @@ export default function Menu({ source }: { source?: string }) {
     if (customer && form.address && !customer.addresses?.includes(form.address)) {
       supabase.from("customers").update({ addresses: [form.address, ...(customer.addresses || [])].slice(0, 5), phone: customer.phone || form.phone, name: customer.name || form.name }).eq("id", customer.id).then(() => {});
     }
-    setCart([]); setCartOpen(false); setStep("cart"); setOrderNote(""); setCode(null); setCodeInput(""); setCodeMsg(""); setRedeemWant(0); setVoucherItem(""); rw.reload(); if (welc > 0) refreshCustomer();
+    setCart([]); setCartOpen(false); setStep("cart"); setOrderNote(""); setTipPct(0); setCode(null); setCodeInput(""); setCodeMsg(""); setRedeemWant(0); setVoucherItem(""); rw.reload(); if (welc > 0) refreshCustomer();
     if (payEff === "online") {   // pagina de plată Stripe; dacă nu pornește, clientul poate plăti din pagina comenzii
       setSending(true);
       const { startPayment } = await import("../lib/pay");
@@ -456,10 +460,10 @@ export default function Menu({ source }: { source?: string }) {
   const buyRow = (it: Item) => {
     const qn = qtyOf(it.id), out = !it.available;
     const full = it.variants?.length ? Math.min(...it.variants.map(v => v.p)) : it.price;
-    const pc = pctOf(it.id), price = cut(full, pc);
+    const pc = pctOf(it.id), price = cut(full, pc), was = pc > 0 ? full : Number(it.old_price) > price ? Number(it.old_price) : 0;
     return (
       <div className="pc-foot">
-        <span className={`price num${pc ? " off" : ""}`}>{it.variants?.length ? <small>{t.from} </small> : null}{lei(price)}{pc > 0 && <s>{lei(full)}</s>}</span>
+        <span className={`price num${was ? " off" : ""}`}>{it.variants?.length ? <small>{t.from} </small> : null}{lei(price)}{was > 0 && <s>{lei(was)}</s>}</span>
         {out ? <button className="addbtn" disabled>{t.out}</button>
           : qn && !it.variants?.length
             ? <span className="qty lg"><button onClick={() => dec(it.id)} aria-label="Mai puțin">−</button><b className="num">{qn}</b><button onClick={e => quickAdd(it, e)} aria-label="Mai mult">+</button></span>
@@ -494,7 +498,7 @@ export default function Menu({ source }: { source?: string }) {
             return (
               <div key={l.key} className="cl">
                 {img ? <img src={img} alt="" /> : <span className="cl-ph"><Icon name="dish" size={22} /></span>}
-                <div className="cl-txt"><b>{nm(it)}</b>{info && <small>{info}</small>}<span className={`num${lineOff(l) ? " off" : ""}`}>{lei(unitOf(l) * l.qty)}{lineOff(l) && <s>{lei((fullOf(it, l.vi) + l.extras.reduce((a, k) => a + (byId[k]?.price || 0), 0)) * l.qty)}</s>}{lineOff(l) && <em className="cl-off">−{pctOf(l.id)}%</em>}</span></div>
+                <div className="cl-txt"><b>{nm(it)}</b>{info && <small>{info}</small>}<span className={`num${lineOff(l) ? " off" : ""}`}>{lei(unitOf(l) * l.qty)}{lineOff(l) && <s>{lei((fullOf(it, l.vi) + l.extras.reduce((a, k) => a + (byId[k]?.price || 0), 0)) * l.qty)}</s>}{!lineOff(l) && Number(it.old_price) > unitOf(l) && <s>{lei(Number(it.old_price) * l.qty)}</s>}{lineOff(l) && <em className="cl-off">−{pctOf(l.id)}%</em>}</span></div>
                 <span className="qty">
                   <button onClick={() => setCart(c => c.flatMap(x => x.key !== l.key ? [x] : x.qty > 1 ? [{ ...x, qty: x.qty - 1 }] : []))} aria-label="Mai puțin">{l.qty === 1 ? "×" : "−"}</button>
                   <b className="num">{l.qty}</b>
@@ -540,8 +544,8 @@ export default function Menu({ source }: { source?: string }) {
         {!canAsap && !hasHol && settings && <p className="sched-note">{openNow ? "Restaurantul nu preia comenzi pentru acum." : `Acum suntem închiși · program ${hoursLabel(settings)}.`}{days.length ? " Poți programa comanda pentru mai târziu." : ""}</p>}
         {whenEff === "later" && day && <div className="sched">
           <div className="sched-days">{days.map(d => <button key={d.key} aria-pressed={d.key === day.key} onClick={() => { setSchedDay(d.key); setSchedAt(""); }}>{d.label}</button>)}</div>
-          {fullDay ? <p className="sched-full">🎄 Livrare <b>pe parcursul zilei</b>, fără oră aleasă.</p> : <div className="sched-slots">{day.slots.map(x => <button key={x.iso} aria-pressed={x.iso === schedAt} onClick={() => setSchedAt(x.iso)}>{x.label}</button>)}</div>}
-          <p className="sched-note">{slot ? <>Comanda ta {mode === "livrare" ? "ajunge" : "e gata de ridicat"} <b>{whenLabel(slot.iso)}</b>.</> : `Alege intervalul ${mode === "livrare" ? "livrării" : "ridicării"}.`}</p>
+          {fullDay ? <p className="sched-full">{mode === "ridicare" ? <>🎄 Ridicare din restaurant <b>până la ora 11:00</b>. Te rugăm să treci după comandă până atunci.</> : <>🎄 Livrare <b>pe parcursul zilei</b>, fără oră aleasă.</>}</p> : <div className="sched-slots">{day.slots.map(x => <button key={x.iso} aria-pressed={x.iso === schedAt} onClick={() => setSchedAt(x.iso)}>{x.label}</button>)}</div>}
+          <p className="sched-note">{slot ? <>Comanda ta {mode === "livrare" ? "ajunge" : "e gata de ridicat"} <b>{whenLabel(slot.iso, undefined, undefined, mode)}</b>.</> : `Alege intervalul ${mode === "livrare" ? "livrării" : "ridicării"}.`}</p>
         </div>}
         <p className="cp-lbl">Datele tale</p>
         <div className="fields">
@@ -603,6 +607,9 @@ export default function Menu({ source }: { source?: string }) {
         {onlineOnly && <p className="muted" style={{ fontSize: 12, margin: "6px 2px 0" }}><b>{whenEff === "later" ? "Precomenzile se plătesc online, cu cardul." : `În zona ${zone?.name} plata se face doar online, cu cardul.`}</b></p>}
         {zoneOnline && !settings?.online_pay_on && <p className="err" style={{ fontSize: 12, margin: "6px 2px 0" }}>Plata online nu este disponibilă acum, așa că nu putem livra în această zonă. Poți alege ridicarea din restaurant.</p>}
         {payEff === "online" && <p className="muted" style={{ fontSize: 12, margin: "6px 2px 0" }}>După „Trimite comanda” te ducem pe pagina securizată de plată. Comanda ajunge la restaurant după plată.</p>}
+        <p className="cp-lbl">Bacșiș pentru echipă <i className="tip-opt">opțional</i></p>
+        <div className="tipgrid">{[0, 5, 10, 15, 20].map(n => <button key={n} aria-pressed={tipPct === n} onClick={() => setTipPct(n)}>
+          <b>{n === 0 ? "Fără" : `${n}%`}</b>{n > 0 && <small>{lei(Math.round(Math.max(0, sub - disc - ptsVal - welc) * n) / 100)}</small>}</button>)}</div>
         <div className="codebar">
           <input value={codeInput} onChange={e => setCodeInput(e.target.value)} placeholder="Cod promoțional" aria-label="Cod promoțional" />
           <button onClick={applyCode}>Aplică</button>
@@ -617,6 +624,7 @@ export default function Menu({ source }: { source?: string }) {
           {pack > 0 && <div><span>Ambalaj</span><span className="num">{lei(pack)}</span></div>}
           {sgr > 0 && <div><span>Garanție SGR</span><span className="num">{lei(sgr)}</span></div>}
           {mode === "livrare" && <div><span>Livrare{zone ? ` · ${zone.name}` : ""}</span><span className="num">{!feeKnown ? "după adresă" : fee ? lei(fee) : "gratuit"}</span></div>}
+          {tip > 0 && <div><span>Bacșiș ({tipPct}%) · mulțumim! 🙏</span><span className="num">{lei(tip)}</span></div>}
           <div className="tot"><span>Total</span><span className="num">{lei(total)}</span></div>
           {rwOn && (customer || form.email.includes("@")) && earn > 0 && <div className="earn"><span>Câștigi la livrare</span><span className="num">+{earn} puncte · {lei(Math.floor(earn * vppOf(rw.cfg, customer ? tierN : 1) * 100) / 100)}</span></div>}
           {rwOn && customer && (() => {
@@ -678,7 +686,7 @@ export default function Menu({ source }: { source?: string }) {
                 <span className="xm-kick">{L ? "KARÁCSONY & SZILVESZTER A LYRÁTÓL" : "CRĂCIUN & REVELION DE LA LYRA"}</span>
                 <h2>{L ? "Ünnepi asztal, házhoz szállítva" : "Masa de sărbători, livrată de Lyra"}</h2>
                 <p>{L ? `Rendelés az ünnepekre és decemberre · szállítás: december 3–22., 24. és 27–31.` : `Comenzi pentru sărbători și pentru luna decembrie · livrăm ${holDays}`}</p>
-                <div className="xm-rules"><span>🎄 {L ? "Karácsony (24.): rendelés dec. 22-ig" : "Crăciun (24 dec.): comenzi până pe 22"}</span><span>🥂 {L ? "Szilveszter (31.): rendelés dec. 29-ig" : "Revelion (31 dec.): comenzi până pe 29"}</span><span>⏱ {L ? "Előrendelés min. 24 órával" : "Precomandă minimum 24 de ore"}</span><span>💳 {L ? "Csak online fizetés" : "Plată exclusiv online"}</span></div>
+                <div className="xm-rules"><span>🎄 {L ? "Karácsony (24.): rendelés dec. 22-ig" : "Crăciun (24 dec.): comenzi până pe 22"}</span><span>🥂 {L ? "Szilveszter (31.): rendelés dec. 29-ig" : "Revelion (31 dec.): comenzi până pe 29"}</span><span>🛍 {L ? "Elvitel dec. 24. és 31.: 11:00-ig" : "Ridicare 24 și 31 dec.: până la 11:00"}</span><span>⏱ {L ? "Előrendelés min. 24 órával" : "Precomandă minimum 24 de ore"}</span><span>💳 {L ? "Csak online fizetés" : "Plată exclusiv online"}</span></div>
               </div>
               <div className="xm-rail">{holItems.map(it => <article key={it.id} className="xm-card" data-card>
                 <button className="xm-img" onClick={() => openItem(it)} aria-label={nm(it)}><img src={imgUrl(it.image)!} alt="" loading="lazy" />
@@ -770,6 +778,7 @@ export default function Menu({ source }: { source?: string }) {
                           <img src={img} alt="" loading="lazy" />
                           <span className="pc-badges">
                             {pctOf(it.id) > 0 && <span className="b b-off"><Icon name="tag" size={12} />−{pctOf(it.id)}%</span>}
+                            {it.no_discount && Number(it.old_price) > it.price && <span className="b b-off">{L ? "Csomagár" : "Preț de pachet"}</span>}
                             {it.kind === "holiday" && <span className="b b-magic">✨ {L ? "Ünnepi varázs" : "Magia sărbătorilor"}</span>}
                             {it.kind === "holiday" && <span className="b b-new">{L ? "Új" : "Nou"}</span>}
                             {it.id === "platou-festiv" && <span className="b b-hot">🍷 {L ? "+ bor ajándék" : "+ vin cadou"}</span>}

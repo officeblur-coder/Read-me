@@ -218,7 +218,7 @@ function Console({ email }: { email: string }) {
     }
     // precomandă nouă (după plata online): anunț separat pe ecran
     if (seen.current) for (const o of list) if (o.scheduled_for && o.status === "new" && !seen.current.has(o.id))
-      flashRef.current(`Precomandă nouă #${o.number} · ${o.name} · ${whenLabel(o.scheduled_for)}`, true);
+      flashRef.current(`Precomandă nouă #${o.number} · ${o.name} · ${whenLabel(o.scheduled_for, undefined, undefined, o.mode)}`, true);
     prev.current = new Map(list.map(o => [o.id, o]));
     if (seen.current && fresh.some(id => !seen.current!.has(id)) && soundRef.current) chime();
     seen.current = new Set(list.map(o => o.id));
@@ -316,7 +316,7 @@ function Console({ email }: { email: string }) {
   const acceptLater = (o: Order) => {
     const m = Math.max(1, Math.round((new Date(o.scheduled_for!).getTime() - Date.now()) / 60000));
     return setStatus(o, "prep", { eta_min: m, accepted_at: new Date().toISOString() },
-      `Precomanda a fost acceptată. ${o.mode === "livrare" ? "Livrarea" : "Ridicarea"} e programată ${whenLabel(o.scheduled_for!)}.`);
+      `Precomanda a fost acceptată. ${o.mode === "livrare" ? "Livrarea" : "Ridicarea"} e programată ${whenLabel(o.scheduled_for!, undefined, undefined, o.mode)}.`);
   };
   async function offer(o: Order, m: number) {
     const { error } = await supabase.rpc("offer_eta", { p_id: o.id, p_eta: m });
@@ -399,7 +399,7 @@ function Console({ email }: { email: string }) {
           {remind.length > 0 && <section className="pre-remind" aria-live="assertive">
             <h3 className="as-title"><Icon name="clock" size={26} />Precomenzi peste o oră<span className="num">{remind.length}</span></h3>
             {remind.map(o => <div key={o.id} className="pr-row">
-              <div className="pr-when"><b className="num">{slotRange(o.scheduled_for!)}</b><small>{slotDay(o.scheduled_for!, undefined, now)}</small></div>
+              <div className="pr-when"><b className="num">{slotRange(o.scheduled_for!, undefined, o.mode)}</b><small>{slotDay(o.scheduled_for!, undefined, now)}</small></div>
               <div className="pr-who"><b>#{o.number} · {o.name}</b><small>{o.mode === "livrare" ? `livrare · ${o.address}` : "ridicare din restaurant"} · {lei(Number(o.total))}{o.payment === "online" ? " · plătită online" : ""}</small></div>
               <button className="rbtn" onClick={() => setDrawer(o.id)}>Detalii</button>
               <button className="pr-ok" onClick={() => ackRemind(o)}><Icon name="check" size={18} />Am văzut</button>
@@ -415,8 +415,8 @@ function Console({ email }: { email: string }) {
               <div className="decide">
                 <div className="who"><b>{cur.name}</b><a className="who-tel num" href={`tel:${cur.phone.replace(/\s/g, "")}`}><Icon name="phone" size={22} />{cur.phone}</a><p className="rx-addr">{cur.mode === "livrare" ? cur.address : "Ridicare din restaurant"}</p>{cur.source && cur.source !== "site" && <small> · sursa: {cur.source}</small>}</div>
                 {cur.scheduled_for ? <>
-                  <div className="sched-box"><Icon name="clock" size={22} /><div><small>PRECOMANDĂ · {cur.mode === "livrare" ? "livrare" : "ridicare"}</small><b>{whenLabel(cur.scheduled_for, undefined, now)}</b></div></div>
-                  <button className="accept" onClick={() => { acceptLater(cur); setSel(0); }}><Icon name="check" size={20} />Acceptă precomanda · {slotRange(cur.scheduled_for)}</button>
+                  <div className="sched-box"><Icon name="clock" size={22} /><div><small>PRECOMANDĂ · {cur.mode === "livrare" ? "livrare" : "ridicare"}</small><b>{whenLabel(cur.scheduled_for, undefined, now, cur.mode)}</b></div></div>
+                  <button className="accept" onClick={() => { acceptLater(cur); setSel(0); }}><Icon name="check" size={20} />Acceptă precomanda · {slotRange(cur.scheduled_for, undefined, cur.mode)}</button>
                 </> : <>
                 <div><p className="muted" style={{ margin: "0 0 10px", fontSize: 12 }}>Timp estimat {cur.mode === "livrare" ? "de livrare" : "de ridicare"} · {kitchen} comenzi în bucătărie</p>
                   <div className="etas">{ETAS.map(m => <button key={m} className="eta" aria-pressed={chosen === m && !customEta} onClick={() => { setEta(m); setCustomEta(""); }}>{m === rec && <span className="rec">recomandat</span>}{m}<small>gata la {hm(now + m * 60000)}</small></button>)}</div>
@@ -436,7 +436,7 @@ function Console({ email }: { email: string }) {
           {unassigned.length > 0 && couriersOn && <section className="assign" aria-live="polite">
             <h3 className="as-title"><Icon name="bike" size={26} />Atribuie livratorului<span className="num">{unassigned.length}</span></h3>
             <div className="assign-list">{unassigned.map(o => {
-              const due = o.scheduled_for ? slotEnd(o.scheduled_for, settings?.close_time) : o.accepted_at && o.eta_min ? new Date(o.accepted_at).getTime() + o.eta_min * 60000 : 0;
+              const due = o.scheduled_for ? slotEnd(o.scheduled_for, settings?.close_time, undefined, o.mode) : o.accepted_at && o.eta_min ? new Date(o.accepted_at).getTime() + o.eta_min * 60000 : 0;
               return <div key={o.id} className="as-row">
                 <div className="as-info">
                   <b className="num">#{o.number}</b>
@@ -474,7 +474,7 @@ function Console({ email }: { email: string }) {
             })}</div></section>}
           {planned.length > 0 && <div className="planned"><div className="col-h"><i style={{ background: "#5aa0ff" }} />Precomenzi programate<span>{planned.length}</span></div>
             <div className="planned-list">{planned.map(o => <button key={o.id} className="pl" onClick={() => setDrawer(o.id)}>
-              <b className="num">{slotRange(o.scheduled_for!)}</b><small>{slotDay(o.scheduled_for!, undefined, now)}</small>
+              <b className="num">{slotRange(o.scheduled_for!, undefined, o.mode)}</b><small>{slotDay(o.scheduled_for!, undefined, now)}</small>
               <span>#{o.number} · {o.name}</span><em>{o.mode}{o.zone_name ? ` · ${o.zone_name}` : ""} · {lei(Number(o.total))}</em></button>)}</div></div>}
           <div className="board">
             {([["prep", "În bucătărie", "var(--warn)", "Nicio comandă în lucru"], ["road", "Pe drum / la pass", "var(--gold)", "Nimic de predat"], ["done", "Finalizate azi", "var(--ok)", "Încă nimic finalizat"]] as const).map(([st, title, color, empty]) => {
@@ -621,7 +621,7 @@ function Ticket({ o }: { o: Order }) {
   return (
     <div className="ticket">
       <div className="tno"><b>#{o.number}</b><span>{hm(o.created_at)} · {o.mode === "livrare" ? `LIVRARE${o.zone_name ? " · " + o.zone_name.toUpperCase() : ""}` : "RIDICARE"}</span></div>
-      {o.scheduled_for && <div className="sched-tk">PRECOMANDĂ · {whenLabel(o.scheduled_for).toUpperCase()}</div>}
+      {o.scheduled_for && <div className="sched-tk">PRECOMANDĂ · {whenLabel(o.scheduled_for, undefined, undefined, o.mode).toUpperCase()}</div>}
       {o.allergies.length > 0 && <div className="alert">ALERGIE CLIENT: {o.allergies.map(a => ALLERGENS[a]?.[0].toUpperCase()).join(", ")}{flagged.length > 0 && ` · verifică: ${flagged.map(l => l.name).join(", ")}`}</div>}
       {o.items.map((l, i) => {
         const off = officialUnit(l);
@@ -638,6 +638,7 @@ function Ticket({ o }: { o: Order }) {
       {Number(o.packaging) > 0 && <div className="tl"><span className="q" /><div><b>Ambalaj</b></div><span>{Number(o.packaging).toFixed(2)}</span></div>}
       {Number(o.sgr) > 0 && <div className="tl"><span className="q" /><div><b>Garanție SGR</b></div><span>{Number(o.sgr).toFixed(2)}</span></div>}
       {Number(o.delivery_fee) > 0 && <div className="tl"><span className="q" /><div><b>Livrare</b></div><span>{Number(o.delivery_fee).toFixed(2)}</span></div>}
+      {Number(o.tip) > 0 && <div className="tl"><span className="q" /><div><b>Bacșiș {o.tip_pct}%</b></div><span>{Number(o.tip).toFixed(2)}</span></div>}
       <div className="tot"><span>TOTAL · {o.payment === "cash" ? "numerar" : o.payment === "online" ? "plătit online" : "card la livrare"}</span><b>{lei(Number(o.total))}</b></div>
       <PriceBox o={o} />
       {Number(o.discount) > 0 && <small>{o.discount_label}: −{lei(Number(o.discount))}</small>}
@@ -657,7 +658,7 @@ function PriceBox({ o }: { o: Order }) {
   const paid = o.items.reduce((a, l) => a + Number(l.unit) * l.qty, 0);
   const prodDisc = Math.max(0, official - paid);
   const billDisc = Number(o.discount || 0) + Number(o.points_value || 0) + Number(o.welcome_value || 0);
-  const extra = Number(o.packaging || 0) + Number(o.sgr || 0) + Number(o.delivery_fee || 0);
+  const extra = Number(o.packaging || 0) + Number(o.sgr || 0) + Number(o.delivery_fee || 0) + Number(o.tip || 0);
   if (prodDisc + billDisc <= 0) return null;
   const pct = official > 0 ? Math.round((prodDisc + billDisc) / official * 100) : 0;
   return <div className="tk-price">
@@ -666,7 +667,7 @@ function PriceBox({ o }: { o: Order }) {
     {Number(o.discount) > 0 && <div className="neg"><span>{o.discount_label || "Cod promoțional"}</span><b>−{Number(o.discount).toFixed(2)}</b></div>}
     {Number(o.points_value) > 0 && <div className="neg"><span>Puncte Lyra Rewards ({o.points_used})</span><b>−{Number(o.points_value).toFixed(2)}</b></div>}
     {Number(o.welcome_value) > 0 && <div className="neg"><span>Bonus de bun venit</span><b>−{Number(o.welcome_value).toFixed(2)}</b></div>}
-    {extra > 0 && <div><span>Ambalaj, SGR, livrare</span><b>+{extra.toFixed(2)}</b></div>}
+    {extra > 0 && <div><span>Ambalaj, SGR, livrare{Number(o.tip) > 0 ? ", bacșiș" : ""}</span><b>+{extra.toFixed(2)}</b></div>}
     <div className="sum"><span>Preț oficial bon {(official + extra).toFixed(2)} · reducere totală −{(prodDisc + billDisc).toFixed(2)} ({pct}%)</span><b>{lei(Number(o.total))}</b></div>
   </div>;
 }
@@ -683,7 +684,7 @@ function OrderCard({ o, now, onOpen, onAdvance }: { o: Order; now: number; onOpe
         {o.status === "rejected" && <span className="tag red">{o.cancelled_by === "client" ? "anulată de client" : o.cancelled_by ? "anulată, fără răspuns" : "refuzată"}</span>}
         {o.status === "refunded" && <span className="tag red">rambursată</span>}
         {o.allergies.length > 0 && <span className="tag red">alergie</span>}
-        {o.scheduled_for && <span className="tag blue">{slotRange(o.scheduled_for)}</span>}
+        {o.scheduled_for && <span className="tag blue">{slotRange(o.scheduled_for, undefined, o.mode)}</span>}
         {active && due ? <span className={`tm ${cls} num`}>{rem < 0 ? "întârziere " + mmss(rem) : mmss(rem)}</span> : o.done_at ? <span className="tm ok num">{hm(o.done_at)}</span> : null}</div>
       <div style={{ fontWeight: 700, fontSize: 13 }}>{o.name}{o.courier_name && <> <CourierChip o={o} now={now} /></>}</div>
       <div className="oc-contact"><a className="rx-tel num" href={`tel:${o.phone.replace(/\s/g, "")}`} onClick={e => e.stopPropagation()}>{o.phone}</a>{o.mode === "livrare" && <span className="rx-addr">{o.address}</span>}</div>

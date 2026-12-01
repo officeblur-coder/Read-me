@@ -23,6 +23,7 @@ insert into public.item_discounts(name, percent, item_ids, active) values
 insert into public.banners(image, active, sort) values ('https://x/storage/v1/object/public/menu/banner-1793693620247.jpg', true, 99);
 \i supabase/date_2026-11-meniu.sql
 \i supabase/date_2026-11-meniu.sql
+update public.settings set open_time = '00:00', close_time = '23:59:59', accepting_orders = true where id = 1;   -- scriptul de date pune programul 11:00–21:30
 
 do $$
 declare o public.orders; s text; c text; sa text; n int;

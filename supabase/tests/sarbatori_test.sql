@@ -86,9 +86,13 @@ begin
   perform pg_temp.ok(e like 'Pe % livrăm pe parcursul zilei%', 'ziua de Crăciun/Revelion: nu se alege ora');
   o := pg_temp.place(jsonb_build_object('items', '[{"id":"ciolan-varza","qty":2}]'::jsonb, 'scheduled_for', pg_temp.at(6, '10:00')));
   perform pg_temp.ok(public.is_fullday(o.scheduled_for), 'comanda „pe parcursul zilei” e acceptată');
-  perform pg_temp.ok(public.order_due(o) = (((now() at time zone 'Europe/Bucharest')::date + 6 + time '21:30') at time zone 'Europe/Bucharest'), 'livrarea e datorată până la închidere (fără alarme de la 11:00)');
+  perform pg_temp.ok(public.order_due(o) = (((now() at time zone 'Europe/Bucharest')::date + 6 + time '11:00') at time zone 'Europe/Bucharest'), 'ridicare de Crăciun/Revelion: până la 11:00');
   perform public.pay_mark_paid(o.id, 'cs_3', 'pi_3');
-  perform pg_temp.ok((select delivery_time from public.platter_orders where order_id = o.id) = 'pe parcursul zilei', 'în registru: „pe parcursul zilei”');
+  perform pg_temp.ok((select delivery_time from public.platter_orders where order_id = o.id) = 'ridicare până la 11:00', 'în registru: „ridicare până la 11:00”');
+  o := pg_temp.place(jsonb_build_object('items', '[{"id":"ciolan-varza","qty":1}]'::jsonb, 'scheduled_for', pg_temp.at(6, '10:00'), 'mode', 'livrare', 'address', 'Str. Test 1'));
+  perform pg_temp.ok(public.order_due(o) = (((now() at time zone 'Europe/Bucharest')::date + 6 + time '21:30') at time zone 'Europe/Bucharest'), 'livrare de Crăciun/Revelion: până la închidere');
+  perform public.pay_mark_paid(o.id, 'cs_4', 'pi_4');
+  perform pg_temp.ok((select delivery_time from public.platter_orders where order_id = o.id) = 'pe parcursul zilei', 'în registru: „pe parcursul zilei” la livrare');
   -- comenzile obișnuite nu intră în registru
   o := pg_temp.place(jsonb_build_object('items', '[{"id":"smash","qty":1}]'::jsonb, 'scheduled_for', pg_temp.at(1, '14:00')));
   perform public.pay_mark_paid(o.id, 'cs_2', 'pi_2');

@@ -152,7 +152,7 @@ begin
     values (new.name, new.phone, case when new.mode = 'livrare' then new.address else 'Ridicare din restaurant' end, new.email, ln, q, new.total,
       'Comandă online', (new.created_at at time zone tz)::date,
       coalesce((new.scheduled_for at time zone tz)::date, (now() at time zone tz)::date),
-      case when public.is_fullday(new.scheduled_for) then 'pe parcursul zilei'
+      case when public.is_fullday(new.scheduled_for) then case when new.mode = 'ridicare' then 'ridicare până la 11:00' else 'pe parcursul zilei' end
            else coalesce(to_char(new.scheduled_for at time zone tz, 'HH24:MI') || '–' || to_char((new.scheduled_for + interval '1 hour') at time zone tz, 'HH24:MI'), '') end,
       trim(both ' ·' from concat_ws(' · ', case when new.mode = 'ridicare' then 'RIDICARE' else 'LIVRARE' end, nullif(new.note, ''),
         case when coalesce(new.discount, 0) > 0 then new.discount_label end)),
@@ -173,7 +173,8 @@ create trigger orders_to_platters after insert or update of pay_status, status o
 create or replace function public.order_due(o public.orders) returns timestamptz
 language sql stable set search_path = public as $$
   select case when o.scheduled_for is not null and public.is_fullday(o.scheduled_for)
-              then (((o.scheduled_for at time zone s.tz)::date + s.close_time) at time zone s.tz)
+              -- Crăciun / Revelion: ridicarea până la 11:00, livrarea până la închidere
+              then (((o.scheduled_for at time zone s.tz)::date + case when o.mode = 'ridicare' then time '11:00' else s.close_time end) at time zone s.tz)
               else coalesce(o.scheduled_for + interval '1 hour', o.accepted_at + make_interval(mins => coalesce(o.eta_min, 0))) end
   from public.settings s where s.id = 1;
 $$;

@@ -33,6 +33,8 @@ export type Item = {
   packaging: number;     // ambalaj, lei pe bucată
   sgr?: number;          // garanție SGR, lei pe bucată
   kind?: "dish" | "gift" | "holiday"; // gift = voucher cadou, holiday = produs de sărbători (doar precomandă 24 h)
+  no_discount?: boolean;   // fără reduceri de livrare / ridicare sau coduri (ex. pachetele de ciorbă)
+  old_price?: number | null;   // prețul „normal”, afișat tăiat
 };
 
 export type Settings = import("./schedule").Hours & {
@@ -146,6 +148,8 @@ export type Order = {
   scheduled_for?: string | null;   // precomandă: începutul intervalului ales (ex. 13:00 = 13:00–14:00)
   pre_reminder_ack_at?: string | null;   // recepția a văzut reminderul de cu o oră înainte
   welcome_value?: number;          // bonus de bun venit folosit (lei)
+  tip?: number;                    // bacșiș (lei)
+  tip_pct?: number;                // bacșiș ales (0/5/10/15/20%)
   offered_at?: string | null;      // recepția a propus timpul și așteaptă clientul
   offer_eta?: number | null;
   offer_answer?: OfferAnswer | null;
@@ -159,7 +163,7 @@ export type PublicOrder = Pick<
   Order,
   | "number" | "status" | "mode" | "address" | "items" | "subtotal" | "discount" | "discount_label"
   | "points_value" | "delivery_fee" | "packaging" | "sgr" | "total" | "points_earned" | "eta_min" | "created_at"
-  | "accepted_at" | "road_at" | "done_at" | "reject_reason" | "rating" | "scheduled_for" | "welcome_value"
+  | "accepted_at" | "road_at" | "done_at" | "reject_reason" | "rating" | "scheduled_for" | "welcome_value" | "tip" | "tip_pct"
   | "offered_at" | "offer_eta" | "offer_answer" | "cancelled_by" | "payment" | "pay_status"
 > & { messages: { body: string; at: string }[]; offer_window?: number; offer_window_sec?: number; offer_timeout?: "accept" | "cancel"; server_now?: string };
 
