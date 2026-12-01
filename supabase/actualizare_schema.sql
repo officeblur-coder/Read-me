@@ -531,10 +531,15 @@ begin
   earn  := case when coalesce(cfg.enabled, false) then floor(rbase)::int else 0 end;
 
   total := greatest(sub - disc - pts_val - welc + fee, 0) + pack + sgr;
-  -- bacșiș (opțional): procent din produse, după reduceri
-  tip_p := coalesce(nullif(p->>'tip_pct', '')::int, 0);
-  if tip_p not in (0, 5, 10, 15, 20) then raise exception 'Bacșișul poate fi 0, 5, 10, 15 sau 20%%.' using errcode = 'P0001'; end if;
-  tip_v := round(greatest(sub - disc - pts_val - welc, 0) * tip_p / 100.0, 2);
+  -- tips (opțional): procent din produse după reduceri, sau o sumă scrisă de client
+  if nullif(p->>'tip_lei', '') is not null then
+    tip_v := round((p->>'tip_lei')::numeric, 2); tip_p := 0;
+    if tip_v < 0 or tip_v > 1000 then raise exception 'Tips-ul poate fi între 0 și 1000 lei.' using errcode = 'P0001'; end if;
+  else
+    tip_p := coalesce(nullif(p->>'tip_pct', '')::int, 0);
+    if tip_p not in (0, 5, 10, 15, 20) then raise exception 'Tips-ul poate fi 0, 5, 10, 15 sau 20%%.' using errcode = 'P0001'; end if;
+    tip_v := round(greatest(sub - disc - pts_val - welc, 0) * tip_p / 100.0, 2);
+  end if;
   total := total + tip_v;
 
   insert into public.orders(customer_id, name, phone, email, address, mode, payment, note, items, allergies,

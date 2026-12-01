@@ -165,7 +165,7 @@ export default function Track() {
           {Number(o.packaging) > 0 && <div><span>Ambalaj</span><span className="num">{lei(Number(o.packaging))}</span></div>}
           {Number(o.sgr) > 0 && <div><span>Garanție SGR</span><span className="num">{lei(Number(o.sgr))}</span></div>}
           {!pick && <div><span>Livrare</span><span className="num">{o.delivery_fee ? lei(o.delivery_fee) : "gratuit"}</span></div>}
-          {Number(o.tip) > 0 && <div><span>Bacșiș ({o.tip_pct}%) · mulțumim!</span><span className="num">{lei(Number(o.tip))}</span></div>}
+          {Number(o.tip) > 0 && <div><span>Tips{Number(o.tip_pct) ? ` (${o.tip_pct}%)` : ""} · mulțumim!</span><span className="num">{lei(Number(o.tip))}</span></div>}
           <div className="tot"><span>Total</span><span className="num">{lei(o.total)}</span></div>
         </div>
         <Link to="/" className="big ghost" style={{ textDecoration: "none" }}>Înapoi la meniu</Link>

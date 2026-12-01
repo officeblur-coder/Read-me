@@ -638,7 +638,7 @@ function Ticket({ o }: { o: Order }) {
       {Number(o.packaging) > 0 && <div className="tl"><span className="q" /><div><b>Ambalaj</b></div><span>{Number(o.packaging).toFixed(2)}</span></div>}
       {Number(o.sgr) > 0 && <div className="tl"><span className="q" /><div><b>Garanție SGR</b></div><span>{Number(o.sgr).toFixed(2)}</span></div>}
       {Number(o.delivery_fee) > 0 && <div className="tl"><span className="q" /><div><b>Livrare</b></div><span>{Number(o.delivery_fee).toFixed(2)}</span></div>}
-      {Number(o.tip) > 0 && <div className="tl"><span className="q" /><div><b>Bacșiș {o.tip_pct}%</b></div><span>{Number(o.tip).toFixed(2)}</span></div>}
+      {Number(o.tip) > 0 && <div className="tl"><span className="q" /><div><b>Tips{Number(o.tip_pct) ? ` ${o.tip_pct}%` : ""}</b></div><span>{Number(o.tip).toFixed(2)}</span></div>}
       <div className="tot"><span>TOTAL · {o.payment === "cash" ? "numerar" : o.payment === "online" ? "plătit online" : "card la livrare"}</span><b>{lei(Number(o.total))}</b></div>
       <PriceBox o={o} />
       {Number(o.discount) > 0 && <small>{o.discount_label}: −{lei(Number(o.discount))}</small>}
@@ -667,7 +667,7 @@ function PriceBox({ o }: { o: Order }) {
     {Number(o.discount) > 0 && <div className="neg"><span>{o.discount_label || "Cod promoțional"}</span><b>−{Number(o.discount).toFixed(2)}</b></div>}
     {Number(o.points_value) > 0 && <div className="neg"><span>Puncte Lyra Rewards ({o.points_used})</span><b>−{Number(o.points_value).toFixed(2)}</b></div>}
     {Number(o.welcome_value) > 0 && <div className="neg"><span>Bonus de bun venit</span><b>−{Number(o.welcome_value).toFixed(2)}</b></div>}
-    {extra > 0 && <div><span>Ambalaj, SGR, livrare{Number(o.tip) > 0 ? ", bacșiș" : ""}</span><b>+{extra.toFixed(2)}</b></div>}
+    {extra > 0 && <div><span>Ambalaj, SGR, livrare{Number(o.tip) > 0 ? ", tips" : ""}</span><b>+{extra.toFixed(2)}</b></div>}
     <div className="sum"><span>Preț oficial bon {(official + extra).toFixed(2)} · reducere totală −{(prodDisc + billDisc).toFixed(2)} ({pct}%)</span><b>{lei(Number(o.total))}</b></div>
   </div>;
 }

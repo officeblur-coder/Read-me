@@ -95,6 +95,7 @@ export default function Menu({ source }: { source?: string }) {
   const [orderNote, setOrderNote] = useState("");
   const [pay, setPay] = useState<"card" | "cash" | "online">("card");
   const [tipPct, setTipPct] = useState(0);
+  const [tipCustom, setTipCustom] = useState<string | null>(null);   // suma scrisă de client (lei); null = procent
   const [redeemWant, setRedeemWant] = useState(0);              // Lyra Rewards points the customer chose to use
   const [voucherItem, setVoucherItem] = useState("");          // dessert picked for the free-dessert voucher
   const [codeInput, setCodeInput] = useState("");
@@ -284,8 +285,9 @@ export default function Menu({ source }: { source?: string }) {
   const wHas = !!customer && wCredit > 0 && !customer.welcome_used_at;
   const wOk = wHas && fsub >= wMin && disc === 0;
   const welc = wOk && useWelcome ? Math.min(wCredit, Math.max(0, fsub - disc - ptsVal)) : 0;
-  // bacșiș opțional: 0 / 5 / 10 / 15 / 20% din produse, după reduceri (ca în place_order)
-  const tip = Math.round(Math.max(0, sub - disc - ptsVal - welc) * tipPct) / 100;
+  // tips opțional: 0 / 5 / 10 / 15 / 20% din produse după reduceri, sau o sumă scrisă de client (ca în place_order)
+  const tipBase = Math.max(0, sub - disc - ptsVal - welc);
+  const tip = tipCustom != null ? Math.min(1000, Math.max(0, Math.round((Number(tipCustom.replace(",", ".")) || 0) * 100) / 100)) : Math.round(tipBase * tipPct) / 100;
   const total = Math.max(0, sub - disc - ptsVal - welc + fee) + pack + sgr + tip;
   const earn = rwOn ? Math.floor(Math.max(0, fsub - disc - ptsVal - welc)) : 0;
   const count = validCart.reduce((s, l) => s + l.qty, 0);
@@ -394,7 +396,8 @@ export default function Menu({ source }: { source?: string }) {
         lat: mode === "livrare" && geo ? geo.lat : null, lng: mode === "livrare" && geo ? geo.lng : null,
         scheduled_for: whenEff === "later" && slot ? slot.iso : null,
         use_welcome: welc > 0,
-        tip_pct: tipPct,
+        tip_pct: tipCustom == null ? tipPct : 0,
+        tip_lei: tipCustom != null ? tip : null,
         note: orderNote, code: code?.code || "", redeem_points: plan.points,
         voucher_id: voucherPick && !hasHol ? voucher!.id : null, voucher_item: (!hasHol && voucherPick) || null,
         source: source || new URLSearchParams(rloc.search).get("s") || "site",
@@ -409,7 +412,7 @@ export default function Menu({ source }: { source?: string }) {
     if (customer && form.address && !customer.addresses?.includes(form.address)) {
       supabase.from("customers").update({ addresses: [form.address, ...(customer.addresses || [])].slice(0, 5), phone: customer.phone || form.phone, name: customer.name || form.name }).eq("id", customer.id).then(() => {});
     }
-    setCart([]); setCartOpen(false); setStep("cart"); setOrderNote(""); setTipPct(0); setCode(null); setCodeInput(""); setCodeMsg(""); setRedeemWant(0); setVoucherItem(""); rw.reload(); if (welc > 0) refreshCustomer();
+    setCart([]); setCartOpen(false); setStep("cart"); setOrderNote(""); setTipPct(0); setTipCustom(null); setCode(null); setCodeInput(""); setCodeMsg(""); setRedeemWant(0); setVoucherItem(""); rw.reload(); if (welc > 0) refreshCustomer();
     if (payEff === "online") {   // pagina de plată Stripe; dacă nu pornește, clientul poate plăti din pagina comenzii
       setSending(true);
       const { startPayment } = await import("../lib/pay");
@@ -425,7 +428,8 @@ export default function Menu({ source }: { source?: string }) {
     const onScroll = () => {
       const secs = Array.from(document.querySelectorAll<HTMLElement>("[data-sec]"));
       let cur = secs[0]?.dataset.sec || "";
-      for (const s of secs) if (s.getBoundingClientRect().top < 180) cur = s.dataset.sec || cur;
+      const off = (topRef.current?.offsetHeight || 64) + (pillsRef.current?.offsetHeight || 60) + 24;
+      for (const s of secs) if (s.getBoundingClientRect().top < off) cur = s.dataset.sec || cur;
       setActiveCat(prev => (prev === cur ? prev : cur));
     };
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -435,9 +439,22 @@ export default function Menu({ source }: { source?: string }) {
     const el = pillsRef.current?.querySelector<HTMLElement>('[aria-current="true"]');
     if (el && pillsRef.current) pillsRef.current.scrollTo({ left: el.offsetLeft - 24, behavior: "smooth" });
   }, [activeCat]);
+  // săritura la o categorie: ține cont de bara de sus și de bara de categorii (înălțimi diferite pe telefon / calculator)
+  // și se corectează dacă pozele de deasupra se încarcă între timp și împing secțiunea
+  const jumpT = useRef<number[]>([]);
   const jump = (id: string) => {
-    const el = document.getElementById("sec-" + id);
-    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - (topRef.current?.offsetHeight || 64) - 64, behavior: "smooth" });
+    const target = () => {
+      const el = document.getElementById("sec-" + id); if (!el) return null;
+      const off = (topRef.current?.offsetHeight || 64) + (pillsRef.current?.offsetHeight || 60) + 6;
+      return Math.max(0, el.getBoundingClientRect().top + window.scrollY - off);
+    };
+    const y = target(); if (y == null) return;
+    setActiveCat(id);
+    jumpT.current.forEach(clearTimeout);
+    window.scrollTo({ top: y, behavior: "smooth" });
+    jumpT.current = [500, 1000, 1600].map(ms => window.setTimeout(() => {
+      const y2 = target(); if (y2 != null && Math.abs(y2 - window.scrollY) > 4) window.scrollTo({ top: y2, behavior: ms === 500 ? "smooth" : "auto" });
+    }, ms));
   };
 
   const query = q.trim().toLowerCase();
@@ -452,6 +469,10 @@ export default function Menu({ source }: { source?: string }) {
   const tagged = items.filter(it => it.tags.includes("top") && it.image);
   const popular = (tagged.length ? tagged : POPULAR.map(id => byId[id]).filter(it => it && it.image)).slice(0, 8);
   const catOf = (id: string | null) => cats.find(c => c.id === id);
+  // banner pentru pachetele de ciorbă (4/5 persoane)
+  const packs = items.filter(i => i.category_id === "pachete-supe" && i.available);
+  const packFrom = packs.length ? Math.min(...packs.map(i => Number(i.price))) : 0;
+  const packSave = packs.reduce((m, i) => Number(i.old_price) > Number(i.price) ? Math.max(m, Math.round((1 - Number(i.price) / Number(i.old_price)) * 100)) : m, 0);
   const holDays = settings?.holiday_days_label || "3–22 decembrie, 24 decembrie și 27–31 decembrie";
 
   if (loadErr) return <div className="m-page"><p className="closed">{loadErr}</p></div>;
@@ -607,9 +628,14 @@ export default function Menu({ source }: { source?: string }) {
         {onlineOnly && <p className="muted" style={{ fontSize: 12, margin: "6px 2px 0" }}><b>{whenEff === "later" ? "Precomenzile se plătesc online, cu cardul." : `În zona ${zone?.name} plata se face doar online, cu cardul.`}</b></p>}
         {zoneOnline && !settings?.online_pay_on && <p className="err" style={{ fontSize: 12, margin: "6px 2px 0" }}>Plata online nu este disponibilă acum, așa că nu putem livra în această zonă. Poți alege ridicarea din restaurant.</p>}
         {payEff === "online" && <p className="muted" style={{ fontSize: 12, margin: "6px 2px 0" }}>După „Trimite comanda” te ducem pe pagina securizată de plată. Comanda ajunge la restaurant după plată.</p>}
-        <p className="cp-lbl">Bacșiș pentru echipă <i className="tip-opt">opțional</i></p>
-        <div className="tipgrid">{[0, 5, 10, 15, 20].map(n => <button key={n} aria-pressed={tipPct === n} onClick={() => setTipPct(n)}>
-          <b>{n === 0 ? "Fără" : `${n}%`}</b>{n > 0 && <small>{lei(Math.round(Math.max(0, sub - disc - ptsVal - welc) * n) / 100)}</small>}</button>)}</div>
+        <div className="tipbox">
+          <div className="tip-h"><b>💛 Tips pentru echipă</b><small>opțional · un mulțumesc pentru echipa Lyra</small></div>
+          <div className="tipgrid">{[0, 5, 10, 15, 20].map(n => <button key={n} aria-pressed={tipCustom == null && tipPct === n} onClick={() => { setTipCustom(null); setTipPct(n); }}>
+            <b>{n === 0 ? "Fără" : `${n}%`}</b>{n > 0 && <small>{lei(Math.round(tipBase * n) / 100)}</small>}</button>)}
+            <button aria-pressed={tipCustom != null} onClick={() => setTipCustom(tipCustom ?? "")}><b>Altă sumă</b><small>scrii tu</small></button></div>
+          {tipCustom != null && <label className="tip-custom"><span>Suma dorită</span>
+            <input inputMode="decimal" autoFocus placeholder="ex. 10" value={tipCustom} onChange={e => setTipCustom(e.target.value.replace(/[^\d.,]/g, "").slice(0, 7))} /><span>lei</span></label>}
+        </div>
         <div className="codebar">
           <input value={codeInput} onChange={e => setCodeInput(e.target.value)} placeholder="Cod promoțional" aria-label="Cod promoțional" />
           <button onClick={applyCode}>Aplică</button>
@@ -624,7 +650,7 @@ export default function Menu({ source }: { source?: string }) {
           {pack > 0 && <div><span>Ambalaj</span><span className="num">{lei(pack)}</span></div>}
           {sgr > 0 && <div><span>Garanție SGR</span><span className="num">{lei(sgr)}</span></div>}
           {mode === "livrare" && <div><span>Livrare{zone ? ` · ${zone.name}` : ""}</span><span className="num">{!feeKnown ? "după adresă" : fee ? lei(fee) : "gratuit"}</span></div>}
-          {tip > 0 && <div><span>Bacșiș ({tipPct}%) · mulțumim! 🙏</span><span className="num">{lei(tip)}</span></div>}
+          {tip > 0 && <div><span>Tips{tipCustom == null ? ` (${tipPct}%)` : ""} · mulțumim! 🙏</span><span className="num">{lei(tip)}</span></div>}
           <div className="tot"><span>Total</span><span className="num">{lei(total)}</span></div>
           {rwOn && (customer || form.email.includes("@")) && earn > 0 && <div className="earn"><span>Câștigi la livrare</span><span className="num">+{earn} puncte · {lei(Math.floor(earn * vppOf(rw.cfg, customer ? tierN : 1) * 100) / 100)}</span></div>}
           {rwOn && customer && (() => {
@@ -696,6 +722,17 @@ export default function Menu({ source }: { source?: string }) {
               </article>)}</div>
               <div className="xm-wine-box"><img src="/img/sarbatori-vin.jpg" alt="" loading="lazy" /><div><b>{L ? "Minden tálhoz egy üveg bor, a ház ajándéka" : "O sticlă de vin la fiecare Platou Festiv, din partea casei"}</b><small>Pirovano Chardonnay · {L ? "ingyen, automatikusan a kosárban" : "gratuit, apare automat la comandă"}</small></div>
                 <button className="h2-cta" onClick={() => { const pf = byId["platou-festiv"] || holItems[0]; if (pf) openItem(pf); }}>{L ? "Ünnepi tál rendelése" : "Comandă Platoul Festiv"}<Icon name="arrow" size={18} /></button></div>
+            </section>}
+
+            {/* ---------- pachete de ciorbă: banner separat, altă culoare ---------- */}
+            {packs.length > 0 && <section className="soupban" role="button" tabIndex={0} onClick={() => jump("pachete-supe")} onKeyDown={e => e.key === "Enter" && jump("pachete-supe")} aria-label="Vezi pachetele de ciorbă">
+              <div className="sb-txt">
+                <span className="sb-kick">{L ? "CSALÁDI CSOMAGOK" : "PACHETE DE FAMILIE"}</span>
+                <h2>{L ? "Leves az egész családnak" : "Ciorbă pentru toată familia"}</h2>
+                <p>{L ? "4/5 fős csomagok" : "Pachete pentru 4/5 persoane"} · {L ? "már" : "de la"} <b>{lei(packFrom)}</b>{packSave > 0 && <> · {L ? "akár" : "până la"} <b>−{packSave}%</b> {L ? "az adagokhoz képest" : "față de porții"}</>}</p>
+                <span className="sb-cta">{L ? "Csomagok" : "Vezi pachetele"}<Icon name="arrow" size={18} /></span>
+              </div>
+              <div className="sb-imgs">{packs.slice(0, 3).map(i => <img key={i.id} src={imgUrl(i.image)!} alt="" loading="lazy" />)}</div>
             </section>}
 
             {/* ---------- hero: banners from admin ---------- */}

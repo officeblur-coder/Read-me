@@ -35,6 +35,9 @@ begin
   perform pg_temp.ok(o.tip = 0 and o.tip_pct = 0, 'fără bacșiș implicit (0%)');
   o := pg_temp.place('{"items":[{"id":"pachet-gulas","qty":1}],"tip_pct":10}');
   perform pg_temp.ok(o.tip = 11.70 and o.tip_pct = 10 and o.total = 117 + o.packaging + 11.70, 'bacșiș 10% din produse: 11,70 lei, adăugat la total');
-  perform pg_temp.ok(pg_temp.err('{"items":[{"id":"pachet-gulas","qty":1}],"tip_pct":12}') like 'Bacșișul poate fi%', 'doar 0/5/10/15/20%');
+  perform pg_temp.ok(pg_temp.err('{"items":[{"id":"pachet-gulas","qty":1}],"tip_pct":12}') like 'Tips-ul poate fi%', 'doar 0/5/10/15/20%');
+  o := pg_temp.place('{"items":[{"id":"pachet-gulas","qty":1}],"tip_lei":"7.5"}');
+  perform pg_temp.ok(o.tip = 7.50 and o.tip_pct = 0 and o.total = 117 + o.packaging + 7.50, 'tips cu sumă scrisă de client: 7,50 lei');
+  perform pg_temp.ok(pg_temp.err('{"items":[{"id":"pachet-gulas","qty":1}],"tip_lei":"-3"}') like 'Tips-ul poate fi între%', 'sumă negativă refuzată');
 end $$;
 rollback;
