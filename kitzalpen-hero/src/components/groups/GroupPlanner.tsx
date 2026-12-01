@@ -4,6 +4,7 @@ import { GROUP_CONTACT, PLANNER_COPY } from '../../content/groupsPage';
 import { ROOMS } from '../../content/rooms';
 import { Icon, I } from '../pension/PensionRooms';
 import { locale } from '../../lib/i18n';
+import { track } from '../../lib/analytics';
 
 const ICO = {
   mail: ['M3.5 6h17v12h-17Z', 'm4 7 8 6 8-6'],
@@ -56,8 +57,8 @@ export function GroupPlanner({ lang }: { lang: Lang }) {
     if (nights <= 0) { setErr(t.badDates); return false; }
     return true;
   };
-  const sendMail = () => { if (valid()) window.location.href = `mailto:${GROUP_CONTACT.mail}?subject=${encodeURIComponent(`${t.subject} – ${v.name.trim()} (${guests})`)}&body=${encodeURIComponent(body())}`; };
-  const sendWa = () => { if (valid()) window.open(`https://wa.me/${WA}?text=${encodeURIComponent(`${t.subject}\n\n${body()}`)}`, '_blank', 'noopener'); };
+  const sendMail = () => { if (valid()) track('group_send', 'E-Mail'); if (valid()) window.location.href = `mailto:${GROUP_CONTACT.mail}?subject=${encodeURIComponent(`${t.subject} – ${v.name.trim()} (${guests})`)}&body=${encodeURIComponent(body())}`; };
+  const sendWa = () => { if (valid()) track('group_send', 'WhatsApp'); if (valid()) window.open(`https://wa.me/${WA}?text=${encodeURIComponent(`${t.subject}\n\n${body()}`)}`, '_blank', 'noopener'); };
 
   const input = 'c-input w-full min-h-[52px] rounded-[14px] border border-pine/15 bg-white px-4 text-[15.5px] text-ink outline-none transition-colors placeholder:text-ink/35 focus:border-pine';
   const lab = 'mb-2 block text-[12px] font-semibold uppercase tracking-[.16em] text-ink/60';

@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import type { Lang } from '../../content/hero';
 import { TOUR_COPY, TOUR_URL, resolveTourUrl } from '../../content/tour';
 import { useReducedMotion } from '../../lib/hooks';
+import { track } from '../../lib/analytics';
 
 /** 360° icon */
 export const Icon360 = ({ size = 20 }: { size?: number }) => (
@@ -55,6 +56,7 @@ export function VirtualTour({ lang }: { lang: Lang }) {
       opener.current = document.activeElement;
       setWarm(true);
       setOpen(true);
+      track('tour_open');
     };
     window.addEventListener('kitzalpen:tour', on);
     return () => window.removeEventListener('kitzalpen:tour', on);

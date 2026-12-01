@@ -7,6 +7,7 @@ import { MENU_IMG } from '../../content/menuImages';
 import { MENU_PDF } from '../../content/restaurant';
 import { siteLang, tr } from '../../lib/i18n';
 import { useReducedMotion } from '../../lib/hooks';
+import { track } from '../../lib/analytics';
 
 gsap.registerPlugin(useGSAP);
 const IMG = `${import.meta.env.BASE_URL}images/menu/`;
@@ -199,6 +200,7 @@ export function MenuPage({ lang }: { lang: Lang }) {
   const count = view.reduce((n, x) => n + x.dishes.length, 0);
   const photoList = useMemo(() => view.flatMap((x) => x.dishes).filter((d) => d.img), [view]);
   const openDish = useCallback((d: Dish) => {
+    track('menu_dish', d.name.de);
     const i = photoList.findIndex((x) => x.id === d.id);
     setOpen(i >= 0 ? { list: photoList, i } : { list: [d], i: 0 });
   }, [photoList]);
@@ -251,6 +253,10 @@ export function MenuPage({ lang }: { lang: Lang }) {
     window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - header - extra - 18, behavior: reduced ? 'auto' : 'smooth' });
   };
   const reset = () => { setDiet('all'); setFree([]); setQ(''); };
+  // statistics: what guests look for in the menu
+  useEffect(() => { const s = q.trim(); if (s.length < 3) return; const id = window.setTimeout(() => track('menu_search', s.toLowerCase()), 1500); return () => window.clearTimeout(id); }, [q]);
+  const firstFilter = useRef(true);
+  useEffect(() => { if (firstFilter.current) { firstFilter.current = false; return; } if (diet !== 'all' || free.length) track('menu_filter', [diet !== 'all' ? diet : '', ...free.map((a) => `ohne ${a}`)].filter(Boolean).join(' · ')); }, [diet, free]);
   // after choosing a filter, show the result from its first dish (when the reader is further down)
   const filterKey = `${diet}|${free.join('')}`;
   const firstRun = useRef(true);

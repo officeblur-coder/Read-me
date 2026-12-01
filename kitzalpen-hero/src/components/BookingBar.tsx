@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import type { Copy, Lang } from '../content/hero';
 import { locale } from '../lib/i18n';
+import { track } from '../lib/analytics';
 
 export interface BookingRequest {
   checkIn: string;   // ISO yyyy-mm-dd
@@ -140,6 +141,7 @@ export const BookingBar = forwardRef<BookingBarHandle, Props>(function BookingBa
     if ((checkIn && !checkOut) || (!checkIn && checkOut)) { e.preventDefault(); setMsg({ kind: 'err', text: copy.errDates }); return; }
     if (checkIn && checkOut <= checkIn) { e.preventDefault(); setMsg({ kind: 'err', text: copy.errOrder }); return; }
     if (!agesOk) { e.preventDefault(); setGuestsOpen(true); setMsg({ kind: 'err', text: copy.errAges }); return; }
+    track('booking_form', `${nights} N · ${adults}+${kids}`);
     onSubmit({ checkIn, checkOut, nights, adults, children: kids, childAges: ages as number[], url });
     if ('key' in e || e.type === 'submit') { e.preventDefault(); window.open(url, '_blank', 'noopener'); }
     setMsg({ kind: 'ok', text: copy.opened });

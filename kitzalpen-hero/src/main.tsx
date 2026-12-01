@@ -14,6 +14,7 @@ import '@fontsource/cormorant-garamond/500.css';
 import '@fontsource/cormorant-garamond/600.css';
 import '@fontsource/cormorant-garamond/500-italic.css';
 import './index.css';
+import { startAnalytics } from './lib/analytics';
 
 document.documentElement.classList.add('js');
 
@@ -48,4 +49,6 @@ prepareSiteLang(first).catch(() => undefined).then(() => {
   </StrictMode>,
   );
   startLinks(siteLang);
+  startAnalytics();
+  startAnalytics();
 });

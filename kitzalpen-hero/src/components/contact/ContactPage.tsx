@@ -8,6 +8,7 @@ import { BOOKING_ENGINE } from '../BookingBar';
 import { useFinePointer, useReducedMotion } from '../../lib/hooks';
 import { useSeason } from '../../lib/season';
 import { Icon } from '../pension/PensionRooms';
+import { track } from '../../lib/analytics';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 const IMG = `${import.meta.env.BASE_URL}images/hero/`;
@@ -73,10 +74,12 @@ export function ContactPage({ lang }: { lang: Lang }) {
   const sendMail = (e: React.FormEvent) => {
     e.preventDefault();
     if (!valid()) return;
+    track('contact_send', 'E-Mail');
     window.location.href = `mailto:${CONTACT.mail}?subject=${encodeURIComponent(`${t.subject} – ${v.name}`)}&body=${encodeURIComponent(body())}`;
   };
   const sendWa = () => {
     if (!valid()) return;
+    track('contact_send', 'WhatsApp');
     window.open(`https://wa.me/${CONTACT.wa}?text=${encodeURIComponent(`${t.subject}\n\n${body()}`)}`, '_blank', 'noopener');
   };
 

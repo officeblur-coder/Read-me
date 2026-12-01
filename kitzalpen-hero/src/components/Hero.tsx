@@ -12,6 +12,7 @@ import { Icon360 } from './tour/VirtualTour';
 import { useWeather } from './WeatherBand';
 import { TOUR_COPY, openTour, warmTour } from '../content/tour';
 import { BookingBar, type BookingBarHandle, type BookingRequest } from './BookingBar';
+import { track } from '../lib/analytics';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -40,7 +41,7 @@ export function Hero({ lang, copy, bookingRef, onBookingSubmit }: Props) {
   const ready = w > 0 && h > 0;
 
   // the Hero selector drives the global season (palette + Activities)
-  const select = useCallback((s: Season) => { setSeason(s); setGlobalSeason(s); compare.current?.goTo(s); }, [setGlobalSeason]);
+  const select = useCallback((s: Season) => { track('season', s); setSeason(s); setGlobalSeason(s); compare.current?.goTo(s); }, [setGlobalSeason]);
   const onSettle = useCallback((s: Season | null) => { setFx(s); if (s) setGlobalSeason(s); }, [setGlobalSeason]);
 
 

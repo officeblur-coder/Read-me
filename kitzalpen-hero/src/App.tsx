@@ -51,6 +51,7 @@ import type { BookingBarHandle, BookingRequest } from './components/BookingBar';
 import { useFinePointer, useReducedMotion } from './lib/hooks';
 import { LANGS, PATHS, SITE, currentRoute, go, pathFor, pathLang, relinkPages, switchPathLang, type Route } from './lib/routes';
 import { pageSchema, shareImage } from './lib/schema';
+import { track } from './lib/analytics';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -59,6 +60,7 @@ export default function App() {
   const lang: Lang = baseLang(site);
   const setLang = useCallback((l: SiteLang) => {
     saveSiteLang(l);
+    if (l !== siteLang()) track('lang', l);
     if (switchPathLang(l)) return;
     prepareSiteLang(l).catch(() => undefined).then(() => { activateSiteLang(l); flushSync(() => setSite(l)); startSiteLang(); relinkPages(); });
   }, []);
