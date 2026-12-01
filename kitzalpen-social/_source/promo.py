@@ -57,31 +57,31 @@ def wrap(cls, inner):
 
 def p1():
     return wrap('p1', f"""<div class=bg style="background-image:url({IMG('chalet_winter.jpg')});background-position:50% 40%"></div><div class=shade></div>{logo_top(1)}
-<div class=big><b>−30</b>%</div>
+<div class=big><b>−20</b>%</div>
 <div class=seal><b>14–20</b><span>December</span></div>
 <div class=bottom><div class=tag>Winter Special · Pension & Chalet</div>
-<h1>Your Alpine week,<br><em>30% lighter.</em></h1>
-<div class=chips><div class=chip>30% off your stay</div><div class=chip>14 – 20 Dec 2026</div><div class=chip>Book direct</div></div>
+<h1>Your Alpine week,<br><em>20% lighter.</em></h1>
+<div class=chips><div class=chip>20% off your stay</div><div class=chip>14 – 20 Dec 2026</div><div class=chip>Book direct</div></div>
 <div class=small>Offer valid for stays between 14 and 20 December 2026.</div>{BAR}</div>""")
 
 def p2():
     return wrap('p2', f"""<div class=photo style="background-image:url({IMG('evening_pension-winter.webp')});background-position:50% 55%"></div>{logo_top(2)}
-<div class=ticket><div class=tl><div class=tag>Winter Voucher</div><h1>Snow, lights<br><em>& 30% off.</em></h1>
+<div class=ticket><div class=tl><div class=tag>Winter Voucher</div><h1>Snow, lights<br><em>& 20% off.</em></h1>
 <p>A room in the pension or your own chalet – five minutes from the KitzSki gondola.</p>
 <div class=code>Book direct · kitzalpen.at</div></div>
-<div class=tr><div class=big>30%</div><span>off your stay</span><small>14 – 20<br>December</small></div></div>{BAR}""")
+<div class=tr><div class=big>20%</div><span>off your stay</span><small>14 – 20<br>December</small></div></div>{BAR}""")
 
 def p3():
-    days = ''.join(f'<div class=d><span>{w}</span><b>{n}</b><i>−30%</i></div>' for w, n in zip(['Mo','Tu','We','Th','Fr','Sa','Su'], range(14, 21)))
+    days = ''.join(f'<div class=d><span>{w}</span><b>{n}</b><i>−20%</i></div>' for w, n in zip(['Mo','Tu','We','Th','Fr','Sa','Su'], range(14, 21)))
     return wrap('p3', f"""<div class=bg style="background-image:url({IMG('real_ski-panorama.webp')});background-position:50% 30%"></div><div class=shade></div>{logo_top(3)}
 <div class=bottom><div class=tag>Last call · 14 – 20 December</div>
-<h1>Ski week.<br><em>30% less.</em></h1>
-<p class=sub>The full KitzSki circuit is open – and every night of the week is 30% off.</p>
+<h1>Ski week.<br><em>20% less.</em></h1>
+<p class=sub>The full KitzSki circuit is open – and every night of the week is 20% off.</p>
 <div class=week>{days}</div>
 <div class=cta>Book now at kitzalpen.at →</div>
 <div class=small>Offer valid for stays between 14 and 20 December 2026.</div>{BAR}</div>""")
 
 if __name__ == '__main__':
     os.makedirs(D + '/html', exist_ok=True)
-    for name, fn in [('P1_promo-30', p1), ('P2_promo-30', p2), ('P3_promo-30', p3)]:
+    for name, fn in [('P1_promo-20', p1), ('P2_promo-20', p2), ('P3_promo-20', p3)]:
         f = f"{D}/html/{name}.html"; open(f, 'w').write(fn()); print(f)
