@@ -69,7 +69,7 @@ export function Storefront({ initial }: { initial: PublicSettings }) {
     if (!hydrated) return; const code = new URLSearchParams(location.search).get('grup');
     if (code) { history.replaceState(history.state, '', location.pathname); const g = useStore.getState().group; if (g?.code !== code.toUpperCase()) setJoin(code.toUpperCase()); }
   }, [hydrated]);
-  useEffect(() => { if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') navigator.serviceWorker.register('/sw.js').catch(() => {}); }, []);
+  useEffect(() => { if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production' && !process.env.NEXT_PUBLIC_DEMO) navigator.serviceWorker.register('/sw.js').catch(() => {}); }, []);
   const gErr = useGroupView((s) => s.error);
 
   return (

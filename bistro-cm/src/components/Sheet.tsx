@@ -38,7 +38,7 @@ function Panel({ onClose, label, children, desktop, z, footer, header, bare }: O
     bind();
     const me = { close: () => close.current() }; stack.push(me);
     const token = Math.random().toString(36).slice(2);
-    history.pushState({ ...history.state, cmSheet: token }, '');
+    try { history.pushState({ ...history.state, cmSheet: token }, ''); } catch { /* cadru fără istoric */ }
     const key = (e: KeyboardEvent) => {
       if (stack[stack.length - 1] !== me) return;
       if (e.key === 'Escape') { e.stopPropagation(); close.current(); }
@@ -89,7 +89,7 @@ function Panel({ onClose, label, children, desktop, z, footer, header, bare }: O
             <button onClick={onClose} className="btn-ghost !min-h-[40px] !w-10 !px-0" aria-label="Închide"><X size={18} /></button>
           </div>
         )}
-        <div id={id} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
+        <div id={id} className={bare ? 'flex min-h-0 flex-1 flex-col overflow-hidden' : 'min-h-0 flex-1 overflow-y-auto overscroll-contain'}>{children}</div>
         {footer && <div className="hairline safe-b shrink-0 border-t px-5 pt-3">{footer}</div>}
       </motion.div>
     </div>

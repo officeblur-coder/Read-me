@@ -69,10 +69,10 @@ function Body({ p, origin, onClose }: { p: Product; origin: string; onClose: () 
     onClose();
   };
   return (
-    <div className="flex h-full min-h-0 flex-col md:flex-row">
+    <div className="flex min-h-0 flex-1 flex-col md:flex-row">
       <div className={`relative shrink-0 ${r.img ? 'md:w-[46%]' : 'h-0'}`}>
         {r.img ? (
-          <motion.div layoutId={`ph-${origin}-${p.id}`} className="aspect-[4/3] w-full overflow-hidden md:aspect-auto md:h-full" style={{ backgroundColor: p.tone ?? undefined }}><Photo p={p} sizes="(min-width:900px) 460px, 100vw" eager /></motion.div>
+          <motion.div layoutId={`ph-${origin}-${p.id}`} className="aspect-[4/3] max-h-[34dvh] w-full overflow-hidden md:aspect-auto md:h-full md:max-h-none" style={{ backgroundColor: p.tone ?? undefined }}><Photo p={p} sizes="(min-width:900px) 460px, 100vw" eager /></motion.div>
         ) : null}
         <div className={`absolute right-3 z-10 flex gap-2 ${r.img ? 'top-3 md:left-3 md:right-auto' : 'top-8 md:top-5 md:right-16'}`}>
           {personal && <button onClick={() => toggleFav(p.id)} aria-pressed={fav} aria-label={fav ? 'Scoate de la favorite' : 'Adaugă la favorite'} className={`grid h-11 w-11 place-items-center rounded-full backdrop-blur-md transition active:scale-90 ${r.img ? 'bg-black/45 text-white' : 'bg-ink/10 text-ink'} ${fav ? '!text-[rgb(255,120,90)]' : ''}`}><Heart size={20} filled={fav} /></button>}
