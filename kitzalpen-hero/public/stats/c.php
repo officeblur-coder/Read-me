@@ -5,6 +5,13 @@ define('KZ_STATS', 1);
 require __DIR__ . '/lib.php';
 
 header('Cache-Control: no-store');
+// health check (no personal data): /stats/c.php?health
+if (isset($_GET['health'])) {
+  $r = ['php' => PHP_VERSION, 'pdo_sqlite' => extension_loaded('pdo_sqlite'), 'data_writable' => is_writable(kz_data_dir()), 'db' => false, 'events_10min' => null];
+  try { $db = kz_db(); $q = $db->prepare('SELECT COUNT(*) FROM events WHERE ts > ?'); $q->execute([time() - 600]); $r['db'] = true; $r['events_10min'] = (int) $q->fetchColumn(); }
+  catch (Throwable $e) { $r['error'] = substr($e->getMessage(), 0, 160); }
+  kz_json($r); exit;
+}
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') { http_response_code(204); exit; }
 $host = 'kitzalpen.at';
 $origin = strtolower((string) parse_url((string) ($_SERVER['HTTP_ORIGIN'] ?? $_SERVER['HTTP_REFERER'] ?? ''), PHP_URL_HOST));

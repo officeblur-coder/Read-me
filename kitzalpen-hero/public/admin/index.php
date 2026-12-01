@@ -121,6 +121,7 @@ ul{list-style:none;margin:0;padding:0}
 <main>
   <?php if ($err): ?><div class="card err" style="margin-bottom:16px"><?= $h($err) ?></div><?php endif; ?>
   <?php if ($ok): ?><div class="card" style="margin-bottom:16px;color:var(--green)"><?= $h($ok) ?></div><?php endif; ?>
+  <div id="dberr" class="card err hide" style="margin-bottom:16px;line-height:1.6"></div>
   <!-- LIVE -->
   <section id="tab-live">
     <div class="grid g2">
@@ -202,7 +203,17 @@ const EV = { book_room: '🛏️ Click „Rezervă cameră”', book_chalet: '�
 const GOALS = new Set(['book_room', 'book_chalet', 'booking_form', 'whatsapp', 'phone', 'email', 'group_send', 'contact_send']);
 const dur = (s) => { s = Math.max(0, Math.round(s)); const m = Math.floor(s / 60), x = s % 60; return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}:${String(x).padStart(2, '0')}`; };
 const hm = (ts) => new Date(ts * 1000).toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit' });
-async function get(u) { const r = await fetch(u, { credentials: 'same-origin', cache: 'no-store' }); if (r.status === 401) { location.reload(); throw 0; } return r.json(); }
+async function get(u) {
+  const r = await fetch(u, { credentials: 'same-origin', cache: 'no-store' }); if (r.status === 401) { location.reload(); throw 0; }
+  const d = await r.json().catch(() => ({ error: 'http ' + r.status }));
+  const box = document.getElementById('dberr');
+  if (d.error) {
+    box.classList.remove('hide');
+    box.innerHTML = d.error === 'pdo_sqlite' ? '<b>Statisticile nu se pot salva: pe hosting lipsește extensia PHP „pdo_sqlite”.</b><br>cPanel → <b>Select PHP Version</b> (sau „PHP Selector”) → <b>Extensions</b> → bifați <b>pdo_sqlite</b> și <b>sqlite3</b> → Save. Apoi reîncărcați pagina.' : '<b>Eroare la baza de date:</b> ' + esc(d.msg || d.error);
+    throw 0;
+  }
+  box.classList.add('hide'); return d;
+}
 
 function table(rows, label = (r) => esc(r.k || '—'), extra) {
   if (!rows || !rows.length) return '<p class="empty">Încă nu sunt date.</p>';

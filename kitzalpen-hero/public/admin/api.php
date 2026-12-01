@@ -5,7 +5,9 @@ define('KZ_STATS', 1);
 require __DIR__ . '/auth.php';
 if (!kz_logged_in()) { kz_json(['error' => 'auth'], 401); exit; }
 session_write_close();
-$db = kz_db(); $now = time();
+if (!extension_loaded('pdo_sqlite')) { kz_json(['error' => 'pdo_sqlite'], 500); exit; }
+try { $db = kz_db(); } catch (Throwable $e) { kz_json(['error' => 'db', 'msg' => substr($e->getMessage(), 0, 200)], 500); exit; }
+$now = time();
 
 if (($_GET['q'] ?? '') === 'live') {
   $act = $db->prepare('SELECT sid, start, last, pages, exit_path AS path, entry, src, medium, country, lang, device, browser, os, goals FROM sessions WHERE last > ? ORDER BY last DESC LIMIT 200');
