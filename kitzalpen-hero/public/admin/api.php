@@ -28,10 +28,13 @@ if (($_GET['q'] ?? '') === 'live') {
 
 $range = $_GET['range'] ?? 'today';
 $today = strtotime('today');
-[$from, $to, $hourly] = match ($range) {
-  'yesterday' => [$today - 86400, $today, true], '7d' => [$today - 6 * 86400, $now + 1, false], '30d' => [$today - 29 * 86400, $now + 1, false], '90d' => [$today - 89 * 86400, $now + 1, false],
-  default => [$today, $now + 1, true],
-};
+switch ($range) {   // (no match(): the hosting runs PHP 7.4)
+  case 'yesterday': [$from, $to, $hourly] = [$today - 86400, $today, true]; break;
+  case '7d': [$from, $to, $hourly] = [$today - 6 * 86400, $now + 1, false]; break;
+  case '30d': [$from, $to, $hourly] = [$today - 29 * 86400, $now + 1, false]; break;
+  case '90d': [$from, $to, $hourly] = [$today - 89 * 86400, $now + 1, false]; break;
+  default: [$from, $to, $hourly] = [$today, $now + 1, true];
+}
 $one = function (string $sql, array $p = []) use ($db) { $q = $db->prepare($sql); $q->execute($p); return $q->fetchColumn(); };
 $all = function (string $sql, array $p = []) use ($db) { $q = $db->prepare($sql); $q->execute($p); return $q->fetchAll(); };
 $P = [$from, $to];

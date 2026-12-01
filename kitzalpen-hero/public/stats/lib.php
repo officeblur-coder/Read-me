@@ -8,6 +8,8 @@ declare(strict_types=1);
 if (!defined('KZ_STATS')) { http_response_code(404); exit; }
 
 date_default_timezone_set('Europe/Vienna');
+// PHP 7.4 hosting: polyfill for PHP 8 helpers
+if (!function_exists('str_contains')) { function str_contains(string $h, string $n): bool { return $n === '' || strpos($h, $n) !== false; } }
 
 /** data folder: outside the web root when possible (…/kitzalpen-stats-data), else a protected folder here */
 function kz_data_dir(): string {
