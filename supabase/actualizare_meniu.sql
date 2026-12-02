@@ -3459,13 +3459,15 @@ insert into public.items(id, category_id, name_ro, name_hu, desc_ro, price, gram
    'Ciorbă de burtă ca la mama acasă, pentru 4–5 persoane.', 100, '400 g burtă / 1200 g ciorbă · 4–5 persoane', 'sarbatori-ciorba.jpg', 0, 0, 'holiday', true, true, 4, '{}', '{lactoza,ou}')
 on conflict (id) do update set kind = 'holiday', category_id = 'sarbatori', packaging = 0, sgr = 0;
 
--- fără bonusul de 50 lei la cont nou (și bonusurile nefolosite se închid)
-update public.settings set welcome_on = false where id = 1;
-update public.customers set welcome_credit = 0 where welcome_used_at is null and welcome_credit > 0;
+-- bonusul de bun venit: 50 lei cadou pentru fiecare cont nou, la prima comandă de minimum 150 lei (produse)
+-- (conturile vechi nu primesc bonusul înapoi; se poate opri din admin → Reduceri)
+update public.settings set welcome_on = true, welcome_lei = 50, welcome_min = 150 where id = 1;
 
--- Lyra Rewards: la urcarea în nivel, pe lângă cashback-ul nou și desertul cadou, puncte bonus (în lei)
--- implicit: Classic 0, Select 50 lei, Signature 150 lei
-alter table public.rewards_settings add column if not exists tier_bonus_lei numeric(10,2)[] not null default '{0,50,150}';
+-- Lyra Rewards: la urcarea în nivel rămâne doar desertul cadou (și cashback-ul nivelului); fără puncte bonus
+-- (mecanismul rămâne, dar valorile sunt 0: Classic, Select, Signature)
+alter table public.rewards_settings add column if not exists tier_bonus_lei numeric(10,2)[] not null default '{0,0,0}';
+alter table public.rewards_settings alter column tier_bonus_lei set default '{0,0,0}';
+update public.rewards_settings set tier_bonus_lei = '{0,0,0}' where id = 1;
 
 create or replace function public.rewards_promote(p_cust uuid) returns smallint
 language plpgsql security definer set search_path = public as $$

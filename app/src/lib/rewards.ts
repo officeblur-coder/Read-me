@@ -26,7 +26,7 @@ export type MyRewards = {
 
 export const DEFAULT_CFG: RewardsCfg = {
   enabled: true, program_name: "Lyra Rewards", tier_names: ["Classic", "Select", "Signature"],
-  thresholds: [0, 500, 1500], rates: [1, 2, 4], tier_bonus_lei: [0, 50, 150], max_redeem_pct: 20, voucher_days: 30, expiry_months: 12,
+  thresholds: [0, 500, 1500], rates: [1, 2, 4], tier_bonus_lei: [0, 0, 0], max_redeem_pct: 20, voucher_days: 30, expiry_months: 12,
   near_tier_lei: 150, dessert_ids: [],
 };
 export const TIER_CLS = ["classic", "select", "signature"];

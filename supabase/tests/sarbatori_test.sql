@@ -29,7 +29,8 @@ do $$
 declare o public.orders; e text; p public.platter_orders;
 begin
   perform pg_temp.ok((select count(*) = 4 from public.items where category_id = 'sarbatori' and kind = 'holiday' and active), 'cele 4 produse de sărbători în meniu');
-  perform pg_temp.ok((select welcome_on from public.settings where id = 1) = false, 'bonusul de 50 lei la cont nou e oprit');
+  perform pg_temp.ok((select welcome_on and welcome_lei = 50 and welcome_min = 150 from public.settings where id = 1), 'bonusul de 50 lei la cont nou e pornit (minimum 150 lei)');
+  perform pg_temp.ok((select tier_bonus_lei = '{0,0,0}' from public.rewards_settings where id = 1), 'fără puncte bonus la urcarea în nivel');
   e := pg_temp.err('{"items":[{"id":"platou-festiv","qty":1}]}');
   perform pg_temp.ok(e like 'Produsele de sărbători se comandă cu precomandă%', 'fără precomandă: refuzat');
   e := pg_temp.err(jsonb_build_object('items', '[{"id":"platou-festiv","qty":1}]'::jsonb, 'scheduled_for', pg_temp.at(1, '13:00')));
@@ -38,8 +39,7 @@ begin
   perform pg_temp.ok(e like '%până pe%', 'după ultima zi: refuzat');
   e := pg_temp.err(jsonb_build_object('items', '[{"id":"platou-festiv","qty":1}]'::jsonb, 'scheduled_for', pg_temp.at(5, '13:00'), 'payment', 'cash'));
   perform pg_temp.ok(e like 'Precomenzile se plătesc online%', 'plata exclusiv online');
-  e := pg_temp.err(jsonb_build_object('items', '[{"id":"platou-festiv","qty":1}]'::jsonb, 'scheduled_for', pg_temp.at(5, '13:00'), 'use_welcome', true));
-  perform pg_temp.ok(e like 'Bonusul de bun venit nu mai este disponibil%', 'bonusul de bun venit nu se mai poate folosi');
+  -- (bonusul de bun venit se testează în welcome_test.sql)
 
   -- zilele de pauză (aici: ziua de peste 12 zile scoasă din listă)
   update public.settings set holiday_days = array(select d::date from generate_series((now() at time zone 'Europe/Bucharest')::date + 2, (now() at time zone 'Europe/Bucharest')::date + 30, interval '1 day') d

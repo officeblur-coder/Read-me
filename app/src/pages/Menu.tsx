@@ -929,12 +929,12 @@ export default function Menu({ source }: { source?: string }) {
             : <div className="jp-top"><span className="rw-kicker">LYRA REWARDS</span><h2>Fă-ți cont și primești înapoi la fiecare comandă</h2></div>}
           {settings?.welcome_on && Number(settings.welcome_lei) > 0
             ? rw.cfg.enabled && <ul className="jp-perks">
-                <li><b>Plus Lyra Rewards: {rw.cfg.rates[0]}–{rw.cfg.rates[2]}% înapoi în puncte</b><span>la fiecare comandă; la nivel nou: puncte bonus ({bonusOf(rw.cfg, 2)} lei la {rw.cfg.tier_names[1]}, {bonusOf(rw.cfg, 3)} lei la {rw.cfg.tier_names[2]}) și desert cadou 🍰</span></li>
+                <li><b>Plus Lyra Rewards: {rw.cfg.rates[0]}–{rw.cfg.rates[2]}% înapoi în puncte</b><span>la fiecare comandă{bonusOf(rw.cfg, 2) ? `; la nivel nou: ${bonusOf(rw.cfg, 2)} lei în puncte la ${rw.cfg.tier_names[1]}, ${bonusOf(rw.cfg, 3)} lei la ${rw.cfg.tier_names[2]}` : ""}, și desert cadou la fiecare nivel nou 🍰</span></li>
               </ul>
             : <ul className="jp-perks">
                 <li><b>{rw.cfg.rates[0]}% înapoi în puncte</b><span>de la prima comandă, folosite la următoarele</span></li>
                 <li><b>Până la {rw.cfg.rates[2]}% la nivelul {rw.cfg.tier_names[2]}</b><span>cu cât comanzi mai des, cu atât valorează mai mult</span></li>
-                <li><b>{bonusOf(rw.cfg, 2)} lei în puncte + desert cadou 🍰</b><span>când urci la {rw.cfg.tier_names[1]} ({rw.cfg.rates[1]}% cashback); la {rw.cfg.tier_names[2]}: {bonusOf(rw.cfg, 3)} lei în puncte + desert ({rw.cfg.rates[2]}% cashback)</span></li>
+                <li><b>{bonusOf(rw.cfg, 2) ? `${bonusOf(rw.cfg, 2)} lei în puncte + desert cadou 🍰` : "Desert cadou 🍰"}</b><span>la fiecare nivel nou: {rw.cfg.tier_names[1]} ({rw.cfg.rates[1]}% cashback) și {rw.cfg.tier_names[2]} ({rw.cfg.rates[2]}% cashback)</span></li>
                 <li><b>Comandă din nou cu un click</b><span>adrese salvate, istoric, fără parolă</span></li>
               </ul>}
           <Link to="/cont" className="cta" onClick={closeJoin}>{settings?.welcome_on && Number(settings.welcome_lei) > 0 ? `Creează cont și ia ${Number(settings.welcome_lei)} lei` : "Creează cont gratuit"}</Link>
