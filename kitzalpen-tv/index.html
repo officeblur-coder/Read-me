@@ -77,6 +77,19 @@ svg.contours path,svg.contours ellipse{fill:none;stroke:rgba(226,197,143,.16);st
 .snow i{position:absolute;top:-20px;width:var(--z);height:var(--z);border-radius:50%;background:rgba(255,255,255,.85);filter:blur(.6px)}
 .s.on .snow i{animation:fall var(--d) linear var(--w) both}
 @keyframes fall{from{transform:translate(0,-20px)}to{transform:translate(var(--x),1120px)}}
+/* summer */
+.sun i{background:rgba(255,226,160,.9);filter:blur(1px)}
+.s.on .sun i{animation:rise var(--d) linear var(--w) both}
+@keyframes rise{from{transform:translate(0,1100px)}to{transform:translate(var(--x),-40px)}}
+.sunglow{position:absolute;right:-200px;top:-260px;width:1100px;height:1100px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,140,.35),rgba(255,214,140,.08) 40%,transparent 65%);pointer-events:none}
+.s.on .sunglow{animation:glow 8s ease-in-out both}
+@keyframes glow{from{opacity:0;transform:scale(.85)}30%{opacity:1}to{opacity:1;transform:scale(1.05)}}
+/* winter → summer wipe */
+.s.on .wipe{animation:wipe 2.6s cubic-bezier(.7,0,.2,1) .6s both}
+@keyframes wipe{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+.wipe-line{position:absolute;top:0;bottom:0;width:4px;background:linear-gradient(transparent,var(--gold-l),transparent);box-shadow:0 0 30px 8px rgba(226,197,143,.5)}
+.s.on .wipe-line{animation:wipeLine 2.6s cubic-bezier(.7,0,.2,1) .6s both}
+@keyframes wipeLine{from{left:100%;opacity:1}90%{opacity:1}to{left:0;opacity:0}}
 /* chrome */
 .brand{position:absolute;left:84px;top:64px;display:flex;align-items:center;gap:18px;z-index:50}
 .brand b{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:34px;letter-spacing:.32em}
@@ -120,6 +133,8 @@ svg.contours path,svg.contours ellipse{fill:none;stroke:rgba(226,197,143,.16);st
 const P = (cls, img, style, extra = '') => `<div class="ph ${cls}" style="${style}"><img src="img/${img}.jpg" alt=""></div>${extra}`;
 const SNOW = (n) => { let s = '<div class="snow">'; for (let i = 0; i < n; i++) { const r = (k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
   s += `<i style="left:${(r(1) * 100).toFixed(1)}%;--z:${(3 + r(2) * 6).toFixed(1)}px;--d:${(6 + r(3) * 6).toFixed(1)}s;--w:${(-r(4) * 6).toFixed(1)}s;--x:${((r(5) - .5) * 160).toFixed(0)}px;opacity:${(.35 + r(6) * .6).toFixed(2)}"></i>`; } return s + '</div>'; };
+const SUN = () => { let s = '<div class="sunglow"></div><div class="snow sun">'; for (let i = 0; i < 26; i++) { const r = (k) => { const x = Math.sin(i * 9.17 + k * 41.3) * 43758.5453; return x - Math.floor(x); };
+  s += `<i style="left:${(r(1) * 100).toFixed(1)}%;--z:${(3 + r(2) * 4).toFixed(1)}px;--d:${(10 + r(3) * 8).toFixed(1)}s;--w:${(-r(4) * 10).toFixed(1)}s;--x:${((r(5) - .5) * 220).toFixed(0)}px;opacity:${(.25 + r(6) * .4).toFixed(2)}"></i>`; } return s + '</div>'; };
 const C = () => document.getElementById('contours').innerHTML;
 const R = () => document.getElementById('ridge').innerHTML;
 const TITLE = (lines, size, cls = '') => `<h1 class="h ${cls}" style="font-size:${size}px">${lines.map((l, i) => `<span class="ln"><span class="up d${i + 1}">${l}</span></span>`).join('')}</h1>`;
@@ -169,7 +184,7 @@ const SLIDES = [
      </div>
      <p class="lead fade d7" style="margin-top:26px">Doppel-, Dreibett-, Familien- und Vierbettzimmer.</p>
    </div>`,
-  // 4 bathroom
+  // 4 bath
   `${C()}<div class="num" style="left:40px;bottom:70px">03</div>
    ${P('kb2 round frame rv-up', 'bath', 'left:84px;top:170px;width:1000px;height:750px')}
    <div style="position:absolute;left:1170px;top:330px;width:660px">
@@ -179,18 +194,32 @@ const SLIDES = [
      <p class="lead fade d4">Eigenes Badezimmer mit Dusche.</p>
      <p class="serif fade d5" style="font-size:32px;font-style:italic;color:rgba(244,239,228,.62);margin-top:10px">Newly renovated · private bathroom with shower.</p>
    </div>`,
-  // 5 chalet
-  `${P('kb', 'chalet', 'inset:0')}<div class="grad-l"></div>${SNOW(55)}
-   ${P('kb2 round frame rv-r d3', 'chalet-table', 'left:1290px;top:560px;width:546px;height:410px')}
-   <div style="position:absolute;left:84px;top:300px;width:900px">
-     <p class="kick fade">Das Chalet · The chalet</p>
-     ${TITLE(['Ihr eigenes', 'Haus im Schnee.'], 124)}
+  // 5 chalet winter
+  `${P('kb', 'chalet', 'inset:0')}<div class="grad-l"></div>${SNOW(70)}
+   <div style="position:absolute;left:84px;top:250px;width:860px">
+     <p class="kick fade">Das Chalet · Winter</p>
+     ${TITLE(['Ihr eigenes', 'Chalet', 'im Schnee.'], 136)}
      <div class="gline" style="width:300px;margin:30px 0"></div>
+     <p class="lead fade d5">Ein ganzes Haus nur für Sie – direkt neben der Pension.</p>
+     <p class="serif fade d6" style="font-size:32px;font-style:italic;color:rgba(244,239,228,.62);margin-top:10px">A whole house just for you – next to the guesthouse.</p>
+   </div>
+   ${P('kb2 round frame rv-r d3', 'ch-night', 'left:1250px;top:170px;width:586px;height:390px')}
+   ${P('kb3 round frame rv-r d5', 'chalet2', 'left:1250px;top:590px;width:586px;height:420px')}${R()}`,
+  // 6 chalet inside
+  `${C()}<div class="num" style="right:40px;bottom:80px">06</div>
+   ${P('kb round frame rv-l', 'ch-in1', 'left:84px;top:170px;width:880px;height:560px')}
+   ${P('kb2 round frame rv-up d2', 'ch-bunk', 'left:84px;top:756px;width:428px;height:270px')}
+   ${P('kb3 round frame rv-up d3', 'ch-night-in', 'left:536px;top:756px;width:428px;height:270px')}
+   ${P('kb2 round frame rv-r d4', 'ch-bath', 'left:1000px;top:170px;width:400px;height:300px')}
+   <div style="position:absolute;left:1000px;top:520px;width:840px">
+     <p class="kick fade">Innen · Inside</p>
+     ${TITLE(['Holz, Wärme,', 'viel Platz.'], 104)}
+     <div class="gline" style="width:300px;margin:26px 0"></div>
      <div style="display:flex;flex-wrap:wrap;gap:14px">
-       <span class="pill fade d4">bis <b>4</b> Gäste</span><span class="pill fade d5"><b>2</b> Schlafzimmer</span><span class="pill fade d6">Voll ausgestattete Küche</span>
+       <span class="pill fade d5">bis <b>4</b> Gäste</span><span class="pill fade d6"><b>2</b> Schlafzimmer</span><span class="pill fade d7">Voll ausgestattete Küche</span><span class="pill fade d8">Bad mit WC</span>
      </div>
-   </div>${R()}`,
-  // 6 restaurant
+   </div>`,
+  // 7 restaurant
   `${C()}<div class="num" style="right:40px;top:120px">05</div>
    ${P('kb round frame rv-l', 'rest', 'left:84px;top:170px;width:1060px;height:640px')}
    ${P('kb2 round frame rv-up d3', 'rest2', 'left:84px;top:836px;width:520px;height:200px')}
@@ -204,7 +233,7 @@ const SLIDES = [
        <span class="pill fade d6">Abendessen · Di – So <b>17 – 21</b> Uhr</span>
      </div>
    </div>`,
-  // 7 kitchen
+  // 8 kitchen
   `${C()}
    <div style="position:absolute;left:84px;top:200px;width:560px">
      <p class="kick fade">Kitzalpen Küche</p>
@@ -218,7 +247,7 @@ const SLIDES = [
    <div class="dish pop d4" style="left:720px;top:600px;width:360px;height:400px"><img src="img/d-eleven.jpg" alt=""><span>Eleven Burger</span></div>
    <div class="dish pop d5" style="left:1100px;top:600px;width:360px;height:400px"><img src="img/d-forelle.jpg" alt=""><span>Bio-Forelle</span></div>
    <div class="dish pop d6" style="left:1480px;top:600px;width:356px;height:400px"><img src="img/d-kaiserschmarrn.jpg" alt=""><span>Kaiserschmarrn</span></div>`,
-  // 8 bar & stube
+  // 9 bar
   `${P('kb', 'bar', 'inset:0')}<div class="grad-l"></div>${C()}
    ${P('kb2 round frame rv-r d3', 'stube', 'left:1290px;top:190px;width:546px;height:400px')}
    ${P('kb3 round frame rv-r d5', 'barcounter', 'left:1290px;top:620px;width:546px;height:400px')}
@@ -228,21 +257,91 @@ const SLIDES = [
      <div class="gline" style="width:300px;margin:30px 0"></div>
      <p class="lead fade d4">Aperitif, Bier, Wein und Glühwein – in der warmen Stube.</p>
    </div>`,
-  // 9 winter
+  // 10 winter
   `${P('kb3', 'ski', 'inset:0')}<div class="grad-b"></div>${SNOW(80)}
    ${P('kb round frame rv-up d2', 'gondola', 'left:84px;top:600px;width:420px;height:300px')}
    ${P('kb2 round frame rv-up d3', 'park', 'left:530px;top:600px;width:420px;height:300px')}
    ${P('kb round frame rv-up d4', 'rodel', 'left:976px;top:600px;width:420px;height:300px')}
    ${P('kb2 round frame rv-up d5', 'snowshoe', 'left:1422px;top:600px;width:414px;height:300px')}
    <div style="position:absolute;left:84px;top:190px;width:1500px">
-     <p class="kick fade">Winter · Hollersbach</p>
+     <p class="kick fade">Winter · Aktivitäten</p>
      ${TITLE(['Ski, Rodeln, Schneeschuh.'], 118)}
      <p class="lead fade d4" style="margin-top:18px">KitzSki direkt vor der Tür – rund 2 km zur Panoramabahn Kitzbüheler Alpen.</p>
    </div>
    <div style="position:absolute;left:84px;top:918px;display:flex;gap:26px;font-size:20px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(244,239,228,.78)">
      <span class="fade d5" style="width:420px">KitzSki</span><span class="fade d6" style="width:420px">Snowpark</span><span class="fade d7" style="width:420px">Rodeln</span><span class="fade d8">Schneeschuh</span>
    </div>`,
-  // 10 good to know
+  // 11 season change
+  `<div class="ph kb" style="inset:0 50% 0 0"><img src="img/house.jpg" alt=""></div><div class="ph kb2 wipe" style="inset:0"><img src="img/s-house.jpg" alt=""></div>
+   <div style="position:absolute;inset:0;background:radial-gradient(60% 70% at 50% 50%,rgba(17,25,21,.55),rgba(17,25,21,.2))"></div>
+   <div class="wipe-line"></div>
+   <div style="position:absolute;left:0;right:0;top:360px;text-align:center">
+     <p class="kick fade d3">Winter · Sommer</p>
+     ${TITLE(['Und im Sommer …'], 170)}
+     <p class="serif fade d5" style="font-size:44px;font-style:italic;color:var(--gold-l);margin-top:14px">… and in summer</p>
+   </div>`,
+  // 12 summer
+  `${P('kb', 's-house', 'inset:0')}<div class="grad-l"></div>${SUN()}
+   ${P('kb2 round frame rv-r d3', 's-village', 'left:1290px;top:560px;width:546px;height:420px')}
+   <div style="position:absolute;left:84px;top:300px;width:900px">
+     <p class="kick fade">Sommer · Summer</p>
+     ${TITLE(['Grüne Almen.', 'Lange Tage.'], 132)}
+     <div class="gline" style="width:300px;margin:30px 0"></div>
+     <p class="lead fade d4">Die Pension mit Sonnenterrasse – mitten im Nationalpark Hohe Tauern.</p>
+   </div>`,
+  // 13 chalet summer
+  `${P('kb', 's-chalet', 'inset:0')}<div class="grad-l"></div>${SUN()}
+   <div style="position:absolute;left:84px;top:250px;width:860px">
+     <p class="kick fade">Das Chalet · Sommer</p>
+     ${TITLE(['Ihr Chalet', 'im Grünen.'], 140)}
+     <div class="gline" style="width:300px;margin:30px 0"></div>
+     <p class="lead fade d4">Zwischen Wald und Wiese – privat, ruhig, nur für Sie.</p>
+     <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:26px">
+       <span class="pill fade d5">bis <b>4</b> Gäste</span><span class="pill fade d6"><b>2</b> Schlafzimmer</span>
+     </div>
+   </div>
+   ${P('kb2 round frame rv-r d3', 'ch-porch', 'left:1250px;top:170px;width:586px;height:390px')}
+   ${P('kb3 round frame rv-r d5', 'ch-ext', 'left:1250px;top:590px;width:586px;height:420px')}`,
+  // 14 chalet summer inside
+  `${C()}<div class="num" style="left:40px;bottom:80px">13</div>
+   ${P('kb2 round frame rv-up', 'ch-in2', 'left:900px;top:170px;width:936px;height:560px')}
+   ${P('kb round frame rv-up d2', 'ch-bed', 'left:900px;top:756px;width:456px;height:270px')}
+   ${P('kb3 round frame rv-up d3', 'chalet-table', 'left:1380px;top:756px;width:456px;height:270px')}
+   <div style="position:absolute;left:84px;top:330px;width:760px">
+     <p class="kick fade">Wohnen wie zuhause</p>
+     ${TITLE(['Ankommen.', 'Durchatmen.'], 112)}
+     <div class="gline" style="width:300px;margin:30px 0"></div>
+     <p class="lead fade d4">Eigene Küche, gemütlicher Wohnbereich, Bad mit WC.</p>
+     <p class="serif fade d5" style="font-size:32px;font-style:italic;color:rgba(244,239,228,.62);margin-top:10px">Own kitchen · cosy living area · bathroom with WC.</p>
+   </div>`,
+  // 15 terrace
+  `${P('kb', 's-terrace', 'inset:0')}<div class="grad-l"></div>${SUN()}
+   ${P('kb2 round frame rv-r d3', 'rest2', 'left:1290px;top:190px;width:546px;height:400px')}
+   ${P('kb3 round frame rv-r d5', 's-terrace2', 'left:1290px;top:620px;width:546px;height:400px')}
+   <div style="position:absolute;left:84px;top:310px;width:900px">
+     <p class="kick fade">Terrasse & Restaurant</p>
+     ${TITLE(['Sommerabende', 'auf der Terrasse.'], 118)}
+     <div class="gline" style="width:300px;margin:30px 0"></div>
+     <div style="display:flex;flex-direction:column;gap:14px;align-items:flex-start">
+       <span class="pill fade d5">Frühstück · täglich <b>8 – 10</b> Uhr</span>
+       <span class="pill fade d6">Abendessen · Di – So <b>17 – 21</b> Uhr</span>
+     </div>
+   </div>`,
+  // 16 summer activities
+  `${P('kb3', 's-pano', 'inset:0')}<div class="grad-b"></div>${SUN()}
+   ${P('kb round frame rv-up d2', 's-krimml', 'left:84px;top:600px;width:420px;height:300px')}
+   ${P('kb2 round frame rv-up d3', 's-lake', 'left:530px;top:600px;width:420px;height:300px')}
+   ${P('kb round frame rv-up d4', 's-mtb', 'left:976px;top:600px;width:420px;height:300px')}
+   ${P('kb2 round frame rv-up d5', 's-hike', 'left:1422px;top:600px;width:414px;height:300px')}
+   <div style="position:absolute;left:84px;top:190px;width:1600px">
+     <p class="kick fade">Sommer · Hollersbach</p>
+     ${TITLE(['Wandern, Biken, Seen.'], 118)}
+     <p class="lead fade d4" style="margin-top:18px">Mit der Panoramabahn auf den Berg – Wasserfälle, Bergseen und Almen ringsum.</p>
+   </div>
+   <div style="position:absolute;left:84px;top:918px;display:flex;gap:26px;font-size:20px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(244,239,228,.78)">
+     <span class="fade d5" style="width:420px">Krimmler Wasserfälle</span><span class="fade d6" style="width:420px">Hintersee</span><span class="fade d7" style="width:420px">Mountainbike</span><span class="fade d8">Wandern</span>
+   </div>`,
+  // 17 service
   `${P('kb2', 'skiraum', 'inset:0')}<div style="position:absolute;inset:0;background:rgba(17,25,21,.86)"></div>${C()}
    <div style="position:absolute;left:84px;right:84px;top:200px">
      <p class="kick fade">Service · Good to know</p>
@@ -253,7 +352,7 @@ const SLIDES = [
         ['card', 'M+ Gästekarte', 'Vorteile in der Region Mittersill'], ['car', 'Gratis Parkplatz', 'free parking'], ['cup', 'Frühstücksbuffet', 'täglich 8 – 10 Uhr']]
        .map(([k, t, s], i) => `<div class="pop d${i + 2}" style="display:flex;gap:26px;align-items:center">${ic(k)}<div><p class="serif" style="font-size:44px;font-style:italic;line-height:1.05">${t}</p><p style="font-size:22px;color:rgba(244,239,228,.7);margin-top:6px">${s}</p></div></div>`).join('')}
    </div>`,
-  // 11 thanks / QR
+  // 18 thanks
   `${P('kb', 'chalet2', 'inset:0')}<div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(17,25,21,.95) 0%,rgba(17,25,21,.85) 55%,rgba(17,25,21,.55) 100%)"></div>${C()}${SNOW(50)}
    <div style="position:absolute;left:84px;top:280px;width:860px">
      <p class="kick fade">Danke · Thank you</p>
