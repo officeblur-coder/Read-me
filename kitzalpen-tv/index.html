@@ -150,7 +150,7 @@ const ic = (k) => `<div class="icon"><svg width="46" height="46" viewBox="0 0 24
 
 const SLIDES = [
   // 1 welcome
-  `${P('kb', 'aerial', 'inset:0')}<div class="grad-b"></div>${C()}${SNOW(70)}
+  `${P('kb', 'w-first', 'inset:0')}<div class="grad-b"></div><div style="position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 45%,rgba(17,25,21,.62),rgba(17,25,21,.25))"></div>${C()}${SNOW(70)}
    <div style="position:absolute;left:0;right:0;top:300px;text-align:center">
      <svg class="peak" viewBox="0 0 68 34" width="120" height="60"><path pathLength="1" d="M2 32 L24 6 L33 17 L44 2 L66 32" fill="none" stroke="#e2c58f" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>
      <p class="kick fade d1" style="margin-top:26px">Hollersbach im Pinzgau</p>
@@ -161,9 +161,9 @@ const SLIDES = [
    </div>${R()}`,
   // 2 pension
   `${C()}<div class="num" style="right:40px;top:120px">02</div>
-   ${P('kb round frame rv-l', 'house', 'left:820px;top:170px;width:1016px;height:600px')}
+   ${P('kb round frame rv-l', 'aerial', 'left:820px;top:170px;width:1016px;height:600px')}
    ${P('kb2 round frame rv-up d3', 'entrance', 'left:820px;top:800px;width:496px;height:236px')}
-   ${P('kb3 round frame rv-up d4', 'w-first', 'left:1340px;top:800px;width:496px;height:236px')}
+   ${P('kb3 round frame rv-up d4', 'w-night', 'left:1340px;top:800px;width:496px;height:236px')}
    <div style="position:absolute;left:84px;top:300px;width:680px">
      <p class="kick fade">Die Pension · The guesthouse</p>
      ${TITLE(['Ihr Zuhause', 'in den Alpen.'], 116)}
@@ -266,18 +266,12 @@ const SLIDES = [
    </div>`,
   // 11 kitchen
   `${C()}
-   <div style="position:absolute;left:84px;top:200px;width:560px">
-     <p class="kick fade">Kitzalpen Küche</p>
-     ${TITLE(['Alpenküche,', 'Klassiker &', 'Hausgemachtes.'], 92)}
-     <div class="gline" style="width:300px;margin:30px 0"></div>
-     <p class="lead fade d4">Die ganze Speisekarte – auf <b style="color:var(--gold-l)">kitzalpen.at</b></p>
+   <div style="position:absolute;left:84px;top:170px;width:1752px;display:flex;justify-content:space-between;align-items:flex-end">
+     <div><p class="kick fade">Kitzalpen Küche</p>${TITLE(['Alpenküche, Klassiker & Hausgemachtes.'], 84)}</div>
+     <p class="lead fade d4" style="text-align:right;font-size:26px">Die ganze Speisekarte<br>auf <b style="color:var(--gold-l)">kitzalpen.at</b></p>
    </div>
-   <div class="dish pop d1" style="left:720px;top:180px;width:360px;height:400px"><img src="img/d-schnitzel-kitz.jpg" alt=""><span>Schnitzel Kitzalpen</span></div>
-   <div class="dish pop d2" style="left:1100px;top:180px;width:360px;height:400px"><img src="img/d-spaetzle.jpg" alt=""><span>Käsespätzle</span></div>
-   <div class="dish pop d3" style="left:1480px;top:180px;width:356px;height:400px"><img src="img/d-rindsgulasch.jpg" alt=""><span>Rindsgulasch</span></div>
-   <div class="dish pop d4" style="left:720px;top:600px;width:360px;height:400px"><img src="img/d-eleven.jpg" alt=""><span>Eleven Burger</span></div>
-   <div class="dish pop d5" style="left:1100px;top:600px;width:360px;height:400px"><img src="img/d-forelle.jpg" alt=""><span>Bio-Forelle</span></div>
-   <div class="dish pop d6" style="left:1480px;top:600px;width:356px;height:400px"><img src="img/d-kaiserschmarrn.jpg" alt=""><span>Kaiserschmarrn</span></div>`,
+   ${[['m-wiener', 'Wiener Schnitzel'], ['m-english', 'Englisches Frühstück'], ['m-steak', ''], ['m-gemuese', 'Gemüsesymphonie'], ['m-brownie', 'Brownie mit Pfirsich']]
+     .map(([img, cap], i) => `<div class="dish pop d${i + 2}" style="left:${84 + i * 356}px;top:380px;width:328px;height:464px"><img src="img/${img}.jpg" alt="" style="object-fit:contain;background:#1d2721">${cap ? `<span>${cap}</span>` : ''}</div>`).join('')}`,
   // 12 winter terrace
   `${C()}${SNOW(60)}<div class="num" style="left:40px;bottom:70px">12</div>
    ${P('kb2 round frame rv-up', 'w-terrace', 'left:1180px;top:110px;width:600px;height:900px')}
