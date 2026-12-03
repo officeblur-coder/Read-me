@@ -1,0 +1,7 @@
+Options -Indexes
+<FilesMatch "^(lib\.php|.*\.(sqlite|txt|json))$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header always set X-Robots-Tag "noindex, nofollow"
+</IfModule>
