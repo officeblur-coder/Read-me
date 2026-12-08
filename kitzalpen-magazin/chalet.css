@@ -1,0 +1,28 @@
+.ch .fl-shade { height: 60mm }
+.ch-chips { display: flex; flex-wrap: wrap; gap: 1.6mm; margin-top: 3.4mm }
+.ch-chips span { display: inline-flex; align-items: center; gap: 1.2mm; padding: 1.2mm 3mm; border-radius: 10mm; border: .3mm solid rgba(220,192,138,.6); background: rgba(255,255,255,.06); font-size: 6.8pt; font-weight: 600 }
+.ch-chips svg { color: var(--gold-l) }
+.ch .panel .coord { margin-top: 4mm }
+.ch-facts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2mm; margin-top: 4mm }
+.ch-facts div { background: #fff; border-radius: 2.2mm; padding: 2.2mm 2mm; box-shadow: 0 1.2mm 3mm -1.6mm rgba(16,43,70,.35); display: flex; flex-direction: column; gap: .6mm }
+.ch-facts svg { color: var(--blue2) } .ch-facts b { font-size: 5.4pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gold) } .ch-facts span { font: italic 500 8.6pt/1.1 'Cormorant Garamond', serif; color: var(--blue) }
+.ch-grid { position: absolute; left: 10mm; right: 10mm; display: grid; gap: 2.2mm }
+.ch-grid .ph { height: 100% }
+.ch-grid.g1 { top: 82mm; height: 74mm; grid-template-columns: 1.5fr 1fr 1fr; grid-template-rows: 1fr 1fr; grid-template-areas: "a b c" "a d e" }
+.ch-grid.g2 { top: 11mm; height: 90mm; grid-template-columns: 1.5fr 1fr .8fr; grid-template-rows: 1fr 1fr; grid-template-areas: "a b e" "a d e" }
+.ch-grid.g2 .c { display: none }
+.ch-grid .a { grid-area: a } .ch-grid .b { grid-area: b } .ch-grid .c { grid-area: c } .ch-grid .d { grid-area: d } .ch-grid .e { grid-area: e }
+.ch-cap { position: absolute; left: 13mm; right: 13mm; display: grid; grid-template-columns: 1fr 1fr; gap: 6mm }
+.ch-t { display: grid; grid-template-columns: 9mm 1fr; gap: 1.6mm }
+.ch-n { font: italic 500 22pt/.9 'Cormorant Garamond', serif; color: transparent; -webkit-text-stroke: .3mm var(--blue2) }
+.ch-t h3 { font-size: 14pt; color: var(--blue); margin-top: .6mm } .ch-p { font-size: 7pt; margin-top: .8mm } .ch-p.light { color: rgba(244,239,228,.88) } .ch-t .en { font-size: 8.4pt }
+.ch-det { position: absolute; left: 0; right: 0; bottom: 0; height: 74mm; overflow: hidden; background: linear-gradient(130deg, var(--blue-deep), var(--blue2)); color: var(--cream) }
+.ch-det-in { position: relative; padding: 9mm 10mm 0 13mm } .ch-det .kick { color: var(--ice) } .ch-det h3 { font-size: 17pt; color: #fff; margin-top: .6mm }
+.row5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2mm; margin-top: 3.4mm } .row5 figure { margin: 0 } .row5 .ph { height: 36mm; box-shadow: 0 0 0 .3mm rgba(220,192,138,.5) }
+.row5 figcaption { font: italic 500 8pt 'Cormorant Garamond', serif; color: rgba(244,239,228,.85); margin-top: 1mm; text-align: center }
+.ch-near { margin-top: 3mm }
+.ch-final { margin-top: 4mm; padding-top: 3mm; border-top: .3mm solid rgba(220,192,138,.4) } .ch-final .it { font-size: 15pt; color: #fff }
+.ch .panel .qrs { margin-top: 3.4mm } .ch .panel .qr img { width: 15mm; height: 15mm } .ch .panel .qr { padding: 1.8mm 2.4mm 1.8mm 1.8mm }
+.ch-grid.g1 { top: 94mm; height: 64mm }
+.ch-cap[style*="160mm"] { top: 163mm !important }
+.ch-facts span { font-size: 8pt }
