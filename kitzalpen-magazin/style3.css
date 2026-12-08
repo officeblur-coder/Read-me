@@ -147,3 +147,5 @@ svg.topo.ice path { stroke: rgba(159,195,230,.17) }
 .klogo-wrap { filter: none; background: rgba(10,29,49,.94); border: .35mm solid var(--gold-l); border-radius: 3mm; padding: 3mm 4mm; box-shadow: 0 2mm 6mm -2mm rgba(0,0,0,.6) }
 .klogo-wrap .klogo { width: 58mm; display: block }
 .klogo-wrap.back .klogo { width: 70mm }
+.rlabel { position: absolute; left: 2mm; top: 2mm; padding: .7mm 2.4mm; border-radius: 10mm; background: rgba(16,43,70,.88); color: #fff; font-size: 6pt; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; z-index: 2 }
+.pad.hl .exps.big.ten { gap: 2.4mm 4mm } .pad.hl .exps.big.ten .exp .ph { height: 18.5mm }

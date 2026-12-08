@@ -10,7 +10,7 @@ GUESTS = {'double': 2, 'triple': 3, 'quad': 4}
 FLOOR = {0: ('Erdgeschoss', 'Ground floor'), 1: ('1. Stock', '1st floor'), 2: ('2. Stock', '2nd floor'), 3: ('3. Stock', '3rd floor')}
 NOTE = {  # what the photos show (two bedrooms / attic) – checked with the owner's photos
     '102': ('Zwei getrennte Schlafräume', 'Two separate bedrooms'),
-    '202': ('Zweites Schlafzimmer mit Holzbett', 'Second bedroom with wooden bed'),
+    '202': ('Zwei Schlafräume – zweites Zimmer mit Holzbett', 'Two bedrooms – the second with a wooden bed'),
     '303': ('Mit Mansarde: 2 Einzelbetten', 'With attic: 2 single beds'),
     '305': ('Mit Mansarde: zweites Doppelbett', 'With attic: second double bed'),
 }
@@ -43,14 +43,17 @@ def page(body, cls='', num=True):
 
 
 rooms = D['rooms']
+EDITED = {'r101-0','r102-0','r103-0','r104-0','r105-0','r201-0','r202-0','r202-2','r203-0','r205-0','r205-1','r206-1','r302-0','r304-0'}
 def room_block(r):
     no = r['no']; de, en = ROOM_TYPE[r['type']]; fde, fen = FLOOR[r['floor']]
     pics = [p['name'] for p in r['pics']]
     path = lambda n: next(f'all-rooms/{p["name"]}-{p["sizes"][0]}.webp' for p in r['pics'] if p['name'] == n)
-    a, b, bath = path(pics[0]), path(pics[1]), path(pics[-1])
+    ed = [n for n in pics[:-1] if n in EDITED]; rest = [n for n in pics[:-1] if n not in ed]
+    a, b = (ed + rest)[0], (ed + rest)[1]
+    a, b, bath = path(a), path(b), path(pics[-1])
     note = NOTE.get(no)
     return f'''<article class="room">
-  <div class="room-photos">{img(a, 'r main')}{img(b, 'r second')}<div class="bath">{img(bath, 'r')}<span>Bad · Bath</span></div></div>
+  <div class="room-photos">{img(a, 'r main')}<span class="rlabel">Zimmer {no}</span>{img(b, 'r second')}<div class="bath">{img(bath, 'r')}<span>Bad · Bath</span></div></div>
   <div class="room-txt"><div class="room-no">{no}</div>
     <div><p class="kick dark">{fde} · {fen}</p><h3 class="it">{de}</h3><p class="en sm">{en}</p>
     {f'<p class="note">{note[0]} · <i>{note[1]}</i></p>' if note else ''}
@@ -99,12 +102,12 @@ def austria_map(wmm=128):
     lands = ''.join(f'<path class="{"sbg" if n == "Salzburg" else "land"}" d="{d}"/>' for n, d in MAP['shapes'].items())
     hx, hy = P(12.4257, 47.2727)
     out = [f'<svg class="atmap" viewBox="0 0 {wmm} {hmm:.1f}" width="{wmm}mm" height="{hmm:.1f}mm"><g transform="scale({s:.4f})">{lands}</g>']
-    for n, lon, lat in (('SZG', 13.0043, 47.7933), ('INN', 11.344, 47.2602), ('MUC', 11.7861, 48.3538)):
+    for n, lon, lat in (('SZG', 13.0043, 47.7933), ('INN', 11.344, 47.2602), ('MUC', 11.7861, 48.3538), ('FMM', 10.2395, 47.9888)):
         x, y = P(lon, lat); out.append(f'<path class="route" d="M{hx:.1f} {hy:.1f} Q {(hx + x) / 2:.1f} {min(hy, y) - 6:.1f} {x:.1f} {y:.1f}"/>')
     for n, lon, lat, dx, dy, anc in (('Salzburg', 13.055, 47.8095, 2, -1.6, 'start'), ('Innsbruck', 11.4041, 47.2692, 0, 4.4, 'middle'), ('Kitzbühel', 12.3923, 47.4467, -2, -.6, 'end'),
                                       ('Zell am See', 12.7966, 47.3236, 2, -.4, 'start'), ('Wien', 16.3738, 48.2082, 0, -2.2, 'middle'), ('München', 11.5756, 48.1372, -2, 1.2, 'end')):
         x, y = P(lon, lat); out.append(f'<circle class="city" cx="{x:.1f}" cy="{y:.1f}" r=".9"/><text class="ct" x="{x + dx:.1f}" y="{y + dy:.1f}" text-anchor="{anc}">{n}</text>')
-    for n, lon, lat, dx, dy in (('SZG', 13.0043, 47.7933, -8, 3), ('INN', 11.344, 47.2602, -6.4, -1.4), ('MUC', 11.7861, 48.3538, 1.8, -1)):
+    for n, lon, lat, dx, dy in (('SZG', 13.0043, 47.7933, -8, 3), ('INN', 11.344, 47.2602, -6.4, -1.4), ('MUC', 11.7861, 48.3538, 1.8, -1), ('FMM', 10.2395, 47.9888, 1.8, -1)):
         x, y = P(lon, lat); out.append(f'<g transform="translate({x - 1.8:.1f} {y - 1.8:.1f}) scale(.15)"><path class="apl" d="{ICONS["plane"].split(chr(34))[1]}"/></g><text class="ap" x="{x + dx:.1f}" y="{y + dy:.1f}">{n}</text>')
     for t, lon, lat in (('LAND SALZBURG', 13.38, 47.6), ('TIROL', 10.75, 47.08), ('DEUTSCHLAND', 12.2, 48.75), ('ITALIEN', 11.6, 46.62), ('ÖSTERREICH', 14.9, 47.75)):
         x, y = P(lon, lat); out.append(f'<text class="{"rg sb" if t == "LAND SALZBURG" else "rg"}" x="{x:.1f}" y="{y:.1f}" text-anchor="middle">{t}</text>')
@@ -219,7 +222,7 @@ page(f'''{img('real/panoramabahn-summer.webp', 'full')}<div class="shade-b"></di
 <p class="lead light">Mit der Panoramabahn auf den Berg – Wasserfälle, Almen und Seen im Nationalpark Hohe Tauern.</p>
 <p class="en lead2 light">Up the mountain on the Panoramabahn – waterfalls, alpine pastures and lakes in the national park.</p></div>''', 'dark')
 page(f'''{img('real/weisssee.webp', 'banner')}<div class="pad hl"><p class="kick">Sommer-Erlebnisse · Summer highlights</p><h3 class="it h3">Die besten Ziele ab dem Haus.</h3>
-<div class="exps big">{exp_cards(S[:8])}</div>{qr('summer', 'Alle Sommer-Aktivitäten', 'All summer activities')}</div>''', 'paper')
+<div class="exps big ten">{exp_cards(S[:10])}</div>{qr('summer', 'Alle Sommer-Aktivitäten', 'All summer activities')}</div>''', 'paper')
 # places – magazine cards with distance badges
 def pcard(p, cls):
     im = (p['img'].get('winter') or p['img'].get('summer')).replace('images/', '')
@@ -231,7 +234,7 @@ page(f'''<div class="pad"><div class="phead"><div><p class="kick">Ausflugsziele 
 <div class="pgrid">{pcard(P[3], 'wide')}{pcard(P[4], '')}{pcard(P[5], '')}</div></div>''', 'paper')
 
 # Land Salzburg – map, airports, cities (OSRM driving distances from Reitlehen 42, as on the site)
-AIR = (('Flughafen Salzburg', 'Salzburg Airport · SZG', 126, 104), ('Flughafen Innsbruck', 'Innsbruck Airport · INN', 127, 117), ('Flughafen München', 'Munich Airport · MUC', 197, 154))
+AIR = (('Flughafen Salzburg', 'Salzburg Airport · SZG', 126, 104), ('Flughafen Innsbruck', 'Innsbruck Airport · INN', 127, 117), ('Flughafen München', 'Munich Airport · MUC', 197, 154), ('Flughafen Memmingen', 'Memmingen Airport · FMM', 273, 213))
 CITY = (('Zell am See', 32, 32), ('Kitzbühel', 34, 37), ('Innsbruck', 120, 115), ('Salzburg', 132, 109), ('München', 158, 138), ('Wien', 425, 294))
 hm = lambda m: f'{m // 60} h {m % 60:02d}' if m >= 60 else f'{m} Min.'
 bar = lambda km: f'<i class="bar"><i style="width:{min(100, km / 4.25):.0f}%"></i></i>'
@@ -246,7 +249,7 @@ page(f'''{topo(3, 'ice')}<div class="pad"><div class="loc-flags">{FLAG_AT}<div><
 # arrival & mobility (arrivalPage.ts – official sources checked 5 Nov 2026)
 MODES = (('car', 'Mit dem Auto', 'By car', ['Aus München: 158 km · ca. 2 h 18', 'über Kufstein – Kitzbühel – Pass Thurn (mautfrei)', 'Aus Wien: 425 km · ca. 4 h 54, über Zell am See', 'Vignette für Österreich nötig · vignette required']),
          ('train', 'Mit der Bahn', 'By train', ['Fernzug bis Zell am See (ÖBB & Westbahn)', 'Pinzgauer Lokalbahn bis Mittersill, weiter mit dem Ersatzbus – oder Bus 670', 'Ausstieg Hollersbach Bahnhof · 15 Min. zu Fuß']),
-         ('plane', 'Mit dem Flugzeug', 'By plane', ['Salzburg: 126 km · ca. 1 h 44', 'Postbus 260 vom Flughafen nach Zell am See', 'Innsbruck 127 km · München 197 km']))
+         ('plane', 'Mit dem Flugzeug', 'By plane', ['Salzburg: 126 km · ca. 1 h 44', 'Postbus 260 vom Flughafen nach Zell am See', 'Innsbruck 127 km · München 197 km', 'Memmingen (Allgäu) 273 km']))
 NEAR = (('walk', 'Haltestelle Hollersbach Bahnhof', '1,1 km · 15 Min. zu Fuß'), ('walk', 'Panoramabahn Talstation', '2,2 km · 27 Min. zu Fuß'), ('train', 'Bahnhof Mittersill', '4,9 km · 5 Min. mit dem Auto'), ('ski', 'Gratis-Skibus zur Panoramabahn', 'im Winter · in winter'))
 page(f'''<div class="pad"><p class="kick">Anreise & Mobilität · Arrival</p><h2 class="it h2">Ankommen. <span class="gold">Und dann vieles ohne Auto.</span></h2>
 <div class="modes">{''.join(f'<div class="mode"><span class="mi">{ic(k, 18)}</span><b>{de}</b><i>{en}</i><ul>{"".join(f"<li>{x}</li>" for x in L)}</ul></div>' for k, de, en, L in MODES)}</div>

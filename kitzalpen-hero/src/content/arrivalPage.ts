@@ -58,6 +58,9 @@ export const ROUTES: Record<'car' | 'train' | 'plane', Route[]> = {
     { id: 'muc', title: { de: 'Flughafen München', en: 'Munich Airport' }, sub: { de: 'internationale Verbindungen', en: 'international connections' }, km: 197, min: 154,
       steps: { de: ['S-Bahn S1 oder S8 zum Münchner Hauptbahnhof (rund 40 Min.)', 'Mit dem Zug weiter Richtung Zell am See', 'Mit dem Auto: über Kufstein, Kitzbühel und den Pass Thurn'], en: ['S-Bahn S1 or S8 to Munich main station (about 40 min)', 'On by train towards Zell am See', 'By car: via Kufstein, Kitzbühel and Pass Thurn'] },
       links: [{ label: { de: 'Munich Airport – öffentliche Anreise', en: 'Munich Airport – public transport' }, url: 'https://www.munich-airport.com/public-transport-260822' }] },
+    { id: 'fmm', title: { de: 'Flughafen Memmingen', en: 'Memmingen Airport' }, sub: { de: 'Allgäu Airport, westlich von München', en: 'Allgäu Airport, west of Munich' }, km: 273, min: 213,
+      steps: { de: ['Mit dem Auto über München, Kufstein, Kitzbühel und den Pass Thurn', 'Mit Bahn und Bus: vom Flughafen zum Bahnhof Memmingen, mit dem Zug über München Richtung Zell am See', 'Ab Zell am See wie bei der Bahnanreise'], en: ['By car via Munich, Kufstein, Kitzbühel and Pass Thurn', 'By train and bus: from the airport to Memmingen station, then by train via Munich towards Zell am See', 'From Zell am See as for the train journey'] },
+      links: [{ label: { de: 'Memmingen Airport', en: 'Memmingen Airport' }, url: 'https://www.allgaeu-airport.de/' }] },
   ],
 };
 
