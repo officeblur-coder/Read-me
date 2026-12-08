@@ -126,10 +126,10 @@ export interface Photo { name: string; w: number; h: number; sizes: number[]; lx
 /** Client photos (Nov 2026). lx/ly = centre of the house, used to keep it in the same place in both seasons. */
 export const PHOTOS: Record<Season, Photo> = {
   summer: { name: 'hero/summer-d', w: 1671, h: 940, sizes: [960, 1671], lx: 0.66, ly: 0.5, bh: 0.62, alt: 'Die Pension im Sommer mit Holzbalkonen, Geranien und Terrasse, dahinter grüne Almen und Berge' },
-  winter: { name: 'hero/winter-d', w: 1672, h: 940, sizes: [960, 1672], lx: 0.45, ly: 0.62, bh: 0.42, alt: 'Die Pension im Winter, tief verschneit zwischen Fichten, im Hintergrund der verschneite Hang' },
+  winter: { name: 'hero/winter-d', w: 1672, h: 940, sizes: [960, 1672], lx: 0.63, ly: 0.57, bh: 0.42, alt: 'Die Pension im Winter, tief verschneit zwischen Fichten, im Hintergrund der verschneite Hang' },
 };
 /** Portrait versions for phones. */
 export const PHOTOS_M: Record<Season, Photo> = {
   summer: { name: 'hero/summer-m2', w: 941, h: 1672, sizes: [640, 941], lx: 0.5, ly: 0.43, bh: 0.3, alt: PHOTOS.summer.alt },
-  winter: { name: 'hero/winter-m2', w: 941, h: 1672, sizes: [640, 941], lx: 0.5, ly: 0.43, bh: 0.3, alt: PHOTOS.winter.alt },
+  winter: { name: 'hero/winter-m2', w: 941, h: 1672, sizes: [640, 941], lx: 0.5, ly: 0.56, bh: 0.3, alt: PHOTOS.winter.alt },
 };
