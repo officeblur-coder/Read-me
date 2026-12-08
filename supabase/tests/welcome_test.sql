@@ -54,6 +54,26 @@ begin
   e := pg_temp.err(null, '{"use_welcome":true,"phone":"0700000000","items":[{"id":"smash","qty":4}]}');
   perform pg_temp.ok(e like 'Intră în cont%', 'fără cont: refuzat');
 
+  -- produsele de sărbători și pachetele de ciorbă nu intră la bonus
+  declare u3 uuid := gen_random_uuid(); begin
+    insert into auth.users(id, email) values (u3, 'pachete@test.ro');
+    update public.items set available = true, active = true where id in ('pachet-supa-salata', 'pachet-burta', 'platou-festiv');
+    e := pg_temp.err(u3, '{"use_welcome":true,"phone":"0700 333 444","items":[{"id":"pachet-supa-salata","qty":1}]}');
+    perform pg_temp.ok(e like '%fără cele de sărbători și pachetele de ciorbă%Mai adaugă 150.00%', 'doar pachet de ciorbă (162 lei): bonus refuzat');
+    e := pg_temp.err(u3, '{"use_welcome":true,"phone":"0700 333 444","items":[{"id":"pachet-burta","qty":1},{"id":"smash","qty":2}]}');
+    perform pg_temp.ok(e like '%Mai adaugă 70.00%', 'pachet + 80 lei din meniu: contează doar cei 80 lei');
+    o := pg_temp.place(u3, '{"use_welcome":true,"phone":"0700 333 444","items":[{"id":"pachet-burta","qty":1},{"id":"smash","qty":4}]}');
+    perform pg_temp.ok(o.welcome_value = 50 and o.total = 102 + 160 - 50 + o.packaging, 'pachet + 160 lei din meniu: bonusul se scade doar din cei 160 lei');
+  end;
+  declare u4 uuid := gen_random_uuid(); begin
+    insert into auth.users(id, email) values (u4, 'craciun@test.ro');
+    update public.settings set online_pay_on = true, holiday_days = '{}', holiday_deadlines = null, holiday_fullday = '{}',
+      holiday_from = (now() at time zone 'Europe/Bucharest')::date + 2, holiday_until = (now() at time zone 'Europe/Bucharest')::date + 30 where id = 1;
+    e := pg_temp.err(u4, jsonb_build_object('use_welcome', true, 'phone', '0700 555 666', 'payment', 'online', 'items', '[{"id":"platou-festiv","qty":1}]'::jsonb,
+      'scheduled_for', ((((now() at time zone 'Europe/Bucharest')::date + 5) + time '13:00') at time zone 'Europe/Bucharest')::text));
+    perform pg_temp.ok(e like '%fără cele de sărbători%', 'Platou Festiv (255 lei): bonus refuzat');
+  end;
+
   -- bonus oprit din admin: conturile noi nu-l primesc
   update public.settings set welcome_on = false where id = 1;
   insert into auth.users(id, email) values (gen_random_uuid(), 'fara@test.ro');

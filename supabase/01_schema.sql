@@ -354,6 +354,7 @@ declare
   hol      boolean := false;   -- produse de sărbători în coș (19_sarbatori.sql): doar cu precomandă
   wine_n   int := 0;           -- sticle de vin din partea casei (una la fiecare Platou Festiv)
   tip_p    int := 0;
+  welc_base numeric := 0;     -- produsele pe care se poate folosi bonusul de bun venit
   tip_v    numeric := 0;
 begin
   select * into s from public.settings where id = 1;
@@ -516,14 +517,17 @@ begin
     if coalesce(cust.welcome_credit, 0) <= 0 or cust.welcome_used_at is not null then
       raise exception 'Bonusul de bun venit a fost deja folosit.' using errcode = 'P0001'; end if;
     if disc > 0 then raise exception 'Bonusul de bun venit nu se cumulează cu un cod de reducere.' using errcode = 'P0001'; end if;
-    if fsub < s.welcome_min then
-      raise exception 'Bonusul de % lei se folosește la o comandă de minim % lei (produse). Mai adaugă % lei.',
-        trim(to_char(cust.welcome_credit, 'FM999990.00')), trim(to_char(s.welcome_min, 'FM999990.00')), trim(to_char(s.welcome_min - fsub, 'FM999990.00')) using errcode = 'P0001'; end if;
+    -- produsele de sărbători și pachetele de ciorbă (fullprice) nu intră la bonus și nici la minimul de comandă pentru bonus
+    select coalesce(sum((l->>'unit')::numeric * (l->>'qty')::int), 0) into welc_base
+      from jsonb_array_elements(lines) l where l->>'fullprice' is null and l->>'giftcard' is null;
+    if welc_base < s.welcome_min then
+      raise exception 'Bonusul de % lei se folosește la o comandă de minim % lei (produse, fără cele de sărbători și pachetele de ciorbă). Mai adaugă % lei.',
+        trim(to_char(cust.welcome_credit, 'FM999990.00')), trim(to_char(s.welcome_min, 'FM999990.00')), trim(to_char(s.welcome_min - welc_base, 'FM999990.00')) using errcode = 'P0001'; end if;
     -- un bonus pe număr de telefon, ca să nu se ia de mai multe ori cu emailuri diferite
     if exists (select 1 from public.orders x where x.welcome_value > 0 and x.status not in ('rejected', 'refunded')
                and right(regexp_replace(x.phone, '\D', '', 'g'), 9) = right(regexp_replace(p->>'phone', '\D', '', 'g'), 9)) then
       raise exception 'Bonusul de bun venit a fost deja folosit pentru acest număr de telefon.' using errcode = 'P0001'; end if;
-    welc := least(cust.welcome_credit, greatest(fsub - disc - pts_val, 0));
+    welc := least(cust.welcome_credit, greatest(welc_base - disc - pts_val, 0));
   end if;
   rbase := greatest(fsub - disc - pts_val - welc, 0);   -- doar produsele plătite cu bani aduc puncte (bonusul nu)
   earn  := case when coalesce(cfg.enabled, false) then floor(rbase)::int else 0 end;

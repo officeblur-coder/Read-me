@@ -283,8 +283,10 @@ export default function Menu({ source }: { source?: string }) {
   const wMin = Number(settings?.welcome_min ?? 150);
   const wCredit = Number(customer?.welcome_credit || 0);
   const wHas = !!customer && wCredit > 0 && !customer.welcome_used_at;
-  const wOk = wHas && fsub >= wMin && disc === 0;
-  const welc = wOk && useWelcome ? Math.min(wCredit, Math.max(0, fsub - disc - ptsVal)) : 0;
+  // bonusul nu se aplică produselor de sărbători și pachetelor de ciorbă (preț întreg), nici cardului cadou
+  const wSub = validCart.filter(l => !isHolId(l.id) && !isGift(l.id)).reduce((s, l) => s + unitOf(l) * l.qty, 0);
+  const wOk = wHas && wSub >= wMin && disc === 0;
+  const welc = wOk && useWelcome ? Math.min(wCredit, Math.max(0, wSub - disc - ptsVal)) : 0;
   // tips opțional: 0 / 5 / 10 / 15 / 20% din produse după reduceri, sau o sumă scrisă de client (ca în place_order)
   const tipBase = Math.max(0, sub - disc - ptsVal - welc);
   const tip = tipCustom != null ? Math.min(1000, Math.max(0, Math.round((Number(tipCustom.replace(",", ".")) || 0) * 100) / 100)) : Math.round(tipBase * tipPct) / 100;
@@ -595,9 +597,10 @@ export default function Menu({ source }: { source?: string }) {
           <div className="wl-gift">🎁</div>
           <div className="wl-txt"><b>Bonus de bun venit · {lei(wCredit)}</b>
             <small>{disc > 0 ? `Nu se cumulează cu codul ${code?.code}. Scoate codul ca să folosești bonusul.`
-              : sub < wMin ? `Se folosește tot odată, la o comandă de minim ${lei(wMin)}. Mai adaugă ${lei(wMin - sub)} în coș.`
-              : useWelcome ? `Se scad ${lei(welc)} din comanda asta.` : "Îl poți folosi la comanda asta."}</small>
-            {sub < wMin && disc === 0 && <div className="prog"><i style={{ width: `${Math.min(100, (sub / wMin) * 100)}%` }} /></div>}</div>
+              : hasHol ? "Bonusul nu se folosește la produsele de sărbători. Îl poți folosi la o comandă din restul meniului."
+              : wSub < wMin ? `Se folosește tot odată, la o comandă de minim ${lei(wMin)}${wSub < sub ? " (fără pachetele de ciorbă)" : ""}. Mai adaugă ${lei(wMin - wSub)} în coș.`
+              : useWelcome ? `Se scad ${lei(welc)} din comanda asta${wSub < sub ? " (pachetele de ciorbă nu intră la bonus)" : ""}.` : "Îl poți folosi la comanda asta."}</small>
+            {!hasHol && wSub < wMin && disc === 0 && <div className="prog"><i style={{ width: `${Math.min(100, (wSub / wMin) * 100)}%` }} /></div>}</div>
           {wOk && <button className="switch" role="switch" aria-checked={useWelcome} aria-label="Folosește bonusul de bun venit" onClick={() => setUseWelcome(!useWelcome)} />}
         </div>}
         {rwOn && customer && <div className={`rw-box ${maxPlan.points ? "" : "dis"}`}>
@@ -925,7 +928,7 @@ export default function Menu({ source }: { source?: string }) {
           {settings?.welcome_on && Number(settings.welcome_lei) > 0
             ? <div className="jp-top jp-gift"><span className="jp-badge">🎁 CADOU LA CONT NOU</span>
                 <h2><em className="num">{Number(settings.welcome_lei)} lei</em> reducere la prima comandă</h2>
-                <p>Îți faci cont gratuit și primești pe loc {Number(settings.welcome_lei)} de lei, pe care îi folosești la prima comandă de minim {Number(settings.welcome_min)} de lei.</p></div>
+                <p>Îți faci cont gratuit și primești pe loc {Number(settings.welcome_lei)} de lei, pe care îi folosești la prima comandă de minim {Number(settings.welcome_min)} de lei (fără produsele de sărbători și pachetele de ciorbă).</p></div>
             : <div className="jp-top"><span className="rw-kicker">LYRA REWARDS</span><h2>Fă-ți cont și primești înapoi la fiecare comandă</h2></div>}
           {settings?.welcome_on && Number(settings.welcome_lei) > 0
             ? rw.cfg.enabled && <ul className="jp-perks">

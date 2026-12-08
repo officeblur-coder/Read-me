@@ -116,7 +116,7 @@ function Member({ c, refresh }: { c: Customer; refresh: () => void }) {
       <h1 className="acc-hello">Salut{c.name ? `, ${c.name.split(" ")[0]}` : ""}!</h1>
       {Number(c.welcome_credit || 0) > 0 && !c.welcome_used_at && <div className="acc-welcome"><span className="wl-gift">🎁</span><div>
         <b>Ai {Number(c.welcome_credit)} lei bonus de bun venit</b>
-        <small>Se scad automat din prima comandă de minim {welcomeMin} lei (produse). Se folosesc tot odată și nu se cumulează cu codurile de reducere.</small></div></div>}
+        <small>Se scad automat din prima comandă de minim {welcomeMin} lei (produse). Se folosesc tot odată și nu se cumulează cu codurile de reducere. Nu se aplică produselor de sărbători și pachetelor de ciorbă.</small></div></div>}
       {me ? <Rewards cfg={cfg} me={me} name={c.name || c.email || ""} since={c.created_at} onSeen={async () => { await supabase.rpc("rewards_mark_read"); reload(); }} />
         : <p className="muted">Se încarcă Lyra Rewards…</p>}
 
@@ -195,7 +195,7 @@ function JoinCard() {
   return (
     <div className="join-card rw-join">
       {w?.on && w.lei > 0 && <div className="acc-welcome"><span className="wl-gift">🎁</span><div><b>{w.lei} lei cadou la cont nou</b>
-        <small>Îi primești pe loc și îi folosești la prima comandă de minim {w.min} lei.</small></div></div>}
+        <small>Îi primești pe loc și îi folosești la prima comandă de minim {w.min} lei (fără produsele de sărbători și pachetele de ciorbă).</small></div></div>}
       <span className="rw-kicker">{cfg.program_name.toUpperCase()}</span>
       <h1>Fiecare comandă îți dă înapoi.</h1>
       <p>1 leu = 1 punct. Cu cât comanzi mai des, cu atât punctele valorează mai mult. Fără card, fără parolă.</p>
