@@ -10,6 +10,7 @@ import { Header } from './components/Header';
 import { SkiPage } from './components/ski/SkiPage';
 import { ArrivalPage } from './components/arrival/ArrivalPage';
 import { FaqPage } from './components/faq/FaqPage';
+import { HouseDetails } from './components/restaurant/VenueGallery';
 import { MenuPage } from './components/menu/MenuPage';
 import { TopPage, TopTeaser } from './components/top/TopPage';
 import { PlacesPage, ToursPage } from './components/tours/ToursPage';
@@ -216,7 +217,7 @@ export default function App() {
       ) : page.startsWith('room-') ? (
         <main id="main"><RoomPage key={page} k={page.slice(5) as RoomKey} lang={lang} /></main>
       ) : page === 'pension' ? (
-        <main id="main"><PensionHero lang={lang} /><PensionRooms lang={lang} /><PensionFinalCTA lang={lang} /></main>
+        <main id="main"><PensionHero lang={lang} /><PensionRooms lang={lang} /><HouseDetails lang={lang} /><PensionFinalCTA lang={lang} /></main>
       ) : page !== 'home' ? (
         <main id="main">{page === 'winter' ? <WinterPage lang={lang} /> : <SummerPage lang={lang} />}</main>
       ) : (

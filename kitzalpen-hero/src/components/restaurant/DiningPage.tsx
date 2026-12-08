@@ -5,6 +5,7 @@ import { useGSAP } from '@gsap/react';
 import type { Lang } from '../../content/hero';
 import { DINING, DISHES, MEALS, MEALS_COPY, dimg, rimg } from '../../content/diningPage';
 import { REST_COPY, REST_PHOTOS } from '../../content/restaurant';
+import { VenueGallery } from './VenueGallery';
 import { useFinePointer, useReducedMotion } from '../../lib/hooks';
 import { RestaurantHighlights } from './RestaurantHighlights';
 import { RestaurantOpeningHours } from './RestaurantOpeningHours';
@@ -148,6 +149,7 @@ export function DiningPage({ lang }: { lang: Lang }) {
 
       {/* breakfast & dinner */}
       <MealGallery lang={lang} />
+      <VenueGallery lang={lang} />
 
       {/* the rooms */}
       <section aria-labelledby="d-rooms" className="px-5 pb-24 sm:px-6 md:px-10 md:pb-32 lg:px-14">
