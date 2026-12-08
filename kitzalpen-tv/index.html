@@ -102,6 +102,8 @@ svg.contours path,svg.contours ellipse{fill:none;stroke:rgba(226,197,143,.16);st
 .prog i b{display:block;height:100%;width:0;background:var(--gold-l)}
 .dish{position:absolute;overflow:hidden;border-radius:22px;box-shadow:0 40px 70px -36px rgba(0,0,0,.9)}
 .dish img{width:100%;height:100%;object-fit:cover}
+.dish .hm{position:absolute;left:18px;top:18px;z-index:2;padding:9px 18px 9px 16px;border-radius:40px;background:var(--gold-l);color:#1d2721;font:700 17px/1 Manrope,sans-serif;letter-spacing:.16em;text-transform:uppercase;font-style:normal;box-shadow:0 10px 24px -10px rgba(0,0,0,.7);display:flex;align-items:center;gap:8px}
+.dish .hm::before{content:'';width:8px;height:8px;border-radius:50%;background:#1d2721}
 .dish span{position:absolute;left:0;right:0;bottom:0;padding:40px 22px 18px;background:linear-gradient(0deg,rgba(17,25,21,.92),transparent);font-family:'Cormorant Garamond',serif;font-style:italic;font-size:32px}
 .s.on .pop{animation:pop .9s cubic-bezier(.2,.8,.2,1.25) both}
 @keyframes pop{from{transform:scale(.82) translateY(40px);opacity:0}to{transform:none;opacity:1}}
@@ -271,7 +273,7 @@ const SLIDES = [
      <p class="lead fade d4" style="text-align:right;font-size:26px">Die ganze Speisekarte<br>auf <b style="color:var(--gold-l)">kitzalpen.at</b></p>
    </div>
    ${[['m-wiener', 'Wiener Schnitzel'], ['m-english', 'Englisches Frühstück'], ['m-bolognese', 'Penne Bolognese'], ['m-gemuese', 'Gemüsesymphonie'], ['m-brownie', 'Brownie mit Pfirsich']]
-     .map(([img, cap], i) => `<div class="dish pop d${i + 2}" style="left:${84 + i * 356}px;top:380px;width:328px;height:464px"><img src="img/${img}.jpg" alt="" style="object-fit:contain;background:#1d2721">${cap ? `<span>${cap}</span>` : ''}</div>`).join('')}`,
+     .map(([img, cap], i) => `<div class="dish pop d${i + 2}" style="left:${84 + i * 356}px;top:380px;width:328px;height:464px"><img src="img/${img}.jpg" alt="" style="object-fit:contain;background:#1d2721"><em class="hm">Hausgemacht</em>${cap ? `<span>${cap}</span>` : ''}</div>`).join('')}`,
   // 12 winter terrace
   `${C()}${SNOW(60)}<div class="num" style="left:40px;bottom:70px">12</div>
    ${P('kb2 round frame rv-up', 'w-terrace', 'left:1180px;top:110px;width:600px;height:900px')}
