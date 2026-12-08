@@ -12,7 +12,7 @@ NOTE = {  # what the photos show (two bedrooms / attic) – checked with the own
     '102': ('Zwei getrennte Schlafräume', 'Two separate bedrooms'),
     '202': ('Zwei Schlafräume – zweites Zimmer mit Holzbett', 'Two bedrooms – the second with a wooden bed'),
     '303': ('Mit Mansarde: 2 Einzelbetten', 'With attic: 2 single beds'),
-    '305': ('Mit Mansarde: zweites Doppelbett', 'With attic: second double bed'),
+    '305': ('Zwei Schlafräume – zweites Zimmer im Dachgeschoss', 'Two bedrooms – the second under the roof'),
 }
 ICONS = {
     'tv': '<rect x="3" y="5" width="18" height="12" rx="1.5"/><path d="M8 21h8M12 17v4"/>',
@@ -43,7 +43,7 @@ def page(body, cls='', num=True):
 
 
 rooms = D['rooms']
-EDITED = {'r101-0','r102-0','r103-0','r104-0','r105-0','r201-0','r202-0','r202-2','r203-0','r205-0','r205-1','r206-1','r302-0','r304-0'}
+EDITED = {'r101-0','r102-0','r103-0','r104-0','r105-0','r201-0','r202-0','r202-2','r203-0','r205-0','r205-1','r206-1','r301-0','r302-0','r304-0','r305-1','r305-2'}
 def room_block(r):
     no = r['no']; de, en = ROOM_TYPE[r['type']]; fde, fen = FLOOR[r['floor']]
     pics = [p['name'] for p in r['pics']]
