@@ -1,0 +1,35 @@
+/* flyer A5 front/back */
+.fl-shade { position: absolute; left: 0; right: 0; top: 0; height: 96mm; background: linear-gradient(180deg, rgba(10,29,49,.85) 0%, rgba(10,29,49,0) 30%) }
+.fl-head { position: absolute; left: 10mm; right: 10mm; top: 10mm; display: flex; justify-content: space-between; align-items: flex-start }
+.klogo-wrap.sm { padding: 2.2mm 3mm } .klogo-wrap.sm .klogo { width: 46mm }
+.fl-front .panel { bottom: auto; height: 132mm }
+.fl-front .panel .pin-in { padding-top: 3mm }
+.fl-h1 { font-size: 27pt; line-height: 1; color: #fff; margin-top: 1.6mm }
+.fl-en { font-size: 10pt; margin-top: 1.2mm }
+.fl-hours { display: grid; grid-template-columns: 1.15fr 1.15fr .8fr; gap: 3mm; margin-top: 3.4mm }
+.fl-hours div { border-top: .35mm solid var(--gold-l); padding-top: 1.4mm }
+.fl-hours p { font-size: 5.6pt; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--ice) }
+.fl-hours b { display: block; font: 600 13.5pt/1.1 'Cormorant Garamond', serif; color: #fff; font-variant-numeric: lining-nums }
+.fl-dishes { position: absolute; left: 10mm; right: 10mm; top: 133mm; bottom: 11mm; display: grid; grid-template-columns: 1.25fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2.4mm }
+.fl-dishes .big { grid-column: 1; grid-row: 1 / span 2 }
+.fl-dishes .dish:not(.big) b { font-size: 9.5pt }
+.fl-dishes .dish.big b { font-size: 16pt }
+/* back */
+.fl-row { display: flex; justify-content: space-between; align-items: center; gap: 4mm } .fl-row .h2 { font-size: 24pt }
+.fl-dishes2 { position: absolute; left: 10mm; right: 10mm; top: 40mm; height: 70mm; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr 1fr; gap: 2.2mm }
+.fl-dishes2 .dish b { font-size: 9pt } .fl-dishes2 .dish i { font-size: 5pt }
+.fl-venue { position: absolute; left: 10mm; right: 10mm; top: 113mm; height: 36mm; display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 2.2mm }
+.fl-venue figure { position: relative; margin: 0 } .fl-venue .ph { position: absolute; inset: 0 }
+.fl-venue figcaption { position: absolute; left: 1.6mm; bottom: 1.6mm; padding: .7mm 2mm; border-radius: 10mm; background: rgba(10,29,49,.82); color: #fff; font: italic 500 8pt 'Cormorant Garamond', serif }
+.fl-pension { position: absolute; left: 0; right: 0; bottom: 0; height: 58mm; background: linear-gradient(170deg, var(--blue) 0%, var(--blue-deep) 70%); color: var(--cream) }
+.fl-pension .wave { top: -9mm; height: 9.4mm }
+.fp-in { position: relative; display: grid; grid-template-columns: 30mm 1fr auto; gap: 4mm; padding: 4mm 10mm 0 10mm; align-items: start }
+.fp-photo .ph { height: 40mm }
+.fp-txt .kick { color: var(--ice) } .fp-txt h3 { font-size: 16pt; color: #fff; line-height: 1; margin-top: .6mm }
+.fp-l { font-size: 6.3pt; margin-top: 1.2mm; color: rgba(244,239,228,.88) }
+.fp-near { grid-template-columns: 1fr 1fr; gap: 1.4mm 3mm; margin-top: 2mm }
+.fp-near div { grid-template-columns: 4.4mm 1fr } .fp-near svg { color: var(--gold-l) }
+.fp-near b { font-size: 8.6pt; color: #fff } .fp-near span { font-size: 5.6pt; color: rgba(244,239,228,.7) }
+.fp-c { margin-top: 1.8mm; font-size: 6.4pt; font-weight: 700; letter-spacing: .08em; color: var(--gold-l) }
+.fp-qr { display: grid; gap: 2mm } .fp-qr .qr { padding: 1.6mm 2.2mm 1.6mm 1.6mm; gap: 1.8mm } .fp-qr .qr img { width: 14mm; height: 14mm } .fp-qr .qr b { font-size: 6pt } .fp-qr .qr span { font-size: 7.6pt }
+.fl-back .pno, .fl-front .pno { display: none }
