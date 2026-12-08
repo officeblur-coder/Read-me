@@ -13,10 +13,11 @@ front = f'''{img('gallery/r-heart.webp', '', 'position:absolute;left:0;right:0;t
 
 NEAR_F = (('pin', 'Reitlehen 42 · 5731 Hollersbach', 'Pinzgau · Land Salzburg'), ('ski', '2 km zur Panoramabahn', 'KitzSki · Kitzbüheler Alpen'),
           ('bus', 'Bus 670 · Hollersbach Bahnhof', '15 Min. zu Fuß · walk'), ('car', 'Mittersill 5 km · Kitzbühel 34 km', 'Zell am See 32 km · Salzburg 132 km'))
-back = f'''{topo(5)}<div class="pad" style="top:12mm"><div class="fl-row"><div><p class="kick">Aus unserer Küche · From our kitchen</p><h2 class="it h2">Mit Liebe angerichtet.</h2></div>
+VEN = (('real/terrace-evening.webp', 'a', 'Terrasse · terrace'), ('real/terrace.webp', 'b', ''), ('gallery/r-wide.webp', 'c', 'Gaststube · dining room'),
+       ('gallery/b-stube.webp', 'd', 'Bar & Stube'), ('gallery/r-lake.webp', 'e', ''), ('gallery/b-counter.webp', 'f', ''), ('gallery/b-window.webp', 'g', 'Fensterbar'), ('gallery/r-table.webp', 'h', ''))
+back = f'''{topo(5)}<div class="pad" style="top:12mm"><div class="fl-row"><div><p class="kick">Terrasse · Restaurant · Bar</p><h2 class="it h2">Draußen, drinnen, <span class="gold">an der Bar.</span></h2></div>
 {qr('menu', 'Speisekarte', 'Preise & Allergene · menu')}</div></div>
-<div class="fl-dishes2">{''.join(dish(k) for k in ('eleven', 'lachs', 'provence', 'gulasch-suppe', 'greek', 'cordon', 'pilzragout', 'brownie'))}</div>
-<div class="fl-venue">{''.join(f'<figure>{img(p, "r")}<figcaption>{t}</figcaption></figure>' for p, t in (('gallery/r-window.webp', 'Gaststube · dining room'), ('gallery/b-stube.webp', 'Bar & Stube'), ('gallery/b-window.webp', 'Fensterbar · window bar')))}</div>
+<div class="fl-mosaic">{''.join(f'<figure class="{c}">{img(p, "r")}{f"<figcaption>{t}</figcaption>" if t else ""}</figure>' for p, c, t in VEN)}</div>
 <div class="fl-pension">{WAVE}{topo(6, 'ice')}<div class="fp-in">
 <div class="fp-photo">{img('hero/summer-d.jpg', 'r')}</div>
 <div class="fp-txt"><p class="kick">Pension & Chalet KitzAlpen</p><h3 class="it">Übernachten im Haus.</h3>
