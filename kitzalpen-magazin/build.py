@@ -81,8 +81,9 @@ def topo(seed, cls=''):
 LOGO_BG = json.load(open('assets/logo_bg.json'))
 tile = lambda k, cls='': f'<div class="tile {cls}" style="background:{LOGO_BG[k]}"><img src="logos2/{k}.png" alt=""></div>'
 LOGOS_ROW = ''.join(tile(LOGO[a['name']]) for a in D['ski'])
-KLOGO = f'<img class="klogo" src="{IMG}logo-kitzalpen.png" alt="KitzAlpen">'
-COORD = '47°16′ N · 12°25′ E · Hollersbach im Pinzgau'
+KLOGO = '<img class="klogo" src="logos/kitzalpen-logo.svg" alt="KitzAlpen">'
+LSBG = '<div class="lsbg"><img src="logos/land-salzburg.png" alt="Land Salzburg"></div>'
+COORD = '47.2836° N · 12.4146° E · Hollersbach im Pinzgau'
 WAVE = '''<svg class="wave" viewBox="0 0 154 18" preserveAspectRatio="none"><path class="wf" d="M0 11 C 28 1, 58 19, 92 9 S 138 1, 154 6 V18 H0Z"/><path class="wl" d="M0 8.6 C 28 -1.4, 58 16.6, 92 6.6 S 138 -1.4, 154 3.6"/></svg>'''
 panel = lambda top, body, cls='', seed=2: f'<div class="panel {cls}" style="top:{top}mm">{WAVE}{topo(seed, "ice")}<div class="pin-in">{body}</div></div>'
 ICONS.update({
@@ -114,8 +115,8 @@ def austria_map(wmm=128):
 page(f'''{topo(1, 'ice')}<div class="cv-w">{img('../../../kitzalpen-magazin/img/winter-house.jpg', 'full')}</div><div class="cv-s">{img('hero/summer-d.jpg', 'full')}</div>
 <svg class="cv-lines" viewBox="0 0 154 216" preserveAspectRatio="none"><path d="M0 114 L154 99"/><path d="M0 164 L154 151"/></svg>
 <div class="cv-shade"></div><div class="snow" data-n="45"></div>
-<div class="cv-head"><div class="klogo-plate">{KLOGO}</div><div class="cv-side"><span class="cv-tag">Reiseführer · Travel guide</span>
-<div class="cv-flag">{FLAG_AT}<b>Österreich</b></div><div class="cv-flag">{FLAG_SBG}<b>Land Salzburg</b></div></div></div>
+<div class="cv-head"><div class="klogo-wrap">{KLOGO}</div><div class="cv-side"><span class="cv-tag">Reiseführer · Travel guide</span>
+<div class="cv-flag">{FLAG_AT}<b>Österreich · Austria</b></div>{LSBG}</div></div>
 <div class="cv-title"><p class="kick">Hollersbach im Pinzgau · Kitzbüheler Alpen · Hohe Tauern</p>
 <h1 class="it">Winter <span class="amp">&</span> Sommer</h1><p class="en">Ihr Zuhause in den Alpen · Your home in the Alps</p>
 <p class="cv-line">Pension · Chalet · Restaurant & Bar · 2 km zur Panoramabahn</p></div>
@@ -234,7 +235,7 @@ AIR = (('Flughafen Salzburg', 'Salzburg Airport · SZG', 126, 104), ('Flughafen 
 CITY = (('Zell am See', 32, 32), ('Kitzbühel', 34, 37), ('Innsbruck', 120, 115), ('Salzburg', 132, 109), ('München', 158, 138), ('Wien', 425, 294))
 hm = lambda m: f'{m // 60} h {m % 60:02d}' if m >= 60 else f'{m} Min.'
 bar = lambda km: f'<i class="bar"><i style="width:{min(100, km / 4.25):.0f}%"></i></i>'
-page(f'''{topo(3, 'ice')}<div class="pad"><div class="loc-flags">{FLAG_AT}<div><b>Österreich · Austria</b><span>Republik Österreich</span></div>{FLAG_SBG}<div><b>Land Salzburg</b><span>Pinzgau · Oberpinzgau</span></div></div>
+page(f'''{topo(3, 'ice')}<div class="pad"><div class="loc-flags">{FLAG_AT}<div><b>Österreich · Austria</b><span>Land Salzburg · Pinzgau</span></div>{LSBG}</div>
 <p class="kick" style="margin-top:5mm">Lage · Location</p><h2 class="it h2 light">Land Salzburg. <span class="gold">Mitten in den Alpen.</span></h2>
 <p class="lead light">Hollersbach liegt im Oberpinzgau im Land Salzburg, an der Grenze zu Tirol – zwischen Kitzbüheler Alpen und Nationalpark Hohe Tauern.</p></div>
 <div class="mapbox">{austria_map(142)}</div>
@@ -263,7 +264,7 @@ page(f'''{CONT}<div class="pad"><p class="kick">Gut zu wissen · Good to know</p
 <div class="qrgrid">{qr('book', 'Zimmer buchen', 'Book a room')}{qr('wa', 'WhatsApp', 'Fragen · questions')}{qr('tour', '360° Rundgang', 'Virtual tour')}{qr('live', 'Webcams', 'Bergwetter live')}</div></div>
 {img('real/terrace.webp', 'banner-b')}''', 'paper')
 # back cover
-page(f'''{img('gallery/r-bench.webp', 'full')}<div class="shade-back"></div>{topo(4, 'ice')}<div class="klogo-plate back">{KLOGO}</div>
+page(f'''{img('gallery/r-bench.webp', 'full')}<div class="shade-back"></div>{topo(4, 'ice')}<div class="klogo-wrap back">{KLOGO}</div>
 <div class="pad-bot center">{PEAK}<p class="it" style="font-size:30pt;margin-top:3mm">Bis bald in Hollersbach.</p><p class="en" style="font-size:12pt">See you soon in Hollersbach.</p>
 <div class="gline" style="width:30mm;margin:4mm auto"></div>
 <div class="qrs center">{qr('site', 'kitzalpen.at', 'Website')}{qr('review', 'Google ★★★★★', 'Bewerten Sie uns · rate us')}</div>

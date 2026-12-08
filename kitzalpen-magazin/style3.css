@@ -134,3 +134,13 @@ svg.topo.ice path { stroke: rgba(159,195,230,.17) }
 .mosaic { top: 54mm }
 .atmap .ht2 { font: 700 2.4px Manrope, sans-serif; letter-spacing: .3px; fill: var(--gold-l) }
 .atmap .rg.sb { font-size: 2.6px }
+/* new KitzAlpen logo (white/gold) + Land Salzburg logo */
+.klogo-wrap { filter: drop-shadow(0 .6mm 1.6mm rgba(0,0,0,.55)) }
+.klogo-wrap .klogo { width: 56mm }
+.cv-shade { background: linear-gradient(180deg, rgba(10,29,49,.92) 0%, rgba(10,29,49,.55) 22%, rgba(10,29,49,0) 40%) }
+.cv-head { top: 9mm; align-items: flex-start }
+.lsbg { background: #fff; border-radius: 2mm; padding: 1.6mm 2.4mm; box-shadow: 0 1.4mm 4mm -1.6mm rgba(0,0,0,.5) }
+.lsbg img { display: block; width: 30mm; height: auto }
+.loc-flags .lsbg { margin-left: auto } .loc-flags .lsbg img { width: 34mm }
+.klogo-wrap.back { position: absolute; left: 50%; top: 20mm; transform: translateX(-50%) } .klogo-wrap.back .klogo { width: 72mm }
+.cv-shade { background: linear-gradient(180deg, rgba(10,29,49,.94) 0%, rgba(10,29,49,.78) 20%, rgba(10,29,49,.3) 32%, rgba(10,29,49,0) 44%) }
