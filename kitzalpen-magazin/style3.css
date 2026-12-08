@@ -144,3 +144,6 @@ svg.topo.ice path { stroke: rgba(159,195,230,.17) }
 .loc-flags .lsbg { margin-left: auto } .loc-flags .lsbg img { width: 34mm }
 .klogo-wrap.back { position: absolute; left: 50%; top: 20mm; transform: translateX(-50%) } .klogo-wrap.back .klogo { width: 72mm }
 .cv-shade { background: linear-gradient(180deg, rgba(10,29,49,.94) 0%, rgba(10,29,49,.78) 20%, rgba(10,29,49,.3) 32%, rgba(10,29,49,0) 44%) }
+.klogo-wrap { filter: none; background: rgba(10,29,49,.94); border: .35mm solid var(--gold-l); border-radius: 3mm; padding: 3mm 4mm; box-shadow: 0 2mm 6mm -2mm rgba(0,0,0,.6) }
+.klogo-wrap .klogo { width: 58mm; display: block }
+.klogo-wrap.back .klogo { width: 70mm }

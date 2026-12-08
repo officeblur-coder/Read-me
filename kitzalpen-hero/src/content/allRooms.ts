@@ -14,7 +14,7 @@ export const HOUSE_ROOMS: HouseRoom[] = [
   { no: '101', floor: 1, type: 'triple', m2: 18, pics: [{ name: 'r101-0', w: 1448, h: 1086, sizes: [1448] },{ name: 'r101-1', w: 1536, h: 1024, sizes: [1536] },{ name: 'r101-2', w: 1536, h: 1024, sizes: [1536] },{ name: 'r101-3', w: 1536, h: 1024, sizes: [1536] },{ name: 'r101-4', w: 1536, h: 1024, sizes: [1536] }] },
   { no: '102', floor: 1, type: 'quad', m2: 29, pics: [{ name: 'r102-0', w: 1536, h: 1024, sizes: [1536] },{ name: 'r102-1', w: 1536, h: 1024, sizes: [1536] },{ name: 'r102-2', w: 1536, h: 1024, sizes: [1536] },{ name: 'r102-3', w: 1536, h: 1024, sizes: [1536] },{ name: 'r102-4', w: 1024, h: 1536, sizes: [1024] }] },
   { no: '103', floor: 1, type: 'double', m2: 15, extraBed: true, pics: [{ name: 'r103-0', w: 1536, h: 1024, sizes: [1536] },{ name: 'r103-1', w: 1536, h: 1024, sizes: [1536] },{ name: 'r103-2', w: 1536, h: 1024, sizes: [1536] },{ name: 'r103-3', w: 1536, h: 1024, sizes: [1536] },{ name: 'r103-4', w: 1024, h: 1536, sizes: [1024] }] },
-  { no: '104', floor: 1, type: 'quad', m2: 21, pics: [{ name: 'r104-0', w: 1448, h: 1086, sizes: [1448] },{ name: 'r104-1', w: 1536, h: 1024, sizes: [1536] },{ name: 'r104-2', w: 1448, h: 1086, sizes: [1448] },{ name: 'r104-3', w: 1536, h: 1024, sizes: [1536] },{ name: 'r104-4', w: 1024, h: 1536, sizes: [1024] }] },
+  { no: '104', floor: 1, type: 'triple', m2: 21, pics: [{ name: 'r104-0', w: 1448, h: 1086, sizes: [1448] },{ name: 'r104-1', w: 1536, h: 1024, sizes: [1536] },{ name: 'r104-2', w: 1448, h: 1086, sizes: [1448] },{ name: 'r104-3', w: 1536, h: 1024, sizes: [1536] },{ name: 'r104-4', w: 1024, h: 1536, sizes: [1024] }] },
   { no: '105', floor: 1, type: 'triple', m2: 19, pics: [{ name: 'r105-0', w: 1536, h: 1024, sizes: [1536] },{ name: 'r105-1', w: 1536, h: 1024, sizes: [1536] },{ name: 'r105-2', w: 1536, h: 1024, sizes: [1536] },{ name: 'r105-3', w: 1536, h: 1024, sizes: [1536] },{ name: 'r105-4', w: 819, h: 1536, sizes: [819] }] },
   { no: '106', floor: 1, type: 'double', m2: 15, pics: [{ name: 'r106-0', w: 1536, h: 1024, sizes: [1536] },{ name: 'r106-1', w: 1536, h: 1024, sizes: [1536] },{ name: 'r106-2', w: 1536, h: 1024, sizes: [1536] },{ name: 'r106-3', w: 1536, h: 1024, sizes: [1536] },{ name: 'r106-4', w: 1024, h: 1536, sizes: [1024] }] },
   { no: '201', floor: 2, type: 'double', m2: 17, pics: [{ name: 'r201-0', w: 1536, h: 1024, sizes: [1536] },{ name: 'r201-1', w: 1536, h: 1024, sizes: [1536] },{ name: 'r201-2', w: 1536, h: 1024, sizes: [1536] },{ name: 'r201-3', w: 1536, h: 1024, sizes: [1536] },{ name: 'r201-4', w: 1024, h: 1536, sizes: [1024] }] },
@@ -35,7 +35,7 @@ export const TYPE_GUESTS: Record<RoomType, number> = { double: 2, triple: 3, qua
 export const ALL_ROOMS_COPY = {
   de: {
     eyebrow: 'Alle Zimmer · Haupthaus',
-    title: ['18 Zimmer.', 'Vier Etagen.', 'Ihr Platz in den Alpen.'],
+    title: ['17 Zimmer.', 'Vier Etagen.', 'Ihr Platz in den Alpen.'],
     sub: 'Jedes Zimmer mit Nummer, Etage und Größe – wählen Sie nach Etage oder Zimmertyp.',
     floors: ['Erdgeschoss', '1. Stock', '2. Stock', '3. Stock'],
     floorShort: ['EG', '1', '2', '3'],
@@ -63,7 +63,7 @@ export const ALL_ROOMS_COPY = {
   },
   en: {
     eyebrow: 'All rooms · Main house',
-    title: ['18 rooms.', 'Four floors.', 'Your place in the Alps.'],
+    title: ['17 rooms.', 'Four floors.', 'Your place in the Alps.'],
     sub: 'Every room with its number, floor and size – choose by floor or by room type.',
     floors: ['Ground floor', '1st floor', '2nd floor', '3rd floor'],
     floorShort: ['G', '1', '2', '3'],

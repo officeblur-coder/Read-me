@@ -133,12 +133,12 @@ page(f'''{img('../../../kitzalpen-magazin/img/winter-house.jpg', '', 'position:a
 page(f'''{img('hero/summer-d.jpg', '', 'position:absolute;left:0;right:0;top:0;height:104mm')}<div class="tag-photo" style="top:12mm;bottom:auto">Sommer · Summer</div>
 <div class="panel paperp" style="top:92mm">{WAVE}{topo(3)}<div class="pin-in"><p class="kick">Inhalt · Contents</p><h2 class="it h2">Ihr Guide für Winter & Sommer.</h2>
 <ul class="toc">@@TOC@@</ul></div></div>
-<div class="factband">{topo(4, 'ice')}<div class="facts light">{''.join(f'<div><b>{a}</b><span>{b}</span></div>' for a, b in (('18', 'Zimmer · rooms'), ('4', 'Gäste im Chalet · chalet guests'), ('2 km', 'zur Panoramabahn · to the lift'), ('6', 'Skigebiete · ski areas')))}</div></div>''', 'paper notopo')
+<div class="factband">{topo(4, 'ice')}<div class="facts light">{''.join(f'<div><b>{a}</b><span>{b}</span></div>' for a, b in (('17', 'Zimmer · rooms'), ('4', 'Gäste im Chalet · chalet guests'), ('2 km', 'zur Panoramabahn · to the lift'), ('6', 'Skigebiete · ski areas')))}</div></div>''', 'paper notopo')
 
 page(f'''{img('real/terrace-evening.webp', '', 'position:absolute;left:0;right:0;top:0;height:86mm')}<div class="pad" style="top:92mm">
 <p class="kick">Die Pension · The guesthouse</p><h2 class="it h2">Altholz, Herz<br>und Bergluft.</h2>
-<p class="lead">18 Zimmer in vier Kategorien, jedes mit eigenem Bad mit Dusche. Frühstücksbuffet und Restaurant im Haus, Skiraum mit Schuhtrocknern, kostenloses WLAN und Parkplatz.</p>
-<p class="en lead2">18 rooms in four categories, each with its own bathroom with shower; breakfast buffet and restaurant in the house, ski room with boot dryers, free Wi-Fi and parking.</p>
+<p class="lead">17 Zimmer in vier Kategorien, jedes mit eigenem Bad mit Dusche. Frühstücksbuffet und Restaurant im Haus, Skiraum mit Schuhtrocknern, kostenloses WLAN und Parkplatz.</p>
+<p class="en lead2">17 rooms in four categories, each with its own bathroom with shower; breakfast buffet and restaurant in the house, ski room with boot dryers, free Wi-Fi and parking.</p>
 <div class="row4">{img('gallery/r-table.webp', 'r')}{img('gallery/h-arch.webp', 'r')}{img('gallery/r-corner.webp', 'r')}{img('gallery/d-menu.webp', 'r')}</div></div>''', 'paper')
 
 # 5 house details – blue mosaic
@@ -153,7 +153,7 @@ TYPE_SHORT = {'double': 'D', 'triple': 'T', 'quad': 'Q'}
 FLOORS = {}
 for r in rooms: FLOORS.setdefault(r['floor'], []).append(r)
 floor_html = ''.join(f'<div class="fl"><p>{FLOOR[f][0]} · {FLOOR[f][1]}</p><div>{"".join(f"<span class=t-{r[chr(116) + chr(121) + chr(112) + chr(101)]}>{r[chr(110) + chr(111)]}</span>" for r in FLOORS[f])}</div></div>' for f in sorted(FLOORS, reverse=True))
-page(f'''<div class="band-blue tall">{topo(6, 'ice')}<p class="kick">Unsere Zimmer · Our rooms</p><h2 class="it h2 light">18 Zimmer. Jedes mit eigenem Bad.</h2>
+page(f'''<div class="band-blue tall">{topo(6, 'ice')}<p class="kick">Unsere Zimmer · Our rooms</p><h2 class="it h2 light">17 Zimmer. Jedes mit eigenem Bad.</h2>
 <div class="floors">{floor_html}</div>
 <div class="legend light"><i class="t-double"></i> Doppelzimmer · double <i class="t-triple"></i> Dreibett · triple <i class="t-quad"></i> Vierbett · four-bed
 <span class="sep"></span>{ic('shower')} Dusche {ic('tv')} TV {ic('dryer')} Föhn {ic('wifi')} WLAN</div></div>
@@ -270,7 +270,7 @@ page(f'''{img('gallery/r-bench.webp', 'full')}<div class="shade-back"></div>{top
 <div class="qrs center">{qr('site', 'kitzalpen.at', 'Website')}{qr('review', 'Google ★★★★★', 'Bewerten Sie uns · rate us')}</div>
 <p class="addr">Pension KitzAlpen · Reitlehen 42 · 5731 Hollersbach im Pinzgau · Austria<br>+43 664 2376571 · kitzbuhelalpenpension@gmail.com · www.kitzalpen.at</p></div>''', 'blue', False)
 
-MARK = {'Die Pension': 'Altholz, Herz', 'Unsere Zimmer': '18 Zimmer. Jedes', 'Das Chalet': 'Ihr eigenes Haus', 'Restaurant & Küche': 'Am Tisch.<br>', 'Winter & Skigebiete': 'Ski, Rodeln,', 'Sommer': 'Wandern, Biken,', 'Orte & Anreise': 'Sechs Orte.', 'Gut zu wissen': 'Alles für<br>'}
+MARK = {'Die Pension': 'Altholz, Herz', 'Unsere Zimmer': '17 Zimmer. Jedes', 'Das Chalet': 'Ihr eigenes Haus', 'Restaurant & Küche': 'Am Tisch.<br>', 'Winter & Skigebiete': 'Ski, Rodeln,', 'Sommer': 'Wandern, Biken,', 'Orte & Anreise': 'Sechs Orte.', 'Gut zu wissen': 'Alles für<br>'}
 EN = {'Die Pension': 'The guesthouse', 'Unsere Zimmer': 'Our rooms', 'Das Chalet': 'The chalet', 'Restaurant & Küche': 'Restaurant & food', 'Winter & Skigebiete': 'Winter & ski areas', 'Sommer': 'Summer', 'Orte & Anreise': 'Places & arrival', 'Gut zu wissen': 'Good to know'}
 toc = ''.join(f'<li><span class="no">{next(i + 1 for i, (b, c, x) in enumerate(pages) if m in b):02d}</span><b>{de}</b><i>{EN[de]}</i></li>' for de, m in MARK.items())
 pages = [(b.replace('@@TOC@@', toc), c, x) for b, c, x in pages]
