@@ -26,3 +26,4 @@
 .ch-grid.g1 { top: 94mm; height: 64mm }
 .ch-cap[style*="160mm"] { top: 163mm !important }
 .ch-facts span { font-size: 8pt }
+.ch-grid.g1 { grid-template-columns: 1.6fr 1fr; grid-template-areas: "a b" "a d" }

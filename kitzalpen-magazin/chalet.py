@@ -24,7 +24,7 @@ pages_c.append(('paper', f'''<div class="pad" style="top:12mm"><p class="kick">D
 <p class="lead">Altholz, warmes Licht und viel Liebe zum Detail. Das Chalet steht für sich – mit eigener Küche, eigenem Bad und Platz für bis zu vier Gäste.</p>
 <p class="en lead2">Reclaimed wood, warm light and a lot of love for detail – its own kitchen, its own bathroom and room for up to four guests.</p>
 <div class="ch-facts">{''.join(f'<div>{ic(k, 16)}<b>{t}</b><span>{v}</span></div>' for k, t, v in FACTS)}</div></div>
-<div class="ch-grid g1">{img(C('interior-02'), 'r a')}{img(C('interior-08'), 'r b')}{img(C('interior-04'), 'r c')}{img(C('interior-03'), 'r d')}{img(C('interior-07'), 'r e')}</div>
+<div class="ch-grid g1">{img(C('interior-02'), 'r a')}{img(C('interior-08'), 'r b')}{img(C('interior-01'), 'r d')}</div>
 <div class="ch-cap" style="top:160mm">{chap('01', 'Wohnen', 'Living', 'Gemütlich ankommen.', 'Ein gemütlicher Wohnbereich mit Essplatz – der Mittelpunkt des Chalets.', 'A cosy living area with a dining table – the heart of the chalet.')}
 {chap('02', 'Schlafen', 'Sleeping', 'Ruhig schlafen.', 'Ein Doppelschlafzimmer im Erdgeschoss und ein Hauptschlafzimmer mit Doppelbett und Etagenbett.', 'A double bedroom on the ground floor and a main bedroom with a double bed and a bunk bed.')}</div>'''))
 # 3 kitchen + bath + details

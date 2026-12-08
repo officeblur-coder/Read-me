@@ -173,7 +173,7 @@ for i in range(0, len(rest), 2):
 page(f'''{img('chalet-page/exterior-01.jpg', '', 'position:absolute;left:0;right:0;top:0;height:140mm')}
 {panel(124, f"""<p class="kick">Das Chalet · The chalet</p><h2 class="it h2 light">Ihr eigenes Haus <span class="gold">neben der Pension.</span></h2>
 <p class="lead light">Ein ganzes Haus nur für Sie, direkt neben der Pension – für bis zu 4 Gäste.</p><p class="en lead2 light">A whole house just for you, next to the guesthouse – for up to 4 guests.</p>""", seed=1)}''', 'blue')
-page(f'''<div class="grid-ch">{img('chalet-page/interior-01.jpg', 'r a')}{img('chalet-page/interior-03.jpg', 'r b')}{img('chalet-page/baie-02.jpg', 'r c')}{img('chalet-page/interior-04.jpg', 'r d')}</div>
+page(f'''<div class="grid-ch">{img('chalet-page/interior-01.jpg', 'r a')}{img('chalet-page/interior-08.jpg', 'r b')}{img('chalet-page/baie-02.jpg', 'r c')}{img('chalet-page/interior-06.jpg', 'r d')}</div>
 <div class="pad" style="top:116mm"><p class="kick">Innen · Inside</p><h3 class="it h3">Holz, Wärme, viel Platz.</h3>
 <div class="chips big"><span>bis 4 Gäste · up to 4</span><span>2 Schlafzimmer · bedrooms</span><span>Voll ausgestattete Küche · full kitchen</span><span>Bad mit WC · bathroom with WC</span></div>
 <div class="row2">{img('chalet-page/exterior-02.jpg', 'r')}{img('chalet-page/interior-02.jpg', 'r')}</div>
