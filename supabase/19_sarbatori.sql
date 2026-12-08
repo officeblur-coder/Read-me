@@ -160,6 +160,11 @@ begin
         case when coalesce(new.discount, 0) > 0 then new.discount_label end)),
       'online', 'paid', coalesce(new.paid_at, now()), 'Aplicație', new.id, new.number, new.stripe_session, new.stripe_payment);
   end if;
+  -- livrată / ridicată din recepție: apare „livrat” și în registru
+  if tg_op = 'UPDATE' and new.status = 'done' and old.status is distinct from 'done' then
+    update public.platter_orders set delivered_at = coalesce(delivered_at, now()), delivered_by = coalesce(delivered_by, 'Recepție (aplicație)'), updated_at = now()
+    where order_id = new.id;
+  end if;
   -- comanda refuzată / rambursată: apare anulată în registru
   if tg_op = 'UPDATE' and new.status in ('rejected', 'refunded') and old.status is distinct from new.status then
     update public.platter_orders set cancelled = true, updated_at = now(),

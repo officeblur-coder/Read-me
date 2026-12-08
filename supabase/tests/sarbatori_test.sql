@@ -70,6 +70,8 @@ begin
     and p.delivery_date = (now() at time zone 'Europe/Bucharest')::date + 10 and p.address = 'Ridicare din restaurant', 'registrul: produse, vin, data și intervalul livrării');
   perform public.pay_mark_paid(o.id, 'cs_1', 'pi_1');
   perform pg_temp.ok((select count(*) from public.platter_orders where order_id = o.id) = 1, 'o singură dată în registru');
+  update public.orders set status = 'done' where id = o.id;
+  perform pg_temp.ok((select delivered_at is not null from public.platter_orders where order_id = o.id), 'livrată din recepție: „livrat” și în registru');
   -- refuzată în recepție → anulată în registru
   update public.orders set status = 'rejected' where id = o.id;
   perform pg_temp.ok((select cancelled from public.platter_orders where order_id = o.id), 'refuzată: apare anulată în registru');

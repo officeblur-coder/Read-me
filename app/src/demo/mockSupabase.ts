@@ -354,6 +354,7 @@ function rpc(fn: string, args: Row = {}): Promise<{ data: any; error: any }> {
         }
         case "platter_send_pay": { const o = db.platters.find((x: Row) => x.id === args.p_id)!; o.pay_status = "sent"; o.pay_sent_at = iso(); o.pay_sent_count++; save(); return res({ data: { email: o.email }, error: null }); }
         case "platter_mark_manual": { const o = db.platters.find((x: Row) => x.id === args.p_id)!; o.pay_status = args.p_paid ? "paid" : "none"; o.paid_at = args.p_paid ? iso() : null; o.paid_by = args.p_paid ? "Recepție platouri" : null; save(); return res({ data: null, error: null }); }
+        case "platter_deliver": { const o = db.platters.find((x: Row) => x.id === args.p_id)!; o.delivered_at = args.p_done ? iso() : null; o.delivered_by = args.p_done ? "Recepție platouri" : null; save(); return res({ data: null, error: null }); }
         case "platter_verify": { const o = db.platters.find((x: Row) => x.id === args.p_id)!; o.verified_at = args.p_ok ? iso() : null; o.verified_by = args.p_ok ? "Simona" : null; save(); return res({ data: null, error: null }); }
         case "platter_cancel": { const o = db.platters.find((x: Row) => x.id === args.p_id)!; o.cancelled = args.p_cancel; save(); return res({ data: null, error: null }); }
         case "check_code": {

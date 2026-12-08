@@ -95,6 +95,14 @@ begin
   perform public.platter_mark_manual(pid, false);
   perform pg_temp.ok((select pay_status = 'none' and paid_at is null from public.platter_orders where platter_orders.id = pid), 'bifa se poate scoate');
   perform pg_temp.ok(pg_temp.err(format('select public.platter_mark_manual(%L, true)', (select id from public.platter_orders where pay_method = 'online' limit 1))) like 'Plata online se confirmă singură%', 'online nu se bifează de mână');
+  -- livrat: recepția marchează, Simona nu
+  perform pg_temp.as_user('00000000-0000-4000-8000-0000000000e2');
+  perform pg_temp.ok(pg_temp.err(format('select public.platter_deliver(%L, true)', pid)) like 'Doar recepția%', 'Simona nu marchează livrarea');
+  perform pg_temp.as_user('00000000-0000-4000-8000-0000000000e1');
+  perform public.platter_deliver(pid, true);
+  perform pg_temp.ok((select delivered_at is not null and delivered_by = 'Recepție platouri' from public.platter_orders where platter_orders.id = pid), 'recepția marchează „livrat”');
+  perform public.platter_deliver(pid, false);
+  perform pg_temp.ok((select delivered_at is null from public.platter_orders where platter_orders.id = pid), 'livrarea se poate anula');
 end $$;
 rollback;
 \echo 'Toate testele pentru registrul de platouri au trecut.'

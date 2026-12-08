@@ -274,3 +274,19 @@ begin
     paid_at = case when p_paid then now() end, paid_by = case when p_paid then (public.platter_me())->>'name' end where id = o.id;
 end $$;
 grant execute on function public.platter_mark_manual(uuid, boolean) to authenticated;
+
+-- livrat / ridicat: recepția apasă „Livrat” când platoul pleacă (sau e ridicat); se poate anula dacă a apăsat greșit
+alter table public.platter_orders add column if not exists delivered_at timestamptz;
+alter table public.platter_orders add column if not exists delivered_by text;
+create or replace function public.platter_deliver(p_id uuid, p_done boolean) returns void
+language plpgsql security definer set search_path = public as $$
+declare o public.platter_orders;
+begin
+  if public.platter_role() is distinct from 'editor' then raise exception 'Doar recepția marchează livrarea.' using errcode = 'P0001'; end if;
+  select * into o from public.platter_orders where id = p_id for update;
+  if not found then raise exception 'Comanda nu mai există.' using errcode = 'P0001'; end if;
+  if p_done and o.cancelled then raise exception 'Comanda e anulată.' using errcode = 'P0001'; end if;
+  update public.platter_orders set delivered_at = case when p_done then now() end,
+    delivered_by = case when p_done then (public.platter_me())->>'name' end, updated_at = now() where id = o.id;
+end $$;
+grant execute on function public.platter_deliver(uuid, boolean) to authenticated;
