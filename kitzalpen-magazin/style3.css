@@ -179,3 +179,6 @@ svg.topo.ice path { stroke: rgba(159,195,230,.17) }
 .cv-title { right: 33mm } .cv-title h1 { font-size: 40pt } .cv-title .kick { font-size: 5.2pt; letter-spacing: .2em } .cv-line { font-size: 5.4pt; letter-spacing: .14em }
 .cv-logos { top: 108mm; bottom: 6mm; width: 23mm; right: 5mm; padding: 1.8mm }
 .cv-logos p { font-size: 4.6pt }
+/* cover: logo column on the left */
+.cv-logos { left: 5mm; right: auto }
+.cv-title { left: 33mm; right: 8mm }
