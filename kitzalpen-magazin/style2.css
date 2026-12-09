@@ -1,0 +1,102 @@
+/* v2 – travel guide: winter blue (site winter palette) + summer green + gold */
+:root { --blue: #102B46; --blue2: #1E4468; --blue-deep: #0A1D31; --ice: #9fc3e6 }
+.page.blue { background: var(--blue-deep); color: var(--cream) }
+.page.blue .kick { color: var(--ice) }
+.page.w .kick { color: var(--blue2) }
+.page.w .h3 { color: var(--blue) }
+.page.w .gline { background: linear-gradient(90deg, var(--blue2), transparent) }
+.blue .shade-b { background: linear-gradient(180deg, rgba(10,29,49,.25) 0%, rgba(10,29,49,0) 32%, rgba(10,29,49,.72) 64%, rgba(10,29,49,.97) 100%) }
+.blue .shade-back, .shade-back { background: radial-gradient(90% 70% at 50% 60%, rgba(10,29,49,.9), rgba(10,29,49,.62)) }
+/* cover */
+.cover .cv-w { position: absolute; left: 0; right: 0; top: 0; height: 63%; clip-path: polygon(0 0, 100% 0, 100% 86%, 0 100%) }
+.cover .cv-s { position: absolute; left: 0; right: 0; bottom: 0; height: 47%; clip-path: polygon(0 22%, 100% 0, 100% 100%, 0 100%) }
+.cover .cv-s img { object-position: 60% 55% }
+.cv-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,29,49,.78) 0%, rgba(10,29,49,.05) 22%, rgba(10,29,49,0) 40%, rgba(10,29,49,.55) 54%, rgba(10,29,49,.25) 64%, rgba(10,29,49,0) 74%, rgba(7,28,22,.6) 88%, rgba(7,28,22,.92) 100%) }
+.cover .cover-top { right: 13mm; flex-wrap: wrap }
+.cv-tag { margin-left: auto; padding: 1.4mm 3mm; border-radius: 10mm; background: var(--gold); color: #fff; font-size: 6pt; font-weight: 700; letter-spacing: .2em; text-transform: uppercase }
+.cv-flags { width: 100%; display: flex; align-items: center; gap: 1.6mm; justify-content: flex-end; margin-top: 2mm; font-size: 5.6pt; letter-spacing: .14em; text-transform: uppercase }
+.cv-flags b { font-weight: 700; margin-right: 2mm }
+.flag { width: 6.6mm; height: 4.4mm; border-radius: .6mm; box-shadow: 0 0 0 .2mm rgba(255,255,255,.6) }
+.cv-title { position: absolute; left: 13mm; right: 13mm; top: 92mm; text-align: center }
+.cv-title h1 { font-size: 46pt; line-height: .9; margin-top: 2mm; text-shadow: 0 2mm 8mm rgba(0,0,0,.45) }
+.cv-title .amp { color: var(--gold-l) }
+.cv-title .en { font-size: 10.5pt; color: rgba(244,239,228,.88); margin-top: 1.6mm }
+.cv-chips { position: absolute; left: 13mm; right: 13mm; bottom: 37mm; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.6mm }
+.cv-chips span { padding: 1.3mm 3mm; border-radius: 10mm; background: rgba(10,29,49,.55); border: .3mm solid rgba(220,192,138,.55); font-size: 6.4pt; font-weight: 600 }
+.cv-logos { position: absolute; left: 9mm; right: 9mm; bottom: 9mm; display: grid; grid-template-columns: repeat(6, 1fr); gap: 1.8mm; padding: 2.2mm; border-radius: 3mm; background: rgba(255,255,255,.95); box-shadow: 0 2mm 6mm -2mm rgba(0,0,0,.5) }
+.cv-logos.inline { position: static; margin-top: 4mm }
+.logo { height: 13mm; display: grid; place-items: center; border-radius: 1.6mm; overflow: hidden; background: #fff }
+.logo img { max-width: 100%; max-height: 100%; object-fit: contain }
+/* bands */
+.band-blue { position: absolute; left: 0; right: 0; top: 0; height: 44mm; background: linear-gradient(120deg, var(--blue-deep), var(--blue2)); padding: 12mm 13mm 0; color: var(--cream) }
+.band-blue .kick { color: var(--ice) } .band-blue .h2 { font-size: 22pt }
+.legend.light { color: rgba(244,239,228,.8) } .legend.light svg { color: var(--ice) }
+.band-food { position: absolute; left: 0; right: 0; top: 0; height: 40mm; background: radial-gradient(120% 140% at 0% 0%, #26332b, var(--deep)); padding: 11mm 13mm 0; color: var(--cream) }
+.band-food .kick { color: var(--gold-l) } .band-food .h2 { font-size: 22pt }
+.tag-photo { position: absolute; right: 10mm; bottom: 63mm; padding: 1.2mm 3mm; border-radius: 10mm; background: #2f6b3c; color: #fff; font-size: 6pt; font-weight: 700; letter-spacing: .18em; text-transform: uppercase }
+/* rooms: blue accents */
+.room-no { -webkit-text-stroke-color: var(--blue2) }
+.room .kick.dark { color: var(--blue2) }
+.eq { color: var(--blue2) }
+.bath span { background: linear-gradient(0deg, rgba(10,29,49,.9), transparent) }
+/* grids */
+.row4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm; margin-top: 4mm } .row4 .ph { aspect-ratio: 3 / 4 }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4mm; margin-top: 4mm } .row2 .ph { height: 30mm }
+.dishes3 { position: absolute; left: 10mm; right: 10mm; top: 46mm; bottom: 13mm; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 2.6mm }
+.dishes3.top { top: 11mm; bottom: 46mm; grid-template-columns: repeat(4, 1fr) }
+.dish { position: relative; margin: 0; overflow: hidden; border-radius: 2.4mm; background: var(--ink) }
+.dish .ph { position: absolute; inset: 0; border-radius: 0 }
+.dish.big { grid-column: span 2; grid-row: span 2 }
+.dish figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 6mm 2.4mm 1.8mm; background: linear-gradient(0deg, rgba(18,26,22,.92), transparent); color: #fff }
+.dish b { display: block; font: italic 500 10pt/1.05 'Cormorant Garamond', serif }
+.dish.big b { font-size: 15pt }
+.dish i { display: block; font-size: 5.6pt; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-l); font-style: normal; margin-top: .4mm }
+.food-foot { position: absolute; left: 13mm; right: 13mm; bottom: 13mm; display: grid; grid-template-columns: 1fr auto; column-gap: 4mm; align-items: center }
+.food-foot .qr { grid-row: span 2 }
+/* skis */
+.skis { grid-template-columns: 1fr; gap: 2.6mm }
+.ski { display: grid; grid-template-columns: 26mm 1fr; gap: 3.4mm; align-items: center; border-top: .35mm solid var(--blue2); padding-top: 2mm }
+.ski .logo { height: 15mm; box-shadow: 0 0 0 .25mm rgba(29,39,33,.12) }
+.ski span { color: var(--blue2) }
+.ski em { display: block; font-size: 6.2pt; font-weight: 700; font-style: normal; color: var(--gold); margin-top: .4mm }
+.exps.big { grid-template-columns: 1fr 1fr; gap: 3.4mm 4mm }
+.exps.big .exp { grid-template-columns: 26mm 1fr }
+.exps.big .exp .ph { height: 21mm }
+.page.w .exp span { color: var(--blue2) }
+.exps + .qr, .places + .qr { margin-top: 5mm; display: inline-flex }
+/* location */
+.loc-top { position: absolute; left: 0; right: 0; top: 0; height: 78mm; background: linear-gradient(135deg, var(--blue-deep), var(--blue2)); padding: 11mm 13mm 0; color: var(--cream) }
+.loc-top .kick { color: var(--ice); margin-top: 5mm } .loc-top .h2 { font-size: 23pt } .loc-top .lead { margin-top: 2.4mm; font-size: 7.8pt }
+.loc-flags { display: flex; align-items: center; gap: 2.4mm }
+.loc-flags .flag { width: 10mm; height: 6.7mm }
+.loc-flags b { display: block; font-size: 7pt; letter-spacing: .14em; text-transform: uppercase } .loc-flags span { font-size: 6.4pt; color: rgba(244,239,228,.75) }
+.dist2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm }
+.dist { display: grid; grid-template-columns: 5mm 1fr; column-gap: 1.6mm; padding: 1.8mm 0; border-bottom: .2mm solid rgba(29,39,33,.14) }
+.dist > span { grid-row: span 3; color: var(--blue2); padding-top: .6mm }
+.dist b { font: italic 500 11.5pt/1.05 'Cormorant Garamond', serif } .dist i { font-family: 'Cormorant Garamond', serif; font-size: 8pt; color: var(--mute) }
+.dist em { font-size: 6.6pt; font-weight: 700; font-style: normal; color: var(--blue2); font-variant-numeric: lining-nums }
+.note2 { margin-top: 4mm; font-size: 6.6pt; color: var(--mute) }
+/* v2 polish */
+.cover { background: #0A1D31 }
+.cover .cv-w { height: 52%; clip-path: polygon(0 0, 100% 0, 100% 87%, 0 100%) }
+.cover .cv-s { height: 41%; clip-path: polygon(0 19%, 100% 0, 100% 100%, 0 100%) }
+.cv-shade { background: linear-gradient(180deg, rgba(10,29,49,.8) 0%, rgba(10,29,49,.05) 20%, rgba(10,29,49,0) 40%, rgba(10,29,49,.0) 74%, rgba(7,28,22,.6) 88%, rgba(7,28,22,.92) 100%) }
+.cv-title { top: 103mm }
+.cv-title h1 { font-size: 42pt }
+.cv-title .en { font-size: 9.5pt }
+.grid6.house { height: 150mm; grid-template-rows: 1fr 1fr .9fr }
+.grid6.house .g4 { grid-column: span 2 } .grid6.house .g5 { grid-column: 1 / -1 }
+.food-foot .qr { grid-column: 2; grid-row: 1 / span 2 }
+.dishes3.top { bottom: 44mm }
+.ph.banner { position: absolute; left: 0; right: 0; top: 0; height: 56mm; border-radius: 0 }
+.ph.banner-b { position: absolute; left: 0; right: 0; bottom: 0; height: 66mm; border-radius: 0 }
+.pad.hl { top: 62mm }
+.pad.hl .exps.big { gap: 2.6mm 4mm } .pad.hl .exps.big .exp .ph { height: 19mm }
+.pad.hl .exps + .qr { margin-top: 3.4mm }
+.place { grid-template-columns: 60mm 1fr } .place .ph { height: 45mm }
+.places { gap: 5mm }
+.page.cover { background: #0A1D31 !important }
+.cv-title { top: 109mm }
+.grid6.meals { height: 132mm }
+.pad.hl .exps.big { gap: 3.4mm 4mm } .pad.hl .exps.big .exp .ph { height: 23mm }
+.grid6.meals { top: 33mm; height: 140mm }
