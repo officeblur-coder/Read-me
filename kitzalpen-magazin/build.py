@@ -255,9 +255,14 @@ page(f'''<div class="pad"><p class="kick">Anreise & Mobilität · Arrival</p><h2
 <div class="modes">{''.join(f'<div class="mode"><span class="mi">{ic(k, 18)}</span><b>{de}</b><i>{en}</i><ul>{"".join(f"<li>{x}</li>" for x in L)}</ul></div>' for k, de, en, L in MODES)}</div>
 <div class="gmt">{topo(6, 'ice')}<div class="gmt-in"><p class="kick">Für alle Übernachtungsgäste · for every overnight guest</p><h3 class="it">Guest Mobility Ticket</h3>
 <p class="lead light">Bus & Bahn im ganzen Land Salzburg – inklusive. Beim Check-in, digital oder als PDF.</p><p class="en light">Buses & trains across the state of Salzburg – included. At check-in, digital or as a PDF.</p>
-<p class="gmt-plus">+ M+ Gästekarte für Mittersill, Hollersbach und Stuhlfelden · M+ guest card</p></div></div>
-<p class="kick" style="margin-top:5mm">Rund ums Haus · Around the house</p><div class="near">{''.join(f'<div>{ic(k, 15)}<b>{t}</b><span>{s}</span></div>' for k, t, s in NEAR)}</div>
-<div class="qrs">{qr('arrival', 'Anreise', 'Arrival & free buses')}{qr('maps', 'Route', 'Google Maps')}</div></div>''', 'paper')
+</div></div>
+<div class="mplus"><div class="mp-logo">{open('assets/mplus-logo.svg').read()}</div><div class="mp-txt"><p class="kick">Inklusive · included</p>
+<h3 class="it">M+ Gästekarte <span>· M+ Guest Card</span></h3><p class="mp-reg">Mittersill · Hollersbach · Stuhlfelden</p>
+<ul><li><b>bis zu 10 %</b> Ermäßigung: Bergbahnen, Bäder, Museen · <i>up to 10 % off cable cars, pools, museums</i></li>
+<li><b>gratis</b> Führungen & Nationalpark-Rangertouren (Anmeldung nötig) · <i>free guided tours & ranger walks</i></li></ul>
+<p class="mp-url">mittersill.info/en/offer/m-guest-card.html</p></div><div class="mp-qr"><img src="qr/mplus.png" alt=""><span>Alle Vorteile<br><i>all benefits</i></span></div></div>
+<div class="arr-bot"><div><p class="kick">Rund ums Haus · Around the house</p><div class="near">{''.join(f'<div>{ic(k, 15)}<b>{t}</b><span>{s}</span></div>' for k, t, s in NEAR)}</div></div>
+<div class="qrs">{qr('arrival', 'Anreise', 'Arrival & free buses')}{qr('maps', 'Route', 'Google Maps')}</div></div></div>''', 'paper arr')
 # good to know
 page(f'''{CONT}<div class="pad"><p class="kick">Gut zu wissen · Good to know</p><h2 class="it h2">Alles für<br>Ihren Aufenthalt.</h2>
 <div class="know">{''.join(f'<div>{ic(k, 20)}<b>{t}</b><span>{s}</span></div>' for k, t, s in (

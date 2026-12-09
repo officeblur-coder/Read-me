@@ -149,3 +149,33 @@ svg.topo.ice path { stroke: rgba(159,195,230,.17) }
 .klogo-wrap.back .klogo { width: 70mm }
 .rlabel { position: absolute; left: 2mm; top: 2mm; padding: .7mm 2.4mm; border-radius: 10mm; background: rgba(16,43,70,.88); color: #fff; font-size: 6pt; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; z-index: 2 }
 .pad.hl .exps.big.ten { gap: 2.4mm 4mm } .pad.hl .exps.big.ten .exp .ph { height: 18.5mm }
+
+/* M+ guest card */
+.mplus { display: grid; grid-template-columns: 19mm 1fr auto; gap: 3.4mm; align-items: center; margin-top: 3mm; padding: 2.8mm; background: #fff; border: .45mm solid var(--gold-l); border-radius: 3mm; box-shadow: 0 1.6mm 5mm -2mm rgba(0,0,0,.3) }
+.mp-logo { height: 19mm; border-radius: 2.4mm; background: linear-gradient(135deg, var(--blue-deep), var(--blue2)); display: grid; place-items: center }
+.mp-logo svg { width: 13mm; height: auto }
+.mp-txt .kick { font-size: 5.2pt; color: var(--gold) } .mp-txt h3 { font-size: 15pt; color: var(--blue); margin-top: .4mm; line-height: 1 } .mp-txt h3 span { font-size: 10pt; color: var(--mute) }
+.mp-reg { font-size: 5.8pt; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--blue2); margin-top: .8mm }
+.mp-txt ul { margin: 1.2mm 0 0; padding: 0; list-style: none } .mp-txt li { font-size: 6.4pt; line-height: 1.35; color: var(--ink) } .mp-txt li b { color: var(--blue) } .mp-txt li i { color: var(--mute) }
+.mp-url { font-size: 5.6pt; font-weight: 700; color: var(--gold); margin-top: .8mm; letter-spacing: .02em }
+.mp-qr { text-align: center } .mp-qr img { width: 19mm; height: 19mm; display: block } .mp-qr span { display: block; margin-top: .6mm; font-size: 5.2pt; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--blue) } .mp-qr span i { font-weight: 400; text-transform: none; letter-spacing: 0; font-family: 'Cormorant Garamond', serif; font-size: 7pt; color: var(--mute) }
+/* rooms: bath photo below the second photo, no overlap */
+.room-photos { height: 52mm }
+.bath { right: 0; top: calc(100% + 2.6mm); bottom: auto; width: 27mm; height: 34mm; border: 0; border-radius: 2.4mm; box-shadow: 0 1.2mm 3.5mm -1.6mm rgba(0,0,0,.35) }
+.room-txt { padding-right: 31mm }
+/* cover: ski logos as a vertical column on the side */
+.cv-logos { left: auto; right: 5mm; top: 150mm; bottom: 5mm; width: 21mm; padding: 1.6mm; display: flex; flex-direction: column; gap: 1.2mm }
+.cv-logos p { margin: 0; font-size: 4.4pt; letter-spacing: .12em; line-height: 1.25 }
+.cv-logos .tiles { grid-template-columns: 1fr; gap: 1.1mm; flex: 1; grid-auto-rows: 1fr }
+.cv-logos .tile { height: auto; padding: .9mm 1.4mm }
+/* arrival page: tighter, with the M+ card */
+.arr .pad { top: 12mm } .arr .modes { margin-top: 3.4mm } .arr .gmt { margin-top: 3mm } .arr .gmt-in { padding: 3.2mm 5mm } .arr .gmt h3 { font-size: 16pt }
+.arr-bot { display: grid; grid-template-columns: 1fr auto; gap: 4mm; align-items: end; margin-top: 3.6mm }
+.arr .near { grid-template-columns: 1fr 1fr; gap: 2.4mm 3mm }
+.arr .qrs { margin-top: 0; gap: 2.4mm }
+.arr .qr { flex-direction: column; text-align: center; gap: 1.2mm; padding: 2mm 2.4mm } .arr .qr img { width: 15mm; height: 15mm }
+.arr .qr b { font-size: 5.6pt } .arr .qr span { font-size: 7pt }
+/* cover: narrower title so the logo column fits on the right */
+.cv-title { right: 33mm } .cv-title h1 { font-size: 40pt } .cv-title .kick { font-size: 5.2pt; letter-spacing: .2em } .cv-line { font-size: 5.4pt; letter-spacing: .14em }
+.cv-logos { top: 108mm; bottom: 6mm; width: 23mm; right: 5mm; padding: 1.8mm }
+.cv-logos p { font-size: 4.6pt }
