@@ -6,8 +6,9 @@ exec(src[:src.index('# 1 cover')])
 
 front = f'''{img('gallery/r-heart.webp', '', 'position:absolute;left:0;right:0;top:0;height:96mm')}<div class="fl-shade"></div>
 <div class="fl-head"><div class="klogo-wrap sm">{KLOGO}</div><span class="cv-tag">Restaurant & Bar</span></div>
-{panel(84, f"""<p class="kick">Restaurant · Bar · Hollersbach im Pinzgau</p><h1 class="it fl-h1">Alpenküche, Klassiker <span class="gold">& Hausgemachtes.</span></h1>
-<p class="en light fl-en">Alpine cooking, classics & home-made – in the warm Gaststube.</p>
+{panel(84, f"""<p class="kick">Hollersbach im Pinzgau · Restaurant & Bar</p><h1 class="fl-big">Restaurant</h1>
+<p class="fl-km"><b>nur 2 km</b> von der Panoramabahn <i>· only 2 km from the Panoramabahn</i></p>
+<p class="fl-sub it">Hausgemachte Gerichte <span class="gold">· Home-made dishes</span></p>
 <div class="fl-hours"><div><p>Frühstücksbuffet · Breakfast</p><b>täglich 8 – 10 Uhr</b></div><div><p>Abendessen · Dinner</p><b>Di – So 17 – 21 Uhr</b></div><div><p>Montag · Monday</p><b>Ruhetag</b></div></div>""", seed=2)}
 <div class="fl-dishes">{dish('schnitzel-kitz', 'big')}{dish('wiener')}{dish('kaiserschmarrn')}{dish('rindsgulasch')}{dish('spaetzle')}</div>'''
 
