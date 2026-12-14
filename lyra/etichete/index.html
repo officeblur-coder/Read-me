@@ -39,6 +39,22 @@ body{font-family:var(--sans);color:var(--text);font-variant-numeric:lining-nums;
 .lines{margin-top:1.8mm;display:grid;gap:1.9mm}
 .lines div{display:flex;align-items:flex-end;gap:1.6mm;font-size:5.4pt;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
 .lines div i{flex:1;height:.25mm;background:rgba(241,217,160,.75);margin-bottom:.3mm}
+
+/* light labels: easy to write on with a pen */
+.sheet{background:radial-gradient(40mm 30mm at 18% 50%,rgba(216,180,106,.20),transparent 70%),radial-gradient(60mm 40mm at 105% 115%,rgba(179,38,42,.10),transparent 70%),linear-gradient(135deg,#fffdf7,#f7efdc)}
+.frame{border-color:rgba(168,132,63,.75)}
+.frame::before,.frame::after{border-color:#a8843f}
+.gold{background:linear-gradient(180deg,#b8913f,#8f6a22 60%,#6e501a);-webkit-background-clip:text;background-clip:text;color:transparent}
+body .sheet,.sheet .info strong{color:#14281c}
+.sheet .hu{color:#8f6a22}
+.sheet .info{color:#14281c}
+.sheet .info b{color:#a8843f}
+.sheet .tel{color:#0d3b24!important}
+.sheet .left small{color:#8f6a22}
+.sheet .vr{background:linear-gradient(180deg,transparent,#a8843f,transparent)}
+.sheet .lines div{color:#0d3b24}
+.sheet .lines div i{background:#3b4a40;height:.3mm}
+.sheet .left img{filter:none}
 </style>
 </head>
 <body>
@@ -89,8 +105,8 @@ function sp(svg, seed) {
   for (let i = 0; i < 140; i++) {
     const x = r(i) * 100, y = r(i + 500) * 50, s = .1 + r(i + 900) * .3, a = .3 + r(i + 1300) * .5;
     if (x > 3 && x < 97 && y > 3 && y < 47) continue;
-    if (r(i + 1700) > .86) { const L = .8 + s * 2; o += `<path d="M${x} ${y-L}Q${x} ${y} ${x+L} ${y}Q${x} ${y} ${x} ${y+L}Q${x} ${y} ${x-L} ${y}Q${x} ${y} ${x} ${y-L}Z" fill="#f1d9a0" opacity="${a}"/>`; }
-    else o += `<circle cx="${x}" cy="${y}" r="${s}" fill="#f1d9a0" opacity="${a * .7}"/>`;
+    if (r(i + 1700) > .86) { const L = .8 + s * 2; o += `<path d="M${x} ${y-L}Q${x} ${y} ${x+L} ${y}Q${x} ${y} ${x} ${y+L}Q${x} ${y} ${x-L} ${y}Q${x} ${y} ${x} ${y-L}Z" fill="#c9a24e" opacity="${a}"/>`; }
+    else o += `<circle cx="${x}" cy="${y}" r="${s}" fill="#c9a24e" opacity="${a * .7}"/>`;
   }
   svg.innerHTML = o;
 }
