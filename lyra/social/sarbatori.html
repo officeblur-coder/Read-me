@@ -195,7 +195,11 @@ h1{font-family:var(--serif);font-style:italic;font-weight:600;font-size:104px;li
 .pblock{border-radius:22px;padding:24px 30px 28px;background:rgba(216,180,106,.08);border:2px solid rgba(216,180,106,.55);text-align:left}
 .pblock h3{display:flex;align-items:baseline;justify-content:space-between;font-family:var(--serif);font-style:italic;font-weight:700;font-size:50px;line-height:1}
 .pblock h3 small{font-family:var(--sans);font-style:normal;font-size:17px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);-webkit-text-fill-color:var(--gold)}
-.days{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:20px}
+.days{display:flex;justify-content:center;gap:20px;margin-top:20px}
+.days .day{flex:0 0 299px}
+.days.big .day{flex:0 0 400px;padding:26px 0 70px}
+.days.big .day b{font-size:150px}
+.days.big .day i{font-size:24px;padding:14px 0}
 .day{position:relative;border-radius:16px;overflow:hidden;text-align:center;padding:20px 0 58px;background:linear-gradient(180deg,#fbf6ea,#efe3c6);color:#14281c;box-shadow:0 14px 30px rgba(0,0,0,.45)}
 .day::before{content:"";position:absolute;left:0;right:0;top:0;height:12px;background:linear-gradient(90deg,#a3201f,#c23a2f)}
 .day b{display:block;font-family:var(--serif);font-weight:700;font-size:108px;line-height:1;margin-top:4px}
@@ -305,9 +309,25 @@ h1{font-family:var(--serif);font-style:italic;font-weight:600;font-size:104px;li
     <div class="pblock"><h3><span class="gold">Crăciun</span> <small>Restaurant închis</small></h3>
       <div class="days"><div class="day"><span>Joi</span><b>24</b><span>decembrie</span><i>Închis</i></div><div class="day"><span>Vineri</span><b>25</b><span>decembrie</span><i>Închis</i></div><div class="day"><span>Sâmbătă</span><b>26</b><span>decembrie</span><i>Închis</i></div></div></div>
     <div class="pblock"><h3><span class="gold">Revelion</span> <small>Restaurant închis</small></h3>
-      <div class="days"><div class="day"><span>Joi</span><b>31</b><span>decembrie</span><i>Închis</i></div><div class="day"><span>Vineri</span><b>1</b><span>ianuarie</span><i>Închis</i></div><div class="day"><span>Sâmbătă</span><b>2</b><span>ianuarie</span><i>Închis</i></div></div></div>
+      <div class="days"><div class="day"><span>Joi</span><b>31</b><span>decembrie</span><i>Închis</i></div><div class="day"><span>Vineri</span><b>1</b><span>ianuarie</span><i>Închis</i></div></div></div>
   </div>
-  <div class="back">Ne revedem pe <b>27 decembrie</b> și pe <b>3 ianuarie</b>.<br>Sărbători fericite! · Boldog ünnepeket!</div>
+  <div class="back">Ne revedem pe <b>27 decembrie</b> și pe <b>2 ianuarie</b>.<br>Sărbători fericite! · Boldog ünnepeket!</div>
+  <div class="foot">restaurantlyra.ro<i></i>lyrasdelivery.ro</div>
+  <div class="frame"></div>
+</section>
+
+<!-- 7b · Program de Revelion -->
+<section class="post xmas" data-out="lyra-craciun-7b-program-revelion.jpg" style="padding-top:150px">
+  <svg class="spark" viewBox="0 0 1080 1350"></svg>
+  <svg class="deco" id="fireworks2" viewBox="0 0 1080 1350"></svg>
+  <img class="logo" src="../img/logo.webp" alt="Lyra">
+  <div class="kicker" style="margin-top:20px">Program de Revelion · Szilveszteri nyitvatartás</div>
+  <h1 class="gold" style="font-size:100px">Ne odihnim și noi</h1>
+  <div class="prog" style="margin-top:40px">
+    <div class="pblock" style="padding:30px 34px 36px"><h3><span class="gold">Revelion</span> <small>Restaurant închis</small></h3>
+      <div class="days big" style="margin-top:26px"><div class="day"><span>Joi</span><b>31</b><span>decembrie</span><i>Închis</i></div><div class="day"><span>Vineri</span><b>1</b><span>ianuarie</span><i>Închis</i></div></div></div>
+  </div>
+  <div class="back" style="margin-top:50px;font-size:40px">Ne revedem pe <b>2 ianuarie</b>.<br>La mulți ani! · Boldog új évet!</div>
   <div class="foot">restaurantlyra.ro<i></i>lyrasdelivery.ro</div>
   <div class="frame"></div>
 </section>
@@ -415,14 +435,15 @@ h1{font-family:var(--serif);font-style:italic;font-weight:600;font-size:104px;li
       o+=`<circle cx="${x}" cy="${len+rad}" r="${rad}" fill="url(#bg${c})"/><ellipse cx="${x-rad*.35}" cy="${len+rad*.6}" rx="${rad*.25}" ry="${rad*.16}" fill="#fff" opacity=".45"/>`;}
     for(let i=0;i<70;i++){const x=40+r()*1000,y=500+r()*800;if(x>70&&x<1010&&y>560&&y<1180)continue;o+=`<circle cx="${x}" cy="${y}" r="${1.5+r()*3}" fill="#fff8e8" opacity="${.3+r()*.5}"/>`}
     b.innerHTML=o;}
-  const f=document.getElementById("fireworks");
+  for (const [fid, B] of [["fireworks", [[170,170,110],[900,150,130],[540,95,70],[110,1120,90],[980,1110,100],[330,60,55],[760,60,60]]], ["fireworks2", [[160,1070,105],[920,1060,120],[540,1120,55],[120,150,70],[960,140,80]]]]) {
+  const f=document.getElementById(fid);
   if(f){const r=rnd(11);let o='';
-    const B=[[170,170,110],[900,150,130],[540,95,70],[110,1120,90],[980,1110,100],[330,60,55],[760,60,60]];
     for(const [cx,cy,R] of B){const n=26;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,l=R*(.65+r()*.35);
       const x1=cx+Math.cos(a)*R*.18,y1=cy+Math.sin(a)*R*.18,x2=cx+Math.cos(a)*l,y2=cy+Math.sin(a)*l;
       o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${i%3?"#f1d9a0":"#ffffff"}" stroke-width="${1.4+r()*1.4}" stroke-linecap="round" opacity="${.45+r()*.5}"/>`;
       o+=`<circle cx="${x2}" cy="${y2}" r="${1.6+r()*2.2}" fill="#fff3d2" opacity=".9"/>`;}}
     f.innerHTML=o;}
+  }
 })();
 </script>
 
