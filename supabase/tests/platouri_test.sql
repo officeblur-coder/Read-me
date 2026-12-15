@@ -79,10 +79,12 @@ begin
   perform pg_temp.ok(pg_temp.err(format('select public.platter_verify(%L, false)', pid)) like 'Fără acces%', 'clientul nu atinge registrul');
   -- cash / tichete de vacanță: recepția bifează achitat
   perform pg_temp.as_user('00000000-0000-4000-8000-0000000000e1');
-  r := public.platter_save(jsonb_build_object('name', 'Dan', 'phone', '0700', 'pay_method', 'tichete', 'delivery_date', '2026-12-24',
+  perform pg_temp.ok(pg_temp.err($q$select public.platter_save('{"name":"X","phone":"07","pay_method":"tichete","delivery_date":"2026-12-24","lines":[{"name":"A","qty":1,"price":1}]}')$q$) like '%tichete de vacanță nu mai este disponibilă%', 'comandă nouă cu tichete: refuzată');
+  insert into public.platter_orders(id, name, phone, pay_method, delivery_date, lines, qty, total) values ('00000000-0000-4000-8000-00000000d001', 'Dan', '0700', 'tichete', '2026-12-24', '[{"name":"Platou Festiv Signature Lyra (1,8 kg)","qty":1,"price":255}]', 1, 255);
+  r := public.platter_save(jsonb_build_object('id', '00000000-0000-4000-8000-00000000d001', 'name', 'Dan', 'phone', '0700', 'pay_method', 'tichete', 'delivery_date', '2026-12-24',
         'lines', jsonb_build_array(jsonb_build_object('name', 'Platou Festiv Signature Lyra (1,8 kg)', 'qty', 1, 'price', 255))));
   pid := (r->>'id')::uuid;
-  perform pg_temp.ok(r->>'pay_method' = 'tichete' and r->>'pay_status' = 'none', 'comandă cu tichete de vacanță, neachitată');
+  perform pg_temp.ok(r->>'pay_method' = 'tichete' and r->>'pay_status' = 'none', 'comandă veche cu tichete: rămâne cu tichete, neachitată');
   perform pg_temp.ok(pg_temp.err(format('select public.platter_send_pay(%L)', pid)) like '%tichete de vacanță%', 'la tichete nu se trimite link de plată');
   perform pg_temp.as_user('00000000-0000-4000-8000-0000000000e2');
   perform pg_temp.ok(pg_temp.err(format('select public.platter_mark_manual(%L, true)', pid)) like 'Doar recepția%', 'Simona nu bifează plata');

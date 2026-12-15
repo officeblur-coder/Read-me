@@ -3193,6 +3193,9 @@ begin
   end loop;
   if jsonb_array_length(ln) = 0 then raise exception 'Adaugă cel puțin un produs.' using errcode = 'P0001'; end if;
   if pm not in ('online', 'cash', 'card', 'tichete', 'protocol') then raise exception 'Alege modul de plată.' using errcode = 'P0001'; end if;
+  -- tichetele de vacanță nu mai sunt o opțiune nouă; comenzile vechi cu tichete rămân așa
+  if pm = 'tichete' and not exists (select 1 from public.platter_orders where id = nullif(p->>'id', '')::uuid and pay_method = 'tichete') then
+    raise exception 'Plata cu tichete de vacanță nu mai este disponibilă. Alege online, cash, card sau protocol.' using errcode = 'P0001'; end if;
 
   if nullif(p->>'id', '') is null then
     insert into public.platter_orders(name, phone, address, email, lines, qty, total, dispatcher, order_date, delivery_date, delivery_time, note, created_by, pay_method)

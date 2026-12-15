@@ -21,7 +21,7 @@ type PO = {
   verified_at: string | null; verified_by: string | null; cancelled: boolean; created_by: string | null; created_at: string;
 };
 type PM = "online" | "cash" | "card" | "tichete" | "protocol";
-const PM_LABEL: Record<PM, string> = { online: "Online (link pe email)", cash: "Cash la recepție", card: "Card la POS", tichete: "Tichete de vacanță", protocol: "Protocol" };
+const PM_LABEL: Record<PM, string> = { online: "Online (link pe email)", cash: "Cash la recepție", card: "Card la POS", tichete: "Tichete de vacanță (vechi)", protocol: "Protocol" };
 const PM_SHORT: Record<PM, string> = { online: "online", cash: "cash", card: "card la POS", tichete: "tichete de vacanță", protocol: "protocol" };
 const PM_HINT: Record<PM, string> = { online: "clientul primește linkul pe email, plata se confirmă singură", cash: "recepția bifează „achitat” când primește banii",
   card: "plată cu cardul la POS, la recepție; se bifează „achitat”", tichete: "recepția bifează „achitat” când primește tichetele", protocol: "fără plată (din partea casei)" };
@@ -264,7 +264,7 @@ function Register({ me }: { me: Me }) {
         </div>
         <div className="pl-selects">
           <label><span>Plată</span><select value={fPay} onChange={e => setFPay(e.target.value as typeof fPay)}>
-            <option value="">Toate</option><option value="unpaid">Neachitate</option>{(Object.keys(PM_LABEL) as PM[]).map(m => <option key={m} value={m}>{PM_LABEL[m]}</option>)}</select></label>
+            <option value="">Toate</option><option value="unpaid">Neachitate</option>{(Object.keys(PM_LABEL) as PM[]).filter(m => m !== "tichete" || orders.some(o => o.pay_method === "tichete")).map(m => <option key={m} value={m}>{PM_LABEL[m]}</option>)}</select></label>
           <label><span>Produs</span><select value={fProd} onChange={e => setFProd(e.target.value)}>
             <option value="">Toate produsele</option>{allProducts.map(n => <option key={n} value={n}>{n}</option>)}</select></label>
           <label><span>Predare</span><select value={fMode} onChange={e => setFMode(e.target.value as typeof fMode)}>
@@ -279,7 +279,7 @@ function Register({ me }: { me: Me }) {
           {anyFilter && <button className="pl-reset" onClick={resetFilters}>Șterge filtrele</button>}
         </div>
         <div className="pl-sum"><span><b>{tot.n}</b> comenzi</span><span><b>{tot.qty}</b> bucăți</span><span>Total <b>{lei(tot.total)}</b></span>
-          <span>Încasat <b>{lei(tot.paid)}</b> (online {lei(tot.by("online"))} · cash {lei(tot.by("cash"))} · card {lei(tot.by("card"))} · tichete {lei(tot.by("tichete"))})</span>
+          <span>Încasat <b>{lei(tot.paid)}</b> (online {lei(tot.by("online"))} · cash {lei(tot.by("cash"))} · card {lei(tot.by("card"))}{tot.by("tichete") > 0 ? ` · tichete ${lei(tot.by("tichete"))}` : ""})</span>
           {tot.due > 0 && <span className="pl-due-sum">De încasat <b>{lei(tot.due)}</b></span>}{tot.proto > 0 && <span>Protocol <b>{lei(tot.proto)}</b></span>}</div>
         {shownByProduct.length > 0 && <div className="pl-prodsum">{shownByProduct.map(([n, q]) => <button key={n} aria-pressed={fProd === n} onClick={() => setFProd(fProd === n ? "" : n)}><b className="num">{q}×</b>{n}</button>)}
           {shownWine > 0 && <span className="pl-wine-chip"><b className="num">{shownWine}×</b>vin din partea casei</span>}</div>}
@@ -351,7 +351,7 @@ function Register({ me }: { me: Me }) {
             {!paidLocked && <button className="rbtn" onClick={() => setDraft({ ...draft, lines: [...draft.lines, { name: "", qty: "1", price: "" }] })}>+ Încă un produs</button>}
           </div>
           <p className="cp-lbl" style={{ marginTop: 14 }}>Plata</p>
-          <div className="pl-pm">{(["online", "cash", "card", "tichete", "protocol"] as PM[]).map(m => <button key={m} aria-pressed={draft.pay_method === m} disabled={paidLocked && draft.pay_method !== m}
+          <div className="pl-pm">{(["online", "cash", "card", "protocol", ...(editing?.pay_method === "tichete" ? ["tichete"] : [])] as PM[]).map(m => <button key={m} aria-pressed={draft.pay_method === m} disabled={paidLocked && draft.pay_method !== m}
             onClick={() => setDraft({ ...draft, pay_method: m })}><b>{PM_LABEL[m]}</b><small>{PM_HINT[m]}</small></button>)}</div>
           <label className="fl wide" style={{ marginTop: 10 }}><span>Mențiuni</span><input value={draft.note} onChange={e => setDraft({ ...draft, note: e.target.value })} /></label>
           {draft && wineOf(draft.lines) > 0 && <p className="pl-wine">+ {wineOf(draft.lines)} {wineOf(draft.lines) === 1 ? "sticlă" : "sticle"} de vin din partea casei (câte una la fiecare Platou Festiv)</p>}
