@@ -95,6 +95,15 @@ begin
   perform public.platter_mark_manual(pid, false);
   perform pg_temp.ok((select pay_status = 'none' and paid_at is null from public.platter_orders where platter_orders.id = pid), 'bifa se poate scoate');
   perform pg_temp.ok(pg_temp.err(format('select public.platter_mark_manual(%L, true)', (select id from public.platter_orders where pay_method = 'online' limit 1))) like 'Plata online se confirmă singură%', 'online nu se bifează de mână');
+  -- card la POS și protocol
+  r := public.platter_save(jsonb_build_object('name', 'Firma X', 'phone', '0700', 'pay_method', 'protocol', 'delivery_date', '2026-12-24',
+        'lines', jsonb_build_array(jsonb_build_object('name', 'Platou Festiv Signature Lyra (1,8 kg)', 'qty', 2, 'price', 255))));
+  perform pg_temp.ok(r->>'pay_method' = 'protocol', 'comandă de protocol salvată');
+  perform pg_temp.ok(pg_temp.err(format('select public.platter_mark_manual(%L, true)', (r->>'id')::uuid)) like '%protocol%', 'protocolul nu se bifează achitat');
+  r := public.platter_save(jsonb_build_object('name', 'Ion', 'phone', '0701', 'pay_method', 'card', 'delivery_date', '2026-12-24',
+        'lines', jsonb_build_array(jsonb_build_object('name', 'Ciolan', 'qty', 1, 'price', 72))));
+  perform public.platter_mark_manual((r->>'id')::uuid, true);
+  perform pg_temp.ok((select pay_status = 'paid' from public.platter_orders where platter_orders.id = (r->>'id')::uuid), 'card la POS: bifat achitat');
   -- livrat: recepția marchează, Simona nu
   perform pg_temp.as_user('00000000-0000-4000-8000-0000000000e2');
   perform pg_temp.ok(pg_temp.err(format('select public.platter_deliver(%L, true)', pid)) like 'Doar recepția%', 'Simona nu marchează livrarea');

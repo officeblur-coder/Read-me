@@ -20,8 +20,13 @@ type PO = {
   pay_status: "none" | "sent" | "paid"; pay_sent_at: string | null; pay_sent_count: number; paid_at: string | null;
   verified_at: string | null; verified_by: string | null; cancelled: boolean; created_by: string | null; created_at: string;
 };
-type PM = "online" | "cash" | "tichete";
-const PM_LABEL: Record<PM, string> = { online: "Online (link pe email)", cash: "Cash la recepție", tichete: "Tichete de vacanță" };
+type PM = "online" | "cash" | "card" | "tichete" | "protocol";
+const PM_LABEL: Record<PM, string> = { online: "Online (link pe email)", cash: "Cash la recepție", card: "Card la POS", tichete: "Tichete de vacanță", protocol: "Protocol" };
+const PM_SHORT: Record<PM, string> = { online: "online", cash: "cash", card: "card la POS", tichete: "tichete de vacanță", protocol: "protocol" };
+const PM_HINT: Record<PM, string> = { online: "clientul primește linkul pe email, plata se confirmă singură", cash: "recepția bifează „achitat” când primește banii",
+  card: "plată cu cardul la POS, la recepție; se bifează „achitat”", tichete: "recepția bifează „achitat” când primește tichetele", protocol: "fără plată (din partea casei)" };
+// comanda nu mai așteaptă bani: achitată sau de protocol
+const settled = (o: { pay_status: string; pay_method?: string }) => o.pay_status === "paid" || o.pay_method === "protocol";
 type Product = { id: number; name: string; price: number };
 type Me = { role: "editor" | "checker"; name: string };
 type Draft = Omit<PO, "id" | "number" | "qty" | "total" | "lines" | "pay_status" | "pay_sent_at" | "pay_sent_count" | "paid_at" | "verified_at" | "verified_by" | "cancelled" | "created_by" | "created_at" | "email" | "paid_by" | "order_no" | "delivered_at" | "delivered_by"> & {
@@ -85,7 +90,15 @@ function Register({ me }: { me: Me }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [toast, setToast] = useState<{ m: string; bad?: boolean }>({ m: "" });
-  const [filter, setFilter] = useState<"next" | "done" | "all" | "unpaid" | "unverified" | "cancelled">("next");
+  // filtre: stare, zi, plată, produs, livrare/ridicare, sursă, verificare; ordonare
+  const [filter, setFilter] = useState<"next" | "done" | "all" | "cancelled">("next");
+  const [fDay, setFDay] = useState("");
+  const [fPay, setFPay] = useState<"" | "unpaid" | PM>("");
+  const [fProd, setFProd] = useState("");
+  const [fMode, setFMode] = useState<"" | "livrare" | "ridicare">("");
+  const [fSrc, setFSrc] = useState<"" | "app" | "phone">("");
+  const [fVer, setFVer] = useState<"" | "yes" | "no">("");
+  const [sort, setSort] = useState<"delivery" | "number" | "name" | "total" | "created">("delivery");
   const [q, setQ] = useState("");
   const [printing, setPrinting] = useState<PO[] | null>(null);
   const flash = (m: string, bad = false) => { setToast({ m, bad }); setTimeout(() => setToast({ m: "" }), bad ? 7000 : 3000); };
@@ -113,17 +126,42 @@ function Register({ me }: { me: Me }) {
   const active = orders.filter(o => !o.cancelled);
   const tomorrow = active.filter(o => o.delivery_date === t1);
   const todays = active.filter(o => o.delivery_date === t0);
+  const isPickup = (o: PO) => /ridicare/i.test(`${o.address} ${o.delivery_time} ${o.note}`);
   const shown = useMemo(() => {
     const s = q.trim().toLowerCase();
-    return orders.filter(o =>
+    const list = orders.filter(o =>
       (filter === "cancelled" ? o.cancelled : !o.cancelled) &&
       (filter !== "next" || !o.delivered_at) &&
       (filter !== "done" || !!o.delivered_at) &&
-      (filter !== "unpaid" || o.pay_status !== "paid") &&
-      (filter !== "unverified" || !o.verified_at) &&
+      (!fDay || o.delivery_date === fDay) &&
+      (!fPay || (fPay === "unpaid" ? !settled(o) : o.pay_method === fPay)) &&
+      (!fProd || o.lines.some(l => l.name === fProd)) &&
+      (!fMode || (fMode === "ridicare") === isPickup(o)) &&
+      (!fSrc || (fSrc === "app") === !!o.order_no) &&
+      (!fVer || (fVer === "yes") === !!o.verified_at) &&
       (!s || `${o.number} ${o.name} ${o.phone} ${o.email || ""} ${o.address} ${o.dispatcher} ${o.lines.map(l => l.name).join(" ")}`.toLowerCase().includes(s)));
-  }, [orders, filter, q, t0]);
-  const sum = (list: PO[]) => ({ n: list.length, qty: list.reduce((a, o) => a + o.qty, 0), total: list.reduce((a, o) => a + Number(o.total), 0), paid: list.filter(o => o.pay_status === "paid").reduce((a, o) => a + Number(o.total), 0),
+    const by: Record<typeof sort, (a: PO, b: PO) => number> = {
+      delivery: (a, b) => (a.delivery_date + a.delivery_time).localeCompare(b.delivery_date + b.delivery_time) || a.number - b.number,
+      number: (a, b) => a.number - b.number,
+      name: (a, b) => a.name.localeCompare(b.name, "ro"),
+      total: (a, b) => Number(b.total) - Number(a.total),
+      created: (a, b) => b.created_at.localeCompare(a.created_at),
+    };
+    return list.sort(by[sort]);
+  }, [orders, filter, q, fDay, fPay, fProd, fMode, fSrc, fVer, sort]);
+  // zilele de livrare (comenzi active), cu numărul de comenzi
+  const days = useMemo(() => Object.entries(orders.filter(o => !o.cancelled).reduce((m, o) => { m[o.delivery_date] = (m[o.delivery_date] || 0) + 1; return m; }, {} as Record<string, number>))
+    .sort((a, b) => a[0].localeCompare(b[0])), [orders]);
+  const allProducts = useMemo(() => [...new Set(orders.flatMap(o => o.lines.map(l => l.name)))].sort((a, b) => a.localeCompare(b, "ro")), [orders]);
+  // produsele din comenzile afișate (câte platouri, câte ciorbe…)
+  const shownByProduct = Object.entries(shown.filter(o => !o.cancelled).reduce((m, o) => { o.lines.forEach(l => { m[l.name] = (m[l.name] || 0) + l.qty; }); return m; }, {} as Record<string, number>)).sort((a, b) => b[1] - a[1]);
+  const shownWine = shown.filter(o => !o.cancelled).reduce((a, o) => a + wineOf(o.lines), 0);
+  const anyFilter = !!(fDay || fPay || fProd || fMode || fSrc || fVer || q);
+  const resetFilters = () => { setFDay(""); setFPay(""); setFProd(""); setFMode(""); setFSrc(""); setFVer(""); setQ(""); };
+  const dayLbl = (d: string) => d === t0 ? "Azi" : d === t1 ? "Mâine" : `${dayName(d).slice(0, 3)} ${dmy(d).slice(0, 5)}`;
+  const sum = (list: PO[]) => ({ n: list.length, qty: list.reduce((a, o) => a + o.qty, 0), total: list.reduce((a, o) => a + Number(o.total), 0), paid: list.filter(o => o.pay_status === "paid" && o.pay_method !== "protocol").reduce((a, o) => a + Number(o.total), 0),
+    proto: list.filter(o => o.pay_method === "protocol" && !o.cancelled).reduce((a, o) => a + Number(o.total), 0),
+    due: list.filter(o => !settled(o) && !o.cancelled).reduce((a, o) => a + Number(o.total), 0),
     by: (m: PM) => list.filter(o => o.pay_status === "paid" && (o.pay_method || "online") === m).reduce((a, o) => a + Number(o.total), 0) });
   const tot = sum(shown);
   // evidența livrărilor: câte au plecat și câte mai sunt (toate comenzile active)
@@ -152,7 +190,7 @@ function Register({ me }: { me: Me }) {
     if (thenPaid) {
       const r = await supabase.rpc("platter_mark_manual", { p_id: o.id, p_paid: true });
       if (r.error) { setBusy(false); setErr(`Comanda #${o.number} e salvată, dar nu s-a bifat achitată: ${r.error.message}`); setDraft({ ...draft, id: o.id }); load(); return; }
-      flash(`#${o.number} salvată și achitată (${o.pay_method === "cash" ? "cash" : "tichete de vacanță"}).`);
+      flash(`#${o.number} salvată și achitată (${PM_SHORT[o.pay_method]}).`);
     } else if (thenPay) {
       const r = await supabase.rpc("platter_send_pay", { p_id: o.id });
       if (r.error) { setBusy(false); setErr(`Comanda #${o.number} e salvată, dar emailul nu s-a trimis: ${r.error.message}`); setDraft({ ...draft, id: o.id }); load(); return; }
@@ -166,7 +204,7 @@ function Register({ me }: { me: Me }) {
     if (error) flash(error.message, true); else { flash(`Cererea de plată a fost trimisă la ${o.email}.`); load(); }
   }
   async function markPaid(o: PO, paid: boolean) {
-    if (!window.confirm(paid ? `Confirmi că ai primit ${lei(Number(o.total))} ${o.pay_method === "cash" ? "cash" : "în tichete de vacanță"} pentru #${o.number} (${o.name})?` : `Scoți bifa „achitat” de la #${o.number}?`)) return;
+    if (!window.confirm(paid ? `Confirmi că ai primit ${lei(Number(o.total))} (${PM_SHORT[o.pay_method]}) pentru #${o.number} (${o.name})?` : `Scoți bifa „achitat” de la #${o.number}?`)) return;
     const { error } = await supabase.rpc("platter_mark_manual", { p_id: o.id, p_paid: paid });
     if (error) flash(error.message, true); else { flash(paid ? `#${o.number} bifată achitată.` : `#${o.number} nu mai e bifată achitată.`); load(); }
   }
@@ -215,11 +253,36 @@ function Register({ me }: { me: Me }) {
 
         <div className="pl-bar">
           {editor && <button className="pl-new" onClick={() => { setErr(""); setDraft(empty()); }}>+ Comandă nouă</button>}
-          <div className="pl-filters">{([["next", `De livrat (${left.length})`], ["done", `Livrate (${gone.length})`], ["all", "Toate"], ["unpaid", "Neplătite"], ["unverified", "Neverificate"], ["cancelled", "Anulate"]] as const).map(([k, l]) =>
+          <div className="pl-filters">{([["next", `De livrat (${left.length})`], ["done", `Livrate (${gone.length})`], ["all", "Toate"], ["cancelled", "Anulate"]] as const).map(([k, l]) =>
             <button key={k} aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}</button>)}</div>
           <input className="pl-search" placeholder="Caută nume, telefon, produs…" value={q} onChange={e => setQ(e.target.value)} />
         </div>
-        <div className="pl-sum"><span><b>{tot.n}</b> comenzi</span><span><b>{tot.qty}</b> bucăți</span><span>Total <b>{lei(tot.total)}</b></span><span>Încasat <b>{lei(tot.paid)}</b> (online {lei(tot.by("online"))} · cash {lei(tot.by("cash"))} · tichete {lei(tot.by("tichete"))})</span></div>
+        <div className="pl-days"><span className="pl-flbl">Ziua livrării</span>
+          <button aria-pressed={!fDay} onClick={() => setFDay("")}>Toate zilele</button>
+          {days.map(([d, n]) => <button key={d} aria-pressed={fDay === d} className={d < t0 ? "past" : ""} onClick={() => setFDay(fDay === d ? "" : d)}>{dayLbl(d)}<em>{n}</em></button>)}
+          <input type="date" value={fDay} onChange={e => setFDay(e.target.value)} aria-label="Alege ziua" />
+        </div>
+        <div className="pl-selects">
+          <label><span>Plată</span><select value={fPay} onChange={e => setFPay(e.target.value as typeof fPay)}>
+            <option value="">Toate</option><option value="unpaid">Neachitate</option>{(Object.keys(PM_LABEL) as PM[]).map(m => <option key={m} value={m}>{PM_LABEL[m]}</option>)}</select></label>
+          <label><span>Produs</span><select value={fProd} onChange={e => setFProd(e.target.value)}>
+            <option value="">Toate produsele</option>{allProducts.map(n => <option key={n} value={n}>{n}</option>)}</select></label>
+          <label><span>Predare</span><select value={fMode} onChange={e => setFMode(e.target.value as typeof fMode)}>
+            <option value="">Livrare și ridicare</option><option value="livrare">Doar livrare</option><option value="ridicare">Doar ridicare</option></select></label>
+          <label><span>Sursă</span><select value={fSrc} onChange={e => setFSrc(e.target.value as typeof fSrc)}>
+            <option value="">Telefon și aplicație</option><option value="phone">Telefon / recepție</option><option value="app">Din aplicație</option></select></label>
+          <label><span>Verificare</span><select value={fVer} onChange={e => setFVer(e.target.value as typeof fVer)}>
+            <option value="">Toate</option><option value="no">Neverificate</option><option value="yes">Verificate</option></select></label>
+          <label><span>Ordonează după</span><select value={sort} onChange={e => setSort(e.target.value as typeof sort)}>
+            <option value="delivery">Data și ora livrării</option><option value="number">Număr comandă</option><option value="name">Nume client</option>
+            <option value="total">Total (mare → mic)</option><option value="created">Cele mai noi</option></select></label>
+          {anyFilter && <button className="pl-reset" onClick={resetFilters}>Șterge filtrele</button>}
+        </div>
+        <div className="pl-sum"><span><b>{tot.n}</b> comenzi</span><span><b>{tot.qty}</b> bucăți</span><span>Total <b>{lei(tot.total)}</b></span>
+          <span>Încasat <b>{lei(tot.paid)}</b> (online {lei(tot.by("online"))} · cash {lei(tot.by("cash"))} · card {lei(tot.by("card"))} · tichete {lei(tot.by("tichete"))})</span>
+          {tot.due > 0 && <span className="pl-due-sum">De încasat <b>{lei(tot.due)}</b></span>}{tot.proto > 0 && <span>Protocol <b>{lei(tot.proto)}</b></span>}</div>
+        {shownByProduct.length > 0 && <div className="pl-prodsum">{shownByProduct.map(([n, q]) => <button key={n} aria-pressed={fProd === n} onClick={() => setFProd(fProd === n ? "" : n)}><b className="num">{q}×</b>{n}</button>)}
+          {shownWine > 0 && <span className="pl-wine-chip"><b className="num">{shownWine}×</b>vin din partea casei</span>}</div>}
 
         <div className="pl-table">
           <div className="pl-row pl-head"><span>Nr</span><span>Client</span><span>Livrare</span><span>Ce a comandat</span><span className="r">Buc</span><span className="r">Total</span><span>Plată</span><span>Verificat</span><span /></div>
@@ -239,7 +302,7 @@ function Register({ me }: { me: Me }) {
                 ? <span className="pl-gone" title={o.delivered_by ? `de ${o.delivered_by}` : ""}>✓ Livrat {at(o.delivered_at)}{editor && <button onClick={() => deliver(o, false)} aria-label="Anulează livrarea">×</button>}</span>
                 : editor && <button className="deliver" onClick={() => deliver(o, true)}><Icon name="bike" size={14} />Livrat</button>)}
               {editor && !o.cancelled && <button onClick={() => edit(o)}>Editează</button>}
-              {editor && !o.cancelled && o.pay_status !== "paid" && o.pay_method !== "online" && <button className="paid" onClick={() => markPaid(o, true)}><Icon name="check" size={14} />Bifează achitat</button>}
+              {editor && !o.cancelled && o.pay_status !== "paid" && o.pay_method !== "online" && o.pay_method !== "protocol" && <button className="paid" onClick={() => markPaid(o, true)}><Icon name="check" size={14} />Bifează achitat</button>}
               {editor && !o.cancelled && o.pay_status !== "paid" && o.pay_method === "online" && <button className="pay" disabled={!o.email} title={o.email ? "" : "Lipsește emailul clientului"} onClick={() => sendPay(o)}><Icon name="send" size={14} />{o.pay_status === "sent" ? "Retrimite plata" : "Cere plata"}</button>}
               <button onClick={() => setPrinting([o])}>Print</button>
               {editor && o.cancelled && <button onClick={() => cancel(o)}>Reactivează</button>}
@@ -288,8 +351,8 @@ function Register({ me }: { me: Me }) {
             {!paidLocked && <button className="rbtn" onClick={() => setDraft({ ...draft, lines: [...draft.lines, { name: "", qty: "1", price: "" }] })}>+ Încă un produs</button>}
           </div>
           <p className="cp-lbl" style={{ marginTop: 14 }}>Plata</p>
-          <div className="pl-pm">{(["online", "cash", "tichete"] as PM[]).map(m => <button key={m} aria-pressed={draft.pay_method === m} disabled={paidLocked && draft.pay_method !== m}
-            onClick={() => setDraft({ ...draft, pay_method: m })}><b>{PM_LABEL[m]}</b><small>{m === "online" ? "clientul primește linkul pe email, plata se confirmă singură" : "recepția bifează „achitat” când primește banii"}</small></button>)}</div>
+          <div className="pl-pm">{(["online", "cash", "card", "tichete", "protocol"] as PM[]).map(m => <button key={m} aria-pressed={draft.pay_method === m} disabled={paidLocked && draft.pay_method !== m}
+            onClick={() => setDraft({ ...draft, pay_method: m })}><b>{PM_LABEL[m]}</b><small>{PM_HINT[m]}</small></button>)}</div>
           <label className="fl wide" style={{ marginTop: 10 }}><span>Mențiuni</span><input value={draft.note} onChange={e => setDraft({ ...draft, note: e.target.value })} /></label>
           {draft && wineOf(draft.lines) > 0 && <p className="pl-wine">+ {wineOf(draft.lines)} {wineOf(draft.lines) === 1 ? "sticlă" : "sticle"} de vin din partea casei (câte una la fiecare Platou Festiv)</p>}
           <div className="pl-total"><span>{dQty} bucăți</span><b>Total {lei(dTotal)}</b></div>
@@ -301,8 +364,8 @@ function Register({ me }: { me: Me }) {
             {editing && editing.pay_status === "paid" && editing.pay_method !== "online" && <button className="rbtn" onClick={() => markPaid(editing, false)}>Scoate bifa „achitat”</button>}
             {!paidLocked && draft.pay_method === "online" && <button className="pl-new" disabled={busy || !draft.email.trim()} title={draft.email.trim() ? "" : "Completează emailul clientului"} onClick={() => save(true)}>
               <Icon name="send" size={16} />Salvează și trimite cererea de plată</button>}
-            {!paidLocked && draft.pay_method !== "online" && <button className="pl-new ok" disabled={busy} onClick={() => save(false, true)}>
-              <Icon name="check" size={16} />Salvează · achitat acum ({draft.pay_method === "cash" ? "cash" : "tichete"})</button>}
+            {!paidLocked && draft.pay_method !== "online" && draft.pay_method !== "protocol" && <button className="pl-new ok" disabled={busy} onClick={() => save(false, true)}>
+              <Icon name="check" size={16} />Salvează · achitat acum ({PM_SHORT[draft.pay_method]})</button>}
           </div>
         </div>
       </div>}
@@ -314,17 +377,16 @@ function Register({ me }: { me: Me }) {
 }
 
 function PayTag({ o }: { o: PO }) {
-  const m = o.pay_method || "online";
-  if (o.pay_status === "paid") return <span className="tag green" title={o.paid_by ? `bifat de ${o.paid_by}` : ""}>{m === "online" ? "Plătit online" : m === "cash" ? "Achitat cash" : "Achitat tichete"} ✓ {at(o.paid_at)}</span>;
-  if (m === "cash") return <span className="tag">Cash la recepție · neachitat</span>;
-  if (m === "tichete") return <span className="tag">Tichete de vacanță · neachitat</span>;
-  if (o.pay_status === "sent") return <span className="tag gold" title={`trimis de ${o.pay_sent_count} ori`}>Cerere trimisă {at(o.pay_sent_at)}</span>;
-  return <span className="tag">Online · neplătit</span>;
+  const m = (o.pay_method || "online") as PM;
+  if (m === "protocol") return <span className="tag blue">Protocol · fără plată</span>;
+  if (o.pay_status === "paid") return <span className="tag green" title={o.paid_by ? `bifat de ${o.paid_by}` : ""}>{m === "online" ? "Plătit online" : `Achitat ${PM_SHORT[m]}`} ✓ {at(o.paid_at)}</span>;
+  if (m === "online" && o.pay_status === "sent") return <span className="tag gold" title={`trimis de ${o.pay_sent_count} ori`}>Cerere trimisă {at(o.pay_sent_at)}</span>;
+  return <span className="tag">{m === "online" ? "Online" : PM_LABEL[m]} · neachitat</span>;
 }
 
 function Due({ title, list, hot, onOpen, canEdit, onPrint }: { title: string; list: PO[]; hot?: boolean; onOpen: (o: PO) => void; canEdit: boolean; onPrint: (l: PO[]) => void }) {
   const done = list.filter(o => !!o.delivered_at).length;
-  const qty = list.reduce((a, o) => a + o.qty, 0), wine = list.reduce((a, o) => a + wineOf(o.lines), 0), unpaid = list.filter(o => o.pay_status !== "paid").length;
+  const qty = list.reduce((a, o) => a + o.qty, 0), wine = list.reduce((a, o) => a + wineOf(o.lines), 0), unpaid = list.filter(o => !settled(o)).length;
   return <section className={`pl-due ${hot ? "hot" : ""}`}>
     <div className="row-btw"><h3><Icon name="bell" size={20} />{title}: {list.length} {list.length === 1 ? "comandă" : "comenzi"} · {qty} bucăți{wine ? ` · ${wine} sticle vin` : ""}{done ? ` · ${done} livrate, ${list.length - done} de livrat` : ""}</h3>
       <button className="rbtn" onClick={() => onPrint(list)}>Printează</button></div>
@@ -333,7 +395,7 @@ function Due({ title, list, hot, onOpen, canEdit, onPrint }: { title: string; li
     <div className="pl-due-list">{[...list].sort((a, b) => a.delivery_time.localeCompare(b.delivery_time)).map(o =>
       <button key={o.id} disabled={!canEdit} onClick={() => onOpen(o)}>
         <b className="num">{o.delivery_time || "—"}</b><span>#{o.number} · {o.name}</span><small>{o.lines.map(l => `${l.qty}× ${l.name}`).join(", ")}{wineOf(o.lines) ? ` + ${wineOf(o.lines)}× vin` : ""}</small>
-        <em className={o.delivered_at ? "ok" : o.pay_status === "paid" ? "ok" : "no"}>{o.delivered_at ? "livrat ✓" : o.pay_status === "paid" ? "achitat" : o.pay_method === "cash" ? "cash" : o.pay_method === "tichete" ? "tichete" : "neplătit"}</em></button>)}</div>
+        <em className={o.delivered_at || settled(o) ? "ok" : "no"}>{o.delivered_at ? "livrat ✓" : o.pay_method === "protocol" ? "protocol" : o.pay_status === "paid" ? "achitat" : o.pay_method === "online" ? "neplătit" : PM_SHORT[o.pay_method]}</em></button>)}</div>
   </section>;
 }
 

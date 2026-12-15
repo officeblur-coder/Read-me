@@ -3143,7 +3143,8 @@ alter table public.platter_orders enable row level security;   -- fără politic
 -- modul de plată: online (link pe email), cash la recepție, tichete de vacanță; la cash / tichete recepția bifează „achitat”
 alter table public.platter_orders add column if not exists pay_method text not null default 'online';
 alter table public.platter_orders drop constraint if exists platter_orders_pay_method_check;
-alter table public.platter_orders add constraint platter_orders_pay_method_check check (pay_method in ('online', 'cash', 'tichete'));
+alter table public.platter_orders add constraint platter_orders_pay_method_check check (pay_method in ('online', 'cash', 'card', 'tichete', 'protocol'));
+-- card = card la POS (la recepție); protocol = fără plată (din partea casei). Comenzile vechi își păstrează plata.
 alter table public.platter_orders add column if not exists paid_by text;
 create index if not exists platter_orders_delivery on public.platter_orders(delivery_date);
 
@@ -3191,7 +3192,7 @@ begin
     q := q + lq; t := t + lq * round(lp, 2);
   end loop;
   if jsonb_array_length(ln) = 0 then raise exception 'Adaugă cel puțin un produs.' using errcode = 'P0001'; end if;
-  if pm not in ('online', 'cash', 'tichete') then raise exception 'Alege modul de plată.' using errcode = 'P0001'; end if;
+  if pm not in ('online', 'cash', 'card', 'tichete', 'protocol') then raise exception 'Alege modul de plată.' using errcode = 'P0001'; end if;
 
   if nullif(p->>'id', '') is null then
     insert into public.platter_orders(name, phone, address, email, lines, qty, total, dispatcher, order_date, delivery_date, delivery_time, note, created_by, pay_method)
@@ -3255,7 +3256,8 @@ begin
   if not found then raise exception 'Comanda nu mai există.' using errcode = 'P0001'; end if;
   if o.cancelled then raise exception 'Comanda e anulată.' using errcode = 'P0001'; end if;
   if o.pay_status = 'paid' then raise exception 'Comanda e deja plătită.' using errcode = 'P0001'; end if;
-  if o.pay_method <> 'online' then raise exception 'Comanda e cu plata % la recepție. Schimbă modul de plată în „online” ca să trimiți linkul.', case when o.pay_method = 'cash' then 'cash' else 'cu tichete de vacanță' end using errcode = 'P0001'; end if;
+  if o.pay_method <> 'online' then raise exception 'Comanda e cu plata „%”. Schimbă modul de plată în „online” ca să trimiți linkul.',
+    case o.pay_method when 'cash' then 'cash' when 'card' then 'card la POS' when 'tichete' then 'tichete de vacanță' else 'protocol' end using errcode = 'P0001'; end if;
   if o.email is null then raise exception 'Completează emailul clientului.' using errcode = 'P0001'; end if;
   if o.total <= 0 then raise exception 'Totalul trebuie să fie mai mare de 0.' using errcode = 'P0001'; end if;
   select * into s from public.settings where id = 1;
@@ -3346,6 +3348,7 @@ begin
   select * into o from public.platter_orders where id = p_id for update;
   if not found then raise exception 'Comanda nu mai există.' using errcode = 'P0001'; end if;
   if o.pay_method = 'online' then raise exception 'Plata online se confirmă singură, după plata cu cardul.' using errcode = 'P0001'; end if;
+  if o.pay_method = 'protocol' then raise exception 'Comanda e de protocol: nu se încasează.' using errcode = 'P0001'; end if;
   if o.cancelled then raise exception 'Comanda e anulată.' using errcode = 'P0001'; end if;
   update public.platter_orders set pay_status = case when p_paid then 'paid' else 'none' end,
     paid_at = case when p_paid then now() end, paid_by = case when p_paid then (public.platter_me())->>'name' end where id = o.id;
