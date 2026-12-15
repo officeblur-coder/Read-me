@@ -22,6 +22,18 @@ const today = (addDays = 0) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }
 const dmy = (iso?: string | null) => iso ? iso.slice(0, 10).split("-").reverse().join(".") : "fără termen";
 const at = (iso: string) => new Date(iso).toLocaleString("ro-RO", { timeZone: TZ, day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
 const num = (s: string) => Number(s.replace(",", ".")) || 0;
+/** câte zile mai e valabil cardul (din ziua de azi, ora României) */
+function daysLeft(iso?: string | null) {
+  if (!iso) return null;
+  return Math.round((Date.parse(iso.slice(0, 10) + "T12:00:00Z") - Date.parse(today() + "T12:00:00Z")) / 864e5);
+}
+const leftLabel = (iso?: string | null) => {
+  const d = daysLeft(iso);
+  if (d == null) return "fără termen de valabilitate";
+  if (d < 0) return `a expirat pe ${dmy(iso)}`;
+  if (d === 0) return `valabil doar azi (${dmy(iso)})`;
+  return `valabil încă ${d} ${d === 1 ? "zi" : "zile"} · până la ${dmy(iso)}`;
+};
 
 export default function CardsPanel({ mode }: { mode: "reception" | "waiter" }) {
   const [isAdmin, setIsAdmin] = useState(false);
@@ -106,7 +118,8 @@ export default function CardsPanel({ mode }: { mode: "reception" | "waiter" }) {
               <span className={`qc-st ${st![1]}`}>{st![0]}</span>
             </div>
             <div className="qc-bal"><small>SOLD</small><b className="num">{lei(Number(card.balance))}</b>
-              <span>valabil până la <b>{dmy(card.expires_on)}</b> · încărcat în total {lei(Number(card.loaded_total))} · consumat {lei(Number(card.spent_total))}</span></div>
+              <p className={`qc-valid ${(daysLeft(card.expires_on) ?? 999) <= 30 ? "soon" : ""}`}>{leftLabel(card.expires_on)}</p>
+              <span>încărcat în total {lei(Number(card.loaded_total))} · consumat {lei(Number(card.spent_total))}</span></div>
           </> : <div className="qc-new"><b>Card nou: {card.code}</b><span>{mode === "reception" ? "Cardul nu e încă încărcat. Completează datele clientului și suma." : "Cardul nu e încărcat. Trimite clientul la recepție."}</span></div>}
 
           {/* consum: ospătar (și recepție) */}

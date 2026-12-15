@@ -1961,3 +1961,4 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .osp-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
 .osp-top>div{flex:1;display:grid}.osp-top b{font-size:16px}.osp-top small{color:var(--muted);font-size:12px}
 .osp-main{padding:16px;max-width:720px;margin:0 auto}
+.qc-valid{margin:0 0 6px;font-weight:900;font-size:16px;color:var(--ok)}.qc-valid.soon{color:var(--amber-2)}
