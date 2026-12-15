@@ -18,6 +18,7 @@ const Reception = lazy(() => import("./pages/Reception"));
 const Admin = lazy(() => import("./pages/Admin"));
 const Courier = lazy(() => import("./pages/Courier"));
 const Platouri = lazy(() => import("./pages/Platouri"));
+const Ospatar = lazy(() => import("./pages/Ospatar"));
 const PlatouPlata = lazy(() => import("./pages/Platouri").then(m => ({ default: m.PlatouPlata })));
 
 // A tab left open across a new release asks for screen files that no longer exist: reload once to get the new version.
@@ -54,6 +55,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
         {STAFF && <Route path="/admin" element={<Admin />} />}
         {STAFF && <Route path="/curier" element={<Courier />} />}
         {STAFF && <Route path="/platouri" element={<Platouri />} />}
+        {STAFF && <Route path="/ospatar" element={<Ospatar />} />}
         <Route path="/platouri/plata/:token" element={<PlatouPlata />} />
         <Route path="/cont" element={<Account />} />
         <Route path="/confidentialitate" element={<Privacy />} />

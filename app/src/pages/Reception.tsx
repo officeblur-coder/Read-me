@@ -9,6 +9,7 @@ import { slotDay, slotEnd, slotRange, whenLabel } from "../lib/schedule";
 import { ago, courierColor, type CourierInfo, type CourierLoc } from "../lib/couriers";
 const CourierMap = lazy(() => import("../components/CourierMap"));
 const IncomeTab = lazy(() => import("../components/IncomeTab"));
+const CardsPanel = lazy(() => import("../components/CardsPanel"));
 
 const ETAS = [20, 30, 40, 50, 60, 75];
 const REASONS = ["Produs epuizat", "Zonă în afara livrării", "Bucătăria e plină", "Restaurantul se închide"];
@@ -153,7 +154,7 @@ export function Login({ title = "Recepție", users = [] }: { title?: string; use
 function startOfDay() { const d = new Date(); d.setHours(0, 0, 0, 0); return d.toISOString(); }
 
 function Console({ email }: { email: string }) {
-  const [tab, setTab] = useState<"orders" | "couriers" | "menu" | "promos" | "income">("orders");
+  const [tab, setTab] = useState<"orders" | "couriers" | "menu" | "promos" | "income" | "cards">("orders");
   // livratorii: lista, poziția GPS, atribuirea comenzilor
   const [couriers, setCouriers] = useState<CourierInfo[]>([]);
   const [locs, setLocs] = useState<CourierLoc[]>([]);
@@ -369,6 +370,7 @@ function Console({ email }: { email: string }) {
         <button className="rnav" aria-current={tab === "orders"} onClick={() => setTab("orders")}><Icon name="orders" />Comenzi{incoming.length > 0 && <span className="n">{incoming.length}</span>}</button>
         {couriersOn && <button className="rnav" aria-current={tab === "couriers"} onClick={() => setTab("couriers")}><Icon name="bike" />Livratori{unassigned.length > 0 && <span className="n">{unassigned.length}</span>}</button>}
         <button className="rnav" aria-current={tab === "income"} onClick={() => setTab("income")}><Icon name="tag" />Încasări</button>
+        <button className="rnav" aria-current={tab === "cards"} onClick={() => setTab("cards")}><Icon name="star" />Carduri cadou</button>
         <button className="rnav" aria-current={tab === "menu"} onClick={() => setTab("menu")}><Icon name="dish" />Meniu & stoc</button>
         <button className="rnav" aria-current={tab === "promos"} onClick={() => setTab("promos")}><Icon name="send" />Promoții</button>
         <div className="openbox">
@@ -382,11 +384,12 @@ function Console({ email }: { email: string }) {
 
       <main className="rx-main">
         <div className="rx-top">
-          <h2>{tab === "orders" ? "Comenzi" : tab === "couriers" ? "Livratori" : tab === "menu" ? "Meniu & stoc" : tab === "income" ? "Încasări" : "Promoții"}</h2>
+          <h2>{tab === "orders" ? "Comenzi" : tab === "couriers" ? "Livratori" : tab === "menu" ? "Meniu & stoc" : tab === "income" ? "Încasări" : tab === "cards" ? "Carduri cadou" : "Promoții"}</h2>
           <span className="clock num">{new Date(now).toLocaleTimeString("ro-RO")}</span>
           <button className={`rbtn ${sound ? "on" : ""}`} onClick={() => { unlockAudio(); if (!sound) chime(); setSound(!sound); }}><Icon name={sound ? "sound" : "mute"} size={16} />{sound ? "Sunet pornit" : "Sunet oprit"}</button>
         </div>
 
+        {tab === "cards" && <div className="rx-body"><Suspense fallback={<p className="muted">Se încarcă…</p>}><CardsPanel mode="reception" /></Suspense></div>}
         {tab === "income" && <div className="rx-body"><Suspense fallback={<p className="muted">Se încarcă…</p>}><IncomeTab /></Suspense></div>}
         {tab === "orders" && <div className="rx-body">
           <div className="kpis">

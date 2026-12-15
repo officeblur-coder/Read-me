@@ -1,0 +1,50 @@
+-- Teste carduri cadou cu QR (pe o copie a bazei; totul se anulează)
+begin;
+create function pg_temp.ok(cond boolean, msg text) returns void language plpgsql as $$
+begin if cond is distinct from true then raise exception 'TEST EȘUAT: %', msg; end if; raise notice 'ok  %', msg; end $$;
+create function pg_temp.as_(id text) returns void language sql as $$ select set_config('request.jwt.claim.sub', id, true) $$;
+create function pg_temp.err(sql text) returns text language plpgsql as $$ begin execute sql; return null; exception when sqlstate 'P0001' then return sqlerrm; end $$;
+insert into auth.users(id, email) values ('00000000-0000-4000-8000-0000000000c1', 'rx@t.ro'), ('00000000-0000-4000-8000-0000000000c2', 'ospatar@lyrasdelivery.ro'),
+  ('00000000-0000-4000-8000-0000000000c3', 'client@t.ro');
+insert into public.staff(user_id, name, role) values ('00000000-0000-4000-8000-0000000000c1', 'Recepție', 'reception');
+insert into public.qr_card_users(user_id, name, role) values ('00000000-0000-4000-8000-0000000000c2', 'Ospătar', 'waiter');
+do $$
+declare r jsonb; e text;
+begin
+  perform pg_temp.as_('00000000-0000-4000-8000-0000000000c3');
+  perform pg_temp.ok(pg_temp.err($q$select public.qr_lookup('LYRA-0001')$q$) like 'Fără acces%', 'clientul nu vede cardurile');
+  perform pg_temp.as_('00000000-0000-4000-8000-0000000000c2');
+  perform pg_temp.ok(not public.is_staff(), 'ospătarul nu are acces la recepție');
+  perform pg_temp.ok((public.qr_lookup('LYRA-0001'))->>'exists' = 'false', 'card neîncărcat: necunoscut');
+  perform pg_temp.ok(pg_temp.err($q$select public.qr_load('LYRA-0001', 100, 'Ana', '07', null, null)$q$) like 'Doar recepția%', 'ospătarul nu încarcă');
+  -- recepția încarcă
+  perform pg_temp.as_('00000000-0000-4000-8000-0000000000c1');
+  r := public.qr_load(' LYRA-0001 ', 150, 'Ana Pop', '0745 111 222', 'Ana@T.ro', ((now() at time zone 'Europe/Bucharest')::date + 365), 'cadou Crăciun');
+  perform pg_temp.ok(r->>'code' = 'LYRA-0001' and (r->>'balance')::numeric = 150 and r->>'status' = 'active' and r->>'email' = 'ana@t.ro', 'încărcat 150 lei, activ');
+  r := public.qr_load('LYRA-0001', 50, 'Ana Pop', '0745 111 222', 'ana@t.ro', ((now() at time zone 'Europe/Bucharest')::date + 365));
+  perform pg_temp.ok((r->>'balance')::numeric = 200 and (r->>'loaded_total')::numeric = 200, 'reîncărcat +50: sold 200');
+  perform pg_temp.ok(pg_temp.err($q$select public.qr_load('X-2', 0, 'B', '07', null, null)$q$) like 'Alege suma%', 'card nou fără sumă: refuzat');
+  perform pg_temp.ok(pg_temp.err($q$select public.qr_load('X-2', 100, 'B', '07', null, current_date - 3)$q$) like 'Valabilitatea nu poate fi în trecut%', 'valabilitate în trecut: refuzată');
+  -- ospătarul scade consumația
+  perform pg_temp.as_('00000000-0000-4000-8000-0000000000c2');
+  r := public.qr_spend('LYRA-0001', 73.5, 'masa 4');
+  perform pg_temp.ok((r->>'balance')::numeric = 126.5 and (r->>'spent_total')::numeric = 73.5 and r->'tx'->0->>'by_name' = 'Ospătar', 'consum 73,50: rămân 126,50');
+  perform pg_temp.ok(pg_temp.err($q$select public.qr_spend('LYRA-0001', 500)$q$) like 'Soldul cardului e doar 126.50%', 'consum peste sold: refuzat');
+  perform pg_temp.ok(pg_temp.err($q$select public.qr_spend('NU-EXISTA', 10)$q$) like 'Cardul nu e încărcat%', 'card neîncărcat: refuzat');
+  perform pg_temp.ok(pg_temp.err($q$select public.qr_overview()$q$) like 'Doar recepția%', 'ospătarul nu vede gestiunea');
+  -- blocat / expirat
+  perform pg_temp.as_('00000000-0000-4000-8000-0000000000c1');
+  perform public.qr_block('LYRA-0001', true, 'pierdut');
+  perform pg_temp.as_('00000000-0000-4000-8000-0000000000c2');
+  perform pg_temp.ok(pg_temp.err($q$select public.qr_spend('LYRA-0001', 10)$q$) like 'Cardul e blocat%', 'card blocat: consum refuzat');
+  perform pg_temp.as_('00000000-0000-4000-8000-0000000000c1');
+  perform public.qr_block('LYRA-0001', false);
+  update public.qr_cards set expires_on = current_date - 1 where code = 'LYRA-0001';
+  perform pg_temp.ok((public.qr_lookup('LYRA-0001'))->>'status' = 'expired', 'card expirat: status expirat');
+  perform pg_temp.as_('00000000-0000-4000-8000-0000000000c2');
+  perform pg_temp.ok(pg_temp.err($q$select public.qr_spend('LYRA-0001', 10)$q$) like 'Cardul a expirat%', 'card expirat: consum refuzat');
+  perform pg_temp.as_('00000000-0000-4000-8000-0000000000c1');
+  r := public.qr_overview();
+  perform pg_temp.ok(jsonb_array_length(r->'cards') = 1 and jsonb_array_length(r->'waiters') = 1, 'gestiune: cardurile și ospătarii');
+end $$;
+rollback;

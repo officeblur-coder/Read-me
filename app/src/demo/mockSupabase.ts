@@ -355,6 +355,28 @@ function rpc(fn: string, args: Row = {}): Promise<{ data: any; error: any }> {
         case "platter_send_pay": { const o = db.platters.find((x: Row) => x.id === args.p_id)!; o.pay_status = "sent"; o.pay_sent_at = iso(); o.pay_sent_count++; save(); return res({ data: { email: o.email }, error: null }); }
         case "platter_mark_manual": { const o = db.platters.find((x: Row) => x.id === args.p_id)!; o.pay_status = args.p_paid ? "paid" : "none"; o.paid_at = args.p_paid ? iso() : null; o.paid_by = args.p_paid ? "Recepție platouri" : null; save(); return res({ data: null, error: null }); }
         case "platter_deliver": { const o = db.platters.find((x: Row) => x.id === args.p_id)!; o.delivered_at = args.p_done ? iso() : null; o.delivered_by = args.p_done ? "Recepție platouri" : null; save(); return res({ data: null, error: null }); }
+        // carduri cadou cu QR (demo)
+        case "qr_me": return res({ data: { role: sessionStorage.getItem("lyra-demo-qr-role") || "reception", name: "Recepție", admin: true }, error: null });
+        case "qr_lookup": case "qr_load": case "qr_spend": case "qr_block": {
+          db.qrc = db.qrc || []; const code = String(args.p_code || "").trim();
+          let c: Row | undefined = db.qrc.find((x: Row) => x.code === code);
+          const info = (c: Row) => ({ ...structuredClone(c), exists: true, status: c.blocked ? "blocked" : c.expires_on && c.expires_on < new Date().toISOString().slice(0, 10) ? "expired" : c.balance <= 0 ? "empty" : "active" });
+          if (fn === "qr_lookup") return res({ data: c ? info(c) : { exists: false, code }, error: null });
+          if (fn === "qr_load") {
+            const a = Number(args.p_amount) || 0;
+            if (!c) { c = { code, balance: 0, loaded_total: 0, spent_total: 0, blocked: false, tx: [], created_at: iso() }; db.qrc.push(c); }
+            Object.assign(c, { holder_name: args.p_name, phone: args.p_phone, email: args.p_email || null, expires_on: args.p_expires, balance: c.balance + a, loaded_total: c.loaded_total + a, updated_at: iso() });
+            c.tx.unshift({ kind: a > 0 ? "load" : "edit", amount: a, balance_after: c.balance, note: args.p_note || "", by_name: "Recepție", created_at: iso() });
+          } else if (fn === "qr_spend") {
+            const a = Number(args.p_amount) || 0;
+            if (!c) return res({ data: null, error: { message: "Cardul nu e încărcat. Trimite clientul la recepție." } });
+            if (a > c.balance) return res({ data: null, error: { message: `Soldul cardului e doar ${c.balance} lei.` } });
+            c.balance -= a; c.spent_total += a; c.tx.unshift({ kind: "spend", amount: a, balance_after: c.balance, note: args.p_note || "", by_name: "Ospătar", created_at: iso() });
+          } else if (c) { c.blocked = !!args.p_block; c.tx.unshift({ kind: args.p_block ? "block" : "unblock", amount: 0, balance_after: c.balance, note: args.p_note || "", by_name: "Recepție", created_at: iso() }); }
+          save(); return res({ data: c ? info(c) : null, error: null });
+        }
+        case "qr_overview": return res({ data: { cards: (db.qrc || []).map((c: Row) => ({ ...c, status: c.blocked ? "blocked" : c.balance <= 0 ? "empty" : "active" })), waiters: [{ email: "ospatar@lyrasdelivery.ro", name: "Ospătar", role: "waiter" }] }, error: null });
+        case "qr_set_user": return res({ data: null, error: null });
         case "platter_verify": { const o = db.platters.find((x: Row) => x.id === args.p_id)!; o.verified_at = args.p_ok ? iso() : null; o.verified_by = args.p_ok ? "Simona" : null; save(); return res({ data: null, error: null }); }
         case "platter_cancel": { const o = db.platters.find((x: Row) => x.id === args.p_id)!; o.cancelled = args.p_cancel; save(); return res({ data: null, error: null }); }
         case "check_code": {
