@@ -2035,7 +2035,7 @@ language sql stable security definer set search_path = public as $$
       when 'tier3'         then c.tier >= 3
       when 'inactive'      then c.orders_count > 0 and coalesce(c.last_activity_at, c.created_at) < now() - interval '30 days'
       else true end
-  order by lower(c.email), c.created_at;
+  order by lower(c.email), c.orders_count desc, c.created_at, c.id;   -- același email pe mai multe conturi: primește cel mai activ
 $$;
 revoke execute on function public.newsletter_recipients(text) from public, anon, authenticated;
 
