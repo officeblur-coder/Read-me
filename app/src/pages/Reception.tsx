@@ -83,6 +83,13 @@ function useAutoUpdate() {
 
 export default function Reception() {
   useAutoUpdate();
+  // adăugată pe ecranul telefonului / tabletei, deschide direct recepția (nu prima pagină a site-ului)
+  useEffect(() => {
+    const l = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
+    const old = l?.href;
+    if (l) l.href = "/manifest-receptie.webmanifest";
+    return () => { if (l && old) l.href = old; };
+  }, []);
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
   const [isStaff, setIsStaff] = useState<boolean | null>(null);
