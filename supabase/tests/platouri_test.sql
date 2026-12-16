@@ -97,6 +97,24 @@ begin
   perform public.platter_mark_manual(pid, false);
   perform pg_temp.ok((select pay_status = 'none' and paid_at is null from public.platter_orders where platter_orders.id = pid), 'bifa se poate scoate');
   perform pg_temp.ok(pg_temp.err(format('select public.platter_mark_manual(%L, true)', (select id from public.platter_orders where pay_method = 'online' limit 1))) like 'Plata online se confirmă singură%', 'online nu se bifează de mână');
+  -- cash + card: sumele trebuie să dea totalul
+  e := pg_temp.err($q$select public.platter_save('{"name":"Mix","phone":"07","pay_method":"mixt","delivery_date":"2026-12-24","lines":[{"name":"A","qty":2,"price":100}]}')$q$);
+  perform pg_temp.ok(e like 'Completează cât se plătește cash%', 'cash + card: fără sume, refuzat');
+  e := pg_temp.err($q$select public.platter_save('{"name":"Mix","phone":"07","pay_method":"mixt","pay_cash":50,"pay_card":100,"delivery_date":"2026-12-24","lines":[{"name":"A","qty":2,"price":100}]}')$q$);
+  perform pg_temp.ok(e like '%trebuie să dea totalul de 200.00 lei%', 'cash + card: suma greșită, refuzat');
+  r := public.platter_save('{"name":"Mix","phone":"07","pay_method":"mixt","pay_cash":80.5,"pay_card":119.5,"delivery_date":"2026-12-24","lines":[{"name":"A","qty":2,"price":100}]}');
+  perform pg_temp.ok(r->>'pay_method' = 'mixt' and (r->>'pay_cash')::numeric = 80.5 and (r->>'pay_card')::numeric = 119.5, 'cash + card: se salvează sumele');
+  pid := (r->>'id')::uuid;
+  perform public.platter_mark_manual(pid, true);
+  perform pg_temp.ok((select pay_status = 'paid' from public.platter_orders where platter_orders.id = pid), 'cash + card: se bifează achitat');
+  e := pg_temp.err(format($q$select public.platter_save('{"id":"%s","name":"Mix","phone":"07","pay_method":"mixt","pay_cash":100,"pay_card":100,"delivery_date":"2026-12-24","lines":[{"name":"A","qty":2,"price":100}]}')$q$, pid));
+  perform pg_temp.ok(e like '%debifează întâi%', 'cash + card achitat: împărțirea nu se mai schimbă');
+  r := public.platter_save(jsonb_build_object('id', pid, 'name', 'Mix', 'phone', '07', 'pay_method', 'mixt', 'pay_cash', 80.5, 'pay_card', 119.5, 'delivery_date', '2026-12-24', 'note', 'ok',
+        'lines', '[{"name":"A","qty":2,"price":100}]'::jsonb));
+  perform pg_temp.ok(r->>'note' = 'ok', 'cash + card achitat: restul se poate edita');
+  perform public.platter_mark_manual(pid, false);
+  r := public.platter_save(jsonb_build_object('id', pid, 'name', 'Mix', 'phone', '07', 'pay_method', 'cash', 'delivery_date', '2026-12-24', 'lines', '[{"name":"A","qty":2,"price":100}]'::jsonb));
+  perform pg_temp.ok(r->>'pay_cash' is null and r->>'pay_card' is null, 'trecut pe cash: sumele cash/card se golesc');
   -- card la POS și protocol
   r := public.platter_save(jsonb_build_object('name', 'Firma X', 'phone', '0700', 'pay_method', 'protocol', 'delivery_date', '2026-12-24',
         'lines', jsonb_build_array(jsonb_build_object('name', 'Platou Festiv Signature Lyra (1,8 kg)', 'qty', 2, 'price', 255))));

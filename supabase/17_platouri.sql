@@ -66,7 +66,10 @@ alter table public.platter_orders enable row level security;   -- fără politic
 -- modul de plată: online (link pe email), cash la recepție, tichete de vacanță; la cash / tichete recepția bifează „achitat”
 alter table public.platter_orders add column if not exists pay_method text not null default 'online';
 alter table public.platter_orders drop constraint if exists platter_orders_pay_method_check;
-alter table public.platter_orders add constraint platter_orders_pay_method_check check (pay_method in ('online', 'cash', 'card', 'tichete', 'protocol'));
+alter table public.platter_orders add constraint platter_orders_pay_method_check check (pay_method in ('online', 'cash', 'card', 'mixt', 'tichete', 'protocol'));
+-- mixt = cash + card: cât s-a dat cash și cât cu cardul (suma lor = totalul). Tichetele rămân doar la comenzile vechi.
+alter table public.platter_orders add column if not exists pay_cash numeric(10,2);
+alter table public.platter_orders add column if not exists pay_card numeric(10,2);
 -- card = card la POS (la recepție); protocol = fără plată (din partea casei). Comenzile vechi își păstrează plata.
 alter table public.platter_orders add column if not exists paid_by text;
 create index if not exists platter_orders_delivery on public.platter_orders(delivery_date);
@@ -99,7 +102,7 @@ grant execute on function public.platter_list() to authenticated;
 -- adaugă / modifică o comandă (editor). Totalul se calculează aici din rânduri.
 create or replace function public.platter_save(p jsonb) returns jsonb
 language plpgsql security definer set search_path = public as $$
-declare r public.platter_orders; old public.platter_orders; l jsonb; ln jsonb := '[]'; q int := 0; t numeric := 0; lq int; lp numeric;
+declare r public.platter_orders; old public.platter_orders; l jsonb; ln jsonb := '[]'; q int := 0; t numeric := 0; lq int; lp numeric; pc numeric; pk numeric;
         who text := (public.platter_me())->>'name'; pm text := coalesce(nullif(p->>'pay_method', ''), 'online');
 begin
   if public.platter_role() is distinct from 'editor' then raise exception 'Doar recepția introduce comenzi de platouri.' using errcode = 'P0001'; end if;
@@ -115,16 +118,22 @@ begin
     q := q + lq; t := t + lq * round(lp, 2);
   end loop;
   if jsonb_array_length(ln) = 0 then raise exception 'Adaugă cel puțin un produs.' using errcode = 'P0001'; end if;
-  if pm not in ('online', 'cash', 'card', 'tichete', 'protocol') then raise exception 'Alege modul de plată.' using errcode = 'P0001'; end if;
+  if pm not in ('online', 'cash', 'card', 'mixt', 'tichete', 'protocol') then raise exception 'Alege modul de plată.' using errcode = 'P0001'; end if;
   -- tichetele de vacanță nu mai sunt o opțiune nouă; comenzile vechi cu tichete rămân așa
   if pm = 'tichete' and not exists (select 1 from public.platter_orders where id = nullif(p->>'id', '')::uuid and pay_method = 'tichete') then
-    raise exception 'Plata cu tichete de vacanță nu mai este disponibilă. Alege online, cash, card sau protocol.' using errcode = 'P0001'; end if;
+    raise exception 'Plata cu tichete de vacanță nu mai este disponibilă. Alege online, cash, card, cash + card sau protocol.' using errcode = 'P0001'; end if;
+  -- cash + card: sumele trebuie să dea exact totalul
+  if pm = 'mixt' then
+    pc := round(coalesce(nullif(p->>'pay_cash', '')::numeric, -1), 2); pk := round(coalesce(nullif(p->>'pay_card', '')::numeric, -1), 2);
+    if pc < 0 or pk < 0 then raise exception 'Completează cât se plătește cash și cât cu cardul.' using errcode = 'P0001'; end if;
+    if pc + pk <> t then raise exception 'Cash (% lei) + card (% lei) trebuie să dea totalul de % lei.', to_char(pc, 'FM999990.00'), to_char(pk, 'FM999990.00'), to_char(t, 'FM999990.00') using errcode = 'P0001'; end if;
+  end if;
 
   if nullif(p->>'id', '') is null then
-    insert into public.platter_orders(name, phone, address, email, lines, qty, total, dispatcher, order_date, delivery_date, delivery_time, note, created_by, pay_method)
+    insert into public.platter_orders(name, phone, address, email, lines, qty, total, dispatcher, order_date, delivery_date, delivery_time, note, created_by, pay_method, pay_cash, pay_card)
     values (trim(p->>'name'), trim(p->>'phone'), coalesce(trim(p->>'address'), ''), nullif(lower(trim(p->>'email')), ''), ln, q, t,
             coalesce(trim(p->>'dispatcher'), ''), coalesce(nullif(p->>'order_date', '')::date, (now() at time zone 'Europe/Bucharest')::date),
-            (p->>'delivery_date')::date, coalesce(trim(p->>'delivery_time'), ''), coalesce(trim(p->>'note'), ''), who, pm)
+            (p->>'delivery_date')::date, coalesce(trim(p->>'delivery_time'), ''), coalesce(trim(p->>'note'), ''), who, pm, pc, pk)
     returning * into r;
   else
     select * into old from public.platter_orders where id = (p->>'id')::uuid for update;
@@ -133,7 +142,9 @@ begin
       raise exception 'Comanda e deja plătită (% lei): produsele și prețul nu se mai pot schimba.', to_char(old.total, 'FM999990.00') using errcode = 'P0001'; end if;
     if old.pay_status = 'paid' and pm <> old.pay_method then
       raise exception 'Comanda e deja achitată: modul de plată nu se mai schimbă.' using errcode = 'P0001'; end if;
-    update public.platter_orders set name = trim(p->>'name'), phone = trim(p->>'phone'), address = coalesce(trim(p->>'address'), ''), pay_method = pm,
+    if old.pay_status = 'paid' and pm = 'mixt' and (pc is distinct from old.pay_cash or pk is distinct from old.pay_card) then
+      raise exception 'Comanda e deja achitată: debifează întâi „achitat” ca să schimbi suma cash / card.' using errcode = 'P0001'; end if;
+    update public.platter_orders set name = trim(p->>'name'), phone = trim(p->>'phone'), address = coalesce(trim(p->>'address'), ''), pay_method = pm, pay_cash = pc, pay_card = pk,
       email = nullif(lower(trim(p->>'email')), ''), lines = ln, qty = q, total = t, dispatcher = coalesce(trim(p->>'dispatcher'), ''),
       order_date = coalesce(nullif(p->>'order_date', '')::date, old.order_date), delivery_date = (p->>'delivery_date')::date,
       delivery_time = coalesce(trim(p->>'delivery_time'), ''), note = coalesce(trim(p->>'note'), ''), updated_at = now(),
@@ -183,7 +194,7 @@ begin
   if o.cancelled then raise exception 'Comanda e anulată.' using errcode = 'P0001'; end if;
   if o.pay_status = 'paid' then raise exception 'Comanda e deja plătită.' using errcode = 'P0001'; end if;
   if o.pay_method <> 'online' then raise exception 'Comanda e cu plata „%”. Schimbă modul de plată în „online” ca să trimiți linkul.',
-    case o.pay_method when 'cash' then 'cash' when 'card' then 'card la POS' when 'tichete' then 'tichete de vacanță' else 'protocol' end using errcode = 'P0001'; end if;
+    case o.pay_method when 'cash' then 'cash' when 'card' then 'card la POS' when 'mixt' then 'cash + card' when 'tichete' then 'tichete de vacanță' else 'protocol' end using errcode = 'P0001'; end if;
   if o.email is null then raise exception 'Completează emailul clientului.' using errcode = 'P0001'; end if;
   if o.total <= 0 then raise exception 'Totalul trebuie să fie mai mare de 0.' using errcode = 'P0001'; end if;
   select * into s from public.settings where id = 1;

@@ -1983,3 +1983,9 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .pl-prodsum button[aria-pressed="true"]{border-color:var(--brand);background:rgba(255,122,26,.14)}
 .pl-wine-chip b{color:var(--gold)}
 @media (max-width:640px){.pl-selects label{flex:1 1 45%}.pl-selects select{max-width:none;width:100%}}
+/* registru platouri: plata cash + card */
+.pl-split{display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px;margin-top:10px;padding:12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line-2)}
+.pl-split .fl{flex:1 1 120px;min-width:0}
+.pl-plus{font-size:22px;font-weight:700;padding-bottom:8px;color:var(--muted)}
+.pl-splitok{flex:1 1 100%;font-weight:700;color:#3fbf6f}
+.pl-splitok.bad{color:#ff5a4f}
