@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockupuri Pofte la Jar</title>
+<meta name="claude:search" content="Galerie de mockupuri pentru restaurantul Pofte la Jar, cu logo-ul orizontal cu flacără și chevron auriu. Scene întunecate, luminate de jar: firmă neon pe zid de cărămidă cu scântei animate, panou stradal la apus, tocător de lemn cu logo ars, cutii negre în 3D, poveste pe telefon, card cadou auriu, tricou și cutie de chibrituri. Prezentare de identitate vizuală, stil cinematografic.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Rokkitt:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Layout: scene late, una sub alta, ca niște cadre de film; singura mișcare e în primul cadru (neon + scântei). */
+:root{
+  color-scheme: dark;
+  --carbune:#070606;
+  --fum:#15110f;
+  --flacara:#FA1704;
+  --jar:#C4160F;
+  --pergament:#FBEDD5;
+  --scanteie:#FCDA77;
+  --chihlimbar:#FCAA1F;
+  --kraft:#C9A271;
+  --display:"Rokkitt","Rockwell","Roboto Slab",Georgia,serif;
+  --body:"Barlow","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--carbune);color:var(--pergament);font-family:var(--body);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;display:block}
+h1,h2{margin:0;font-family:var(--display);font-weight:800;text-transform:uppercase;line-height:.95;text-wrap:balance}
+.eticheta{font-weight:600;letter-spacing:.28em;text-transform:uppercase;font-size:11.5px}
+.scena{position:relative;overflow:hidden;display:grid;place-items:center;min-height:660px;padding:64px 24px 76px;border-bottom:1px solid #000}
+.scena > .eticheta{position:absolute;left:28px;bottom:24px;z-index:5;display:flex;gap:14px;align-items:center;color:var(--pergament)}
+.scena > .eticheta b{color:var(--scanteie);font-weight:700}
+.scena > .eticheta::before{content:"";width:34px;height:1.5px;background:var(--scanteie)}
+.duo{display:grid;grid-template-columns:1fr 1fr}
+.duo .scena{min-height:640px}
+
+/* 1 · Neon */
+.neon{min-height:780px;padding:0;background:#0b0706;background-image:
+  radial-gradient(60% 46% at 50% 40%,rgba(250,40,8,.34),rgba(250,40,8,0) 70%),
+  linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.72)),
+  repeating-linear-gradient(0deg,transparent 0 30px,rgba(0,0,0,.6) 30px 33px),
+  repeating-linear-gradient(90deg,#2a1814 0 76px,#1a0e0c 76px 79px,#311c17 79px 155px,#1a0e0c 155px 158px)}
+.neon canvas{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.neon .sus{position:absolute;left:28px;top:26px;z-index:4;display:grid;gap:8px}
+.neon h1{font-size:clamp(26px,3.4vw,40px)}
+.neon h1 span{color:var(--flacara)}
+.neon .sus .eticheta{color:var(--scanteie)}
+.neon .firma{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(640px,82%);z-index:2;
+  filter:drop-shadow(0 0 3px rgba(255,170,120,.9)) drop-shadow(0 0 22px rgba(250,40,8,.85)) drop-shadow(0 0 70px rgba(250,50,8,.6));
+  animation:palpaie 7s infinite}
+.neon .podea{position:absolute;left:0;right:0;bottom:0;height:24%;background:linear-gradient(#050303,#0c0605);border-top:1px solid #000;z-index:1;overflow:hidden}
+.neon .podea img{position:absolute;left:50%;top:-34%;width:min(640px,82%);transform:translateX(-50%) scaleY(-1);filter:blur(7px) saturate(1.4);opacity:.42;
+  -webkit-mask-image:linear-gradient(transparent 30%,#000);mask-image:linear-gradient(transparent 30%,#000)}
+.neon .podea::after{content:"";position:absolute;inset:0;background:radial-gradient(50% 120% at 50% 0,rgba(250,40,8,.22),transparent 70%)}
+@keyframes palpaie{0%,100%{opacity:1}3%{opacity:.72}4%{opacity:1}41%{opacity:1}42%{opacity:.6}43%{opacity:1}44.5%{opacity:.8}46%{opacity:1}}
+
+/* 2 · Panou stradal */
+.strada{min-height:720px;padding:0;background:linear-gradient(#07050f 0,#1b0b22 38%,#5a1a24 64%,#c9481c 84%,#f6a03a 100%)}
+.strada .oras{position:absolute;left:0;right:0;bottom:0;width:100%;height:200px}
+.strada .panou-w{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);width:min(820px,88%)}
+.strada .panou{position:relative;aspect-ratio:48/20;background:linear-gradient(90deg,rgba(0,0,0,.9) 0,rgba(0,0,0,.55) 55%,rgba(0,0,0,.2)),url(jar.jpg) center bottom/cover;border:10px solid #0a0808;box-shadow:0 0 0 2px #2a2320,0 30px 70px rgba(0,0,0,.7),0 0 120px rgba(250,90,20,.25);display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:3%;padding:0 5%}
+.strada .panou img{width:100%;filter:drop-shadow(0 0 18px rgba(250,23,4,.5))}
+.strada .panou b{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:clamp(26px,5.2vw,62px);line-height:.9;display:block}
+.strada .panou b span{color:var(--scanteie)}
+.strada .panou small{display:block;margin-top:.9em;font-weight:600;letter-spacing:.22em;text-transform:uppercase;font-size:clamp(8px,1.1vw,12px);color:var(--pergament)}
+.strada .lampi{position:absolute;left:8%;right:8%;top:-16px;display:flex;justify-content:space-between;z-index:2}
+.strada .lampi i{width:22px;height:8px;background:#0a0808;border-radius:2px;position:relative}
+.strada .lampi i::after{content:"";position:absolute;left:50%;top:8px;width:230px;height:250px;transform:translateX(-50%);background:linear-gradient(rgba(255,226,170,.30),rgba(255,226,170,0) 85%);clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);mix-blend-mode:screen}
+.strada .picior{position:absolute;top:100%;width:18px;height:140px;background:linear-gradient(90deg,#060505,#1c1614,#060505)}
+.strada .picior.a{left:22%}.strada .picior.b{right:22%}
+
+/* 3 · Tocător */
+.lemn{background:radial-gradient(70% 80% at 30% 20%,#2a1a10 0,#0d0806 70%)}
+.tocator{position:relative;width:min(600px,92%);aspect-ratio:600/380;transform:rotate(-4deg);filter:drop-shadow(0 34px 30px rgba(0,0,0,.75))}
+.tocator svg{position:absolute;inset:0;width:100%;height:100%}
+.tocator img{position:absolute;left:23%;top:15%;width:60%;mix-blend-mode:multiply;opacity:.88;filter:blur(.35px) drop-shadow(0 0 5px rgba(70,22,0,.75))}
+.lemn .lumina{position:absolute;inset:0;background:radial-gradient(40% 50% at 78% 82%,rgba(250,80,10,.28),transparent 70%);pointer-events:none}
+
+/* 4 · Cutii 3D */
+.cutii{background:radial-gradient(60% 60% at 50% 62%,#3a1408 0,#0b0605 72%);min-height:720px}
+.masa{position:relative;width:340px;height:340px;transform:rotateX(57deg) rotateZ(-34deg);transform-style:preserve-3d;margin-top:40px;margin-left:-140px}
+.cutie{position:absolute;transform-style:preserve-3d;--w:340px;--d:340px;--h:92px;width:var(--w);height:var(--d);left:0;top:0}
+.cutie .umbra{position:absolute;inset:0;background:#000;box-shadow:0 0 60px 34px rgba(0,0,0,.85);transform:translateZ(-1px)}
+.cutie .f{position:absolute;background:#0b0a0a;backface-visibility:visible;display:grid;place-items:center;overflow:hidden}
+.cutie .capac{inset:0;transform:translateZ(var(--h));background:radial-gradient(90% 90% at 30% 20%,#1c1917,#070606);box-shadow:inset 0 0 0 1.5px rgba(252,218,119,.55),inset 0 0 0 12px #0a0909,inset 0 0 0 13px rgba(252,218,119,.28)}
+.cutie .capac img{width:74%}
+.cutie .s{left:0;top:100%;width:var(--w);height:var(--h);transform-origin:top;transform:rotateX(90deg);background:linear-gradient(#050404,#141110)}
+.cutie .n{left:0;top:0;width:var(--w);height:var(--h);transform-origin:top;transform:rotateX(90deg)}
+.cutie .e{left:100%;top:0;width:var(--h);height:var(--d);transform-origin:left;transform:rotateY(-90deg);background:linear-gradient(90deg,#1d1917,#0c0a0a)}
+.cutie .v{left:0;top:0;width:var(--h);height:var(--d);transform-origin:left;transform:rotateY(-90deg)}
+.cutie .s span,.cutie .e span{font-weight:700;letter-spacing:.3em;text-transform:uppercase;font-size:11px;color:var(--scanteie);white-space:nowrap}
+.cutie .s span{transform:scaleY(-1)}
+.cutie .e span{transform:rotate(90deg) scaleY(-1)}
+.cutie.mica{--w:190px;--d:190px;--h:70px;left:380px;top:60px}
+.cutie.mica .capac{background:radial-gradient(90% 90% at 30% 20%,#d51c12,#9c0f0a);box-shadow:inset 0 0 0 1.5px rgba(252,218,119,.7)}
+.cutie.mica .f{background:#8f0e09}
+.cutie.mica .e{background:linear-gradient(90deg,#b3140d,#7e0c08)}
+
+/* 5 · Telefon */
+.tel{background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.8)),url(carbune.jpg) center/cover}
+.telefon{width:290px;max-width:100%;aspect-ratio:9/18.6;border-radius:44px;background:#000;padding:10px;box-shadow:0 0 0 2px #2b2623,0 40px 70px rgba(0,0,0,.8),0 0 110px rgba(250,60,10,.28);transform:rotate(3deg)}
+.ecran{position:relative;height:100%;border-radius:35px;overflow:hidden;background:linear-gradient(rgba(0,0,0,.78) 0,rgba(0,0,0,.25) 48%,rgba(0,0,0,.6)),url(jar.jpg) 62% bottom/cover;display:flex;flex-direction:column;padding:16px 16px 20px}
+.ecran .bare{display:flex;gap:4px}
+.ecran .bare i{flex:1;height:2.5px;border-radius:2px;background:rgba(255,255,255,.35)}
+.ecran .bare i:first-child{background:#fff}
+.ecran .cont{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;font-weight:600}
+.ecran .cont i{width:30px;height:30px;border-radius:50%;background:#000 url(logo.png) center 38%/170% no-repeat;box-shadow:0 0 0 1.5px var(--flacara)}
+.ecran .cont span{opacity:.7;font-weight:400}
+.ecran h2{font-size:43px;font-weight:900;margin-top:auto}
+.ecran h2 span{color:var(--scanteie)}
+.ecran p{margin:10px 0 16px;font-size:13.5px;max-width:22ch}
+.ecran .buton{align-self:flex-start;background:var(--flacara);color:#fff;font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:10.5px;padding:10px 14px;border-radius:3px}
+.ecran .semn{position:absolute;right:14px;bottom:16px;width:84px}
+
+/* 6 · Card cadou */
+.cadou{background:radial-gradient(70% 70% at 50% 40%,#231410,#080505)}
+.card-w{perspective:1100px}
+.card{position:relative;width:min(400px,84vw);aspect-ratio:86/54;border-radius:14px;transform:rotateY(-22deg) rotateX(14deg) rotateZ(4deg);background:radial-gradient(120% 120% at 20% 0,#221d1a,#050404 70%);box-shadow:-30px 40px 60px rgba(0,0,0,.8),inset 0 0 0 1.5px rgba(252,218,119,.8);padding:6% 7%;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;background:linear-gradient(112deg,transparent 36%,rgba(252,218,119,.20) 46%,rgba(255,255,255,.26) 50%,rgba(252,218,119,.14) 55%,transparent 64%)}
+.card img{width:52%}
+.card .jos{display:flex;justify-content:space-between;align-items:flex-end}
+.card .suma{font-family:var(--display);font-weight:900;font-size:clamp(30px,8vw,46px);line-height:.8;background:linear-gradient(180deg,#fff3c4,var(--scanteie) 40%,var(--chihlimbar));-webkit-background-clip:text;background-clip:text;color:transparent}
+.card .eticheta{color:var(--scanteie);font-size:10px}
+
+/* 7 · Tricou */
+.tricou{background:linear-gradient(#d8cab2,#b9a98e);color:#0a0a0a}
+.tricou > .eticheta{color:#0a0a0a}
+.tricou > .eticheta b{color:var(--jar)}
+.tricou > .eticheta::before{background:#0a0a0a}
+.tee{position:relative;width:min(430px,94%)}
+.tee svg{display:block;width:100%;filter:drop-shadow(0 30px 26px rgba(40,20,0,.4))}
+.tee img{position:absolute;left:50%;top:27%;width:42%;transform:translateX(-50%)}
+
+/* 8 · Chibrituri */
+.chibrit{background:radial-gradient(70% 70% at 50% 55%,#4a1208,#0b0504)}
+.cutiuta{position:relative;width:300px;height:190px;transform:rotate(-8deg);filter:drop-shadow(0 30px 26px rgba(0,0,0,.75))}
+.sertar{position:absolute;left:96px;top:14px;width:236px;height:162px;background:#d9c7a6;border-radius:3px;box-shadow:inset 0 0 0 9px #c3ae89,inset 0 0 24px rgba(0,0,0,.25);display:flex;flex-direction:column;justify-content:center;gap:5px;padding:16px 16px 16px 150px}
+.sertar i{display:block;height:7px;background:linear-gradient(#f1dfb9,#cdb486);border-radius:2px;position:relative}
+.sertar i::after{content:"";position:absolute;right:-4px;top:-3px;width:17px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff5a3c,var(--jar) 60%,#7a0b06)}
+.capacel{position:absolute;left:0;top:0;width:236px;height:190px;border-radius:4px;background:radial-gradient(120% 120% at 20% 10%,#de2014,#a5100a);box-shadow:inset 0 0 0 1.5px rgba(252,218,119,.7),inset 0 0 0 9px transparent,inset 0 0 0 10px rgba(252,218,119,.35);display:grid;place-items:center;align-content:center;gap:10px}
+.capacel img{width:72%}
+.capacel span{font-weight:700;letter-spacing:.3em;text-transform:uppercase;font-size:9.5px;color:var(--scanteie)}
+.capacel::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:12px;background:repeating-linear-gradient(90deg,#3a2415 0 2px,#4a2f1c 2px 4px);border-radius:0 0 3px 3px}
+
+footer{padding:44px 28px 56px;display:flex;justify-content:space-between;gap:24px;align-items:center;flex-wrap:wrap;color:#b9ab95;font-size:14.5px}
+footer img{width:140px}
+footer p{margin:0;max-width:60ch}
+
+@media (max-width:860px){
+  .duo{grid-template-columns:1fr}
+  .scena{min-height:540px}
+  .neon{min-height:600px}
+  .strada{min-height:560px}
+  .strada .panou-w{bottom:110px}
+  .cutii .masa{transform:scale(.72) rotateX(57deg) rotateZ(-34deg)}
+}
+@media (prefers-reduced-motion:reduce){.neon .firma{animation:none}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="fibra" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.008 0.32" numOctaves="4" seed="7"/>
+    <feColorMatrix values="0 0 0 0 .22  0 0 0 0 .11  0 0 0 0 .04  1.9 0 0 0 -.55"/>
+  </filter>
+</svg>
+
+<section class="scena neon">
+  <div class="sus">
+    <span class="eticheta">Identitate vizuală · mockupuri</span>
+    <h1>Pofte la <span>Jar</span></h1>
+  </div>
+  <img class="firma" src="logo.png" alt="Firmă neon cu logo-ul Pofte la Jar pe un zid de cărămidă, noaptea">
+  <div class="podea"><img src="logo.png" alt=""></div>
+  <canvas id="scantei" aria-hidden="true"></canvas>
+  <span class="eticheta"><b>01</b>Firmă neon · intrare</span>
+</section>
+
+<section class="scena strada">
+  <svg class="oras" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#06040a" d="M0 200V120h50V84h64v46h36V60h82v70h44V98h58v40h70V70h46v56h60V108h76v32h54V52h70v84h48V96h64v40h52V76h58v60h46V112h62v88z"/>
+    <g fill="#f6a03a" opacity=".75"><rect x="164" y="76" width="7" height="9"/><rect x="186" y="96" width="7" height="9"/><rect x="514" y="88" width="7" height="9"/><rect x="822" y="68" width="7" height="9"/><rect x="846" y="92" width="7" height="9"/><rect x="1064" y="92" width="7" height="9"/><rect x="76" y="100" width="7" height="9"/><rect x="650" y="122" width="7" height="9"/></g>
+  </svg>
+  <div class="panou-w">
+    <div class="lampi"><i></i><i></i><i></i><i></i></div>
+    <div class="panou">
+      <img src="logo.png" alt="Logo pe panou stradal">
+      <div><b>Vino<br><span>flămând.</span></b><small>La 300 m · prima la dreapta</small></div>
+    </div>
+    <div class="picior a"></div><div class="picior b"></div>
+  </div>
+  <span class="eticheta"><b>02</b>Panou stradal · 12 × 5 m</span>
+</section>
+
+<div class="duo">
+  <section class="scena lemn">
+    <div class="tocator">
+      <svg viewBox="0 0 600 380" aria-hidden="true">
+        <defs><clipPath id="forma"><path fill-rule="evenodd" d="M120 20h440a24 24 0 0 1 24 24v292a24 24 0 0 1-24 24H120a24 24 0 0 1-24-24v-96H40a26 26 0 0 1-26-26v-48a26 26 0 0 1 26-26h56V44a24 24 0 0 1 24-24zM52 176a14 14 0 1 0 0 28 14 14 0 0 0 0-28z"/></clipPath>
+        <linearGradient id="ton" x1="0" x2="1"><stop offset="0" stop-color="#b07a45"/><stop offset=".5" stop-color="#c48d55"/><stop offset="1" stop-color="#a26c3b"/></linearGradient></defs>
+        <g clip-path="url(#forma)"><rect width="600" height="380" fill="url(#ton)"/><rect width="600" height="380" filter="url(#fibra)"/><rect width="600" height="380" fill="none" stroke="rgba(40,18,4,.45)" stroke-width="10"/></g>
+      </svg>
+      <img src="logo-negru.png" alt="Logo ars în lemn pe un tocător de servire">
+    </div>
+    <div class="lumina"></div>
+    <span class="eticheta"><b>03</b>Tocător de servire · logo ars în lemn</span>
+  </section>
+
+  <section class="scena cutii">
+    <div class="masa">
+      <div class="cutie">
+        <div class="umbra"></div>
+        <div class="f n"></div><div class="f v"></div>
+        <div class="f s"><span>Luat de pe jar · dus acasă</span></div>
+        <div class="f e"><span>Pofte la Jar · restaurant</span></div>
+        <div class="f capac"><img src="logo.png" alt="Cutie neagră de livrare cu logo color pe capac"></div>
+      </div>
+      <div class="cutie mica">
+        <div class="umbra"></div>
+        <div class="f n"></div><div class="f v"></div>
+        <div class="f s"></div><div class="f e"></div>
+        <div class="f capac"><img src="logo-alb.png" alt="Cutie roșie mică cu logo deschis pe capac"></div>
+      </div>
+    </div>
+    <span class="eticheta"><b>04</b>Cutii de livrare</span>
+  </section>
+</div>
+
+<div class="duo">
+  <section class="scena tel">
+    <div class="telefon">
+      <div class="ecran">
+        <div class="bare"><i></i><i></i><i></i></div>
+        <div class="cont"><i></i>poftelajar <span>acum 2 h</span></div>
+        <h2>Azi aprindem jarul la <span>12:00</span></h2>
+        <p>Coaste afumate, mici și ceafă, direct de pe cărbuni.</p>
+        <span class="buton">Rezervă o masă</span>
+        <img class="semn" src="logo-alb.png" alt="">
+      </div>
+    </div>
+    <span class="eticheta"><b>05</b>Poveste social · 1080 × 1920</span>
+  </section>
+
+  <section class="scena cadou">
+    <div class="card-w">
+      <div class="card">
+        <img src="logo.png" alt="Card cadou negru cu margine aurie și logo">
+        <div class="jos"><span class="eticheta">Card cadou<br>o masă la jar</span><span class="suma">200 lei</span></div>
+      </div>
+    </div>
+    <span class="eticheta"><b>06</b>Card cadou · folio auriu</span>
+  </section>
+</div>
+
+<div class="duo">
+  <section class="scena tricou">
+    <div class="tee">
+      <svg viewBox="0 0 430 420" aria-hidden="true">
+        <path d="M150 14c18 22 112 22 130 0l64 22 78 74-52 58-34-28v266H94V140l-34 28L8 110l78-74z" fill="#0b0a0a"/>
+        <path d="M150 14c18 22 112 22 130 0-10 40-120 40-130 0z" fill="#1d1a19"/>
+        <path d="M94 140l10-52M336 140l-10-52" stroke="#1d1a19" stroke-width="2" fill="none"/>
+      </svg>
+      <img src="logo.png" alt="Tricou negru de echipă cu logo pe piept">
+    </div>
+    <span class="eticheta"><b>07</b>Tricou echipă</span>
+  </section>
+
+  <section class="scena chibrit">
+    <div class="cutiuta">
+      <div class="sertar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="capacel"><img src="logo-alb.png" alt="Cutie de chibrituri roșie cu logo"><span>Aprinde pofta</span></div>
+    </div>
+    <span class="eticheta"><b>08</b>Chibrituri · suvenir la notă</span>
+  </section>
+</div>
+
+<footer>
+  <p>Opt mockupuri pentru Pofte la Jar. Textele, suma de pe card și indicațiile de pe panou sunt exemple.</p>
+  <img src="logo.png" alt="">
+</footer>
+
+<script>
+(function(){
+  var c=document.getElementById('scantei');if(!c||!c.getContext)return;
+  var x=c.getContext('2d'),W,H,P=[],still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size(){var r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+  function mk(any){return{x:Math.random()*W,y:any?Math.random()*H:H+10,r:.6+Math.random()*2.2,v:.25+Math.random()*1.1,d:(Math.random()-.5)*.6,p:Math.random()*6.28,l:.35+Math.random()*.65}}
+  function draw(){
+    x.clearRect(0,0,W,H);x.globalCompositeOperation='lighter';
+    for(var i=0;i<P.length;i++){var s=P[i];
+      if(!still){s.y-=s.v;s.p+=.03;s.x+=s.d+Math.sin(s.p)*.35;if(s.y<-10)P[i]=mk(false)}
+      var a=s.l*Math.min(1,s.y/H*1.6)*(0.7+0.3*Math.sin(s.p*3));
+      var g=x.createRadialGradient(s.x,s.y,0,s.x,s.y,s.r*5);
+      g.addColorStop(0,'rgba(255,210,120,'+a+')');g.addColorStop(.25,'rgba(255,110,30,'+a*.7+')');g.addColorStop(1,'rgba(255,60,0,0)');
+      x.fillStyle=g;x.beginPath();x.arc(s.x,s.y,s.r*5,0,6.29);x.fill()}
+    if(!still)requestAnimationFrame(draw)}
+  size();for(var i=0;i<70;i++)P.push(mk(true));draw();
+  addEventListener('resize',function(){size();if(still)draw()});
+})();
+</script>
+</body>
+</html>
