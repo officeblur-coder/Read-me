@@ -389,7 +389,8 @@ function Console({ email }: { email: string }) {
           <button className={`rbtn ${sound ? "on" : ""}`} onClick={() => { unlockAudio(); if (!sound) chime(); setSound(!sound); }}><Icon name={sound ? "sound" : "mute"} size={16} />{sound ? "Sunet pornit" : "Sunet oprit"}</button>
         </div>
 
-        {tab === "cards" && <div className="rx-body"><Suspense fallback={<p className="muted">Se încarcă…</p>}><CardsPanel mode="reception" /></Suspense></div>}
+        {tab === "cards" && <div className="rx-body"><a className="rbtn" style={{ justifySelf: "start", marginBottom: 12, display: "inline-flex" }} href="/carduri" target="_blank" rel="noopener">Deschide rubrica de carduri (lyrasdelivery.ro/carduri) ↗</a>
+          <Suspense fallback={<p className="muted">Se încarcă…</p>}><CardsPanel mode="reception" /></Suspense></div>}
         {tab === "income" && <div className="rx-body"><Suspense fallback={<p className="muted">Se încarcă…</p>}><IncomeTab /></Suspense></div>}
         {tab === "orders" && <div className="rx-body">
           <div className="kpis">
