@@ -10,9 +10,9 @@ type Tx = { kind: "load" | "spend" | "block" | "unblock" | "edit"; amount: numbe
 type Status = "active" | "expired" | "empty" | "blocked";
 type Card = {
   exists: boolean; code: string; holder_name?: string; phone?: string; email?: string | null; balance?: number; loaded_total?: number; spent_total?: number;
-  expires_on?: string | null; blocked?: boolean; note?: string; gift_to?: string; message?: string; virtual?: boolean; created_at?: string; loaded_at?: string | null; status?: Status; tx?: Tx[];
+  expires_on?: string | null; blocked?: boolean; note?: string; gift_to?: string; message?: string; virtual?: boolean; source?: string; created_at?: string; loaded_at?: string | null; status?: Status; tx?: Tx[];
 };
-type Row = Required<Pick<Card, "code" | "holder_name" | "phone" | "balance" | "loaded_total" | "spent_total" | "status">> & { email: string | null; expires_on: string | null; loaded_at: string | null; updated_at: string };
+type Row = Required<Pick<Card, "code" | "holder_name" | "phone" | "balance" | "loaded_total" | "spent_total" | "status">> & { email: string | null; expires_on: string | null; loaded_at: string | null; updated_at: string; source?: string };
 type Waiter = { email: string; name: string; role: string };
 
 const AMOUNTS = [50, 100, 150, 200, 500];
@@ -117,7 +117,7 @@ export default function CardsPanel({ mode }: { mode: "reception" | "waiter" }) {
         {card && <section className="qc-card">
           {card.exists ? <>
             <div className="qc-head">
-              <div><small>CARD {card.code}</small><b>{card.holder_name}</b><span>{card.phone}{card.email ? ` · ${card.email}` : ""}</span></div>
+              <div><small>CARD {card.code}{card.source === "cardapp" ? " · din CardApp" : ""}</small><b>{card.holder_name}</b><span>{card.phone}{card.email ? ` · ${card.email}` : ""}</span></div>
               <span className={`qc-st ${st![1]}`}>{st![0]}</span>
             </div>
             <div className="qc-bal"><small>SOLD</small><b className="num">{lei(Number(card.balance))}</b>
@@ -209,7 +209,7 @@ function CardsList({ onOpen, isAdmin }: { onOpen: (code: string) => void; isAdmi
     <div className="qc-table">
       {list.length === 0 && <p className="muted" style={{ padding: 16 }}>Niciun card aici.</p>}
       {list.map(r => <button key={r.code} onClick={() => onOpen(r.code)}>
-        <span><b>{r.holder_name}</b><small>{r.code} · {r.phone}{r.email ? ` · ${r.email}` : ""}</small></span>
+        <span><b>{r.holder_name}</b><small>{r.code}{r.source === "cardapp" ? " (CardApp)" : ""}{r.phone ? ` · ${r.phone}` : ""}{r.email ? ` · ${r.email}` : ""}</small></span>
         <span className="num"><b>{lei(Number(r.balance))}</b><small>din {lei(Number(r.loaded_total))}</small></span>
         <span><small>valabil până la</small>{dmy(r.expires_on)}</span>
         <span className={`qc-st ${ST[r.status][1]}`}>{ST[r.status][0]}</span>

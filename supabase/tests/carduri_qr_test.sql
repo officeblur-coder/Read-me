@@ -46,6 +46,15 @@ begin
   perform pg_temp.as_('00000000-0000-4000-8000-0000000000c1');
   r := public.qr_overview();
   perform pg_temp.ok(jsonb_array_length(r->'cards') = 1 and jsonb_array_length(r->'waiters') = 1, 'gestiune: cardurile și ospătarii');
+  -- card preluat din CardApp: se găsește după cod, după ID-ul CardApp sau dintr-un link care conține codul
+  insert into public.qr_cards(code, holder_name, balance, loaded_total, source, ext_id) values ('YGU_6931a77ee2ee9', 'Bogdan', 100, 100, 'cardapp', '6931a7b9666238cf2e7c');
+  perform pg_temp.ok((public.qr_lookup('YGU_6931a77ee2ee9'))->>'balance' = '100.00', 'CardApp: găsit după cod');
+  perform pg_temp.ok((public.qr_lookup('https://cardapp.ro/verifica?card=YGU_6931a77ee2ee9&x=1'))->>'code' = 'YGU_6931a77ee2ee9', 'CardApp: găsit dintr-un link');
+  perform pg_temp.ok((public.qr_lookup('6931a7b9666238cf2e7c'))->>'code' = 'YGU_6931a77ee2ee9', 'CardApp: găsit după ID-ul lor');
+  perform pg_temp.ok((public.qr_lookup('ALT-COD-123'))->>'exists' = 'false', 'cod necunoscut: rămâne card nou');
+  perform pg_temp.as_('00000000-0000-4000-8000-0000000000c2');
+  perform pg_temp.ok((public.qr_spend('https://cardapp.ro/c/YGU_6931a77ee2ee9', 40))->>'balance' = '60.00', 'CardApp: ospătarul scade consumația');
+  perform pg_temp.as_('00000000-0000-4000-8000-0000000000c1');
   -- card virtual: cod nou la fiecare emitere
   r := public.qr_issue(200, 'Ion Pop', '0722', null, null, '', 'Maria', 'La mulți ani!');
   perform pg_temp.ok(r->>'code' ~ '^LYRA-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$' and (r->>'balance')::numeric = 200 and r->>'virtual' = 'true'

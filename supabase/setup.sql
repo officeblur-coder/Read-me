@@ -3707,6 +3707,25 @@ grant execute on function public.qr_role(), public.qr_me() to authenticated;
 -- codul scanat: spațiile de la capete nu contează
 create or replace function public.qr_norm(p_code text) returns text language sql immutable as $$ select nullif(trim(coalesce(p_code, '')), '') $$;
 
+-- =====================================================================
+-- Carduri preluate din CardApp: păstrează codul lor (nr_card) și ID-ul lor (unique_id).
+-- Codul scanat se potrivește exact; dacă nu, se caută ID-ul CardApp sau un cod cuprins în textul scanat (ex. un link).
+-- =====================================================================
+alter table public.qr_cards add column if not exists source text not null default 'lyra';   -- 'lyra' | 'cardapp'
+alter table public.qr_cards add column if not exists ext_id text;                          -- unique_id din CardApp
+create index if not exists qr_cards_ext on public.qr_cards(ext_id) where ext_id is not null;
+
+create or replace function public.qr_resolve(p_code text) returns text
+language sql stable security definer set search_path = public as $$
+  select coalesce(
+    (select code from public.qr_cards where code = public.qr_norm(p_code)),
+    (select code from public.qr_cards where ext_id = public.qr_norm(p_code) limit 1),
+    (select code from public.qr_cards where source = 'cardapp' and length(code) >= 9 and position(code in public.qr_norm(p_code)) > 0 order by length(code) desc limit 1),
+    (select code from public.qr_cards where source = 'cardapp' and ext_id is not null and position(ext_id in public.qr_norm(p_code)) > 0 limit 1),
+    public.qr_norm(p_code));
+$$;
+revoke execute on function public.qr_resolve(text) from public, anon, authenticated;
+
 -- starea unui card, cu ultimele mișcări
 create or replace function public.qr_card_info(c public.qr_cards) returns jsonb
 language sql stable security definer set search_path = public as $$
@@ -3721,7 +3740,7 @@ revoke execute on function public.qr_card_info(public.qr_cards) from public, ano
 
 create or replace function public.qr_lookup(p_code text) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
-declare c public.qr_cards; v_code text := public.qr_norm(p_code);
+declare c public.qr_cards; v_code text := public.qr_resolve(p_code);
 begin
   if public.qr_role() is null then raise exception 'Fără acces la carduri.' using errcode = 'P0001'; end if;
   if v_code is null then raise exception 'Scanează sau scrie codul cardului.' using errcode = 'P0001'; end if;
@@ -3733,7 +3752,7 @@ end $$;
 -- recepția: încarcă (sau reîncarcă) un card; la prima încărcare cardul se înregistrează
 create or replace function public.qr_load(p_code text, p_amount numeric, p_name text, p_phone text, p_email text, p_expires date, p_note text default '') returns jsonb
 language plpgsql security definer set search_path = public as $$
-declare c public.qr_cards; v_code text := public.qr_norm(p_code); who text := (public.qr_me())->>'name'; amt numeric := round(coalesce(p_amount, 0), 2);
+declare c public.qr_cards; v_code text := public.qr_resolve(p_code); who text := (public.qr_me())->>'name'; amt numeric := round(coalesce(p_amount, 0), 2);
 begin
   if public.qr_role() is distinct from 'reception' then raise exception 'Doar recepția încarcă cardurile.' using errcode = 'P0001'; end if;
   if v_code is null then raise exception 'Scanează sau scrie codul cardului.' using errcode = 'P0001'; end if;
@@ -3763,7 +3782,7 @@ end $$;
 -- ospătar (sau recepție): scade consumația; restul rămâne pe card
 create or replace function public.qr_spend(p_code text, p_amount numeric, p_note text default '') returns jsonb
 language plpgsql security definer set search_path = public as $$
-declare c public.qr_cards; v_code text := public.qr_norm(p_code); who text := (public.qr_me())->>'name'; amt numeric := round(coalesce(p_amount, 0), 2);
+declare c public.qr_cards; v_code text := public.qr_resolve(p_code); who text := (public.qr_me())->>'name'; amt numeric := round(coalesce(p_amount, 0), 2);
 begin
   if public.qr_role() is null then raise exception 'Fără acces la carduri.' using errcode = 'P0001'; end if;
   select * into c from public.qr_cards where qr_cards.code = v_code for update;
@@ -3784,7 +3803,7 @@ language plpgsql security definer set search_path = public as $$
 declare c public.qr_cards; who text := (public.qr_me())->>'name';
 begin
   if public.qr_role() is distinct from 'reception' then raise exception 'Doar recepția blochează cardurile.' using errcode = 'P0001'; end if;
-  update public.qr_cards set blocked = p_block, updated_at = now() where code = public.qr_norm(p_code) returning * into c;
+  update public.qr_cards set blocked = p_block, updated_at = now() where code = public.qr_resolve(p_code) returning * into c;
   if not found then raise exception 'Cardul nu există.' using errcode = 'P0001'; end if;
   insert into public.qr_card_tx(card_id, kind, amount, balance_after, note, by_name)
     values (c.id, case when p_block then 'block' else 'unblock' end, 0, c.balance, coalesce(trim(p_note), ''), who);
@@ -3867,7 +3886,7 @@ begin
   if public.qr_role() is distinct from 'reception' then raise exception 'Doar recepția modifică textul cardului.' using errcode = 'P0001'; end if;
   if length(coalesce(p_message, '')) > 160 then raise exception 'Urarea poate avea cel mult 160 de caractere.' using errcode = 'P0001'; end if;
   update public.qr_cards set gift_to = coalesce(trim(p_to), ''), message = coalesce(trim(p_message), ''), updated_at = now()
-   where code = public.qr_norm(p_code) returning * into c;
+   where code = public.qr_resolve(p_code) returning * into c;
   if not found then raise exception 'Cardul nu există.' using errcode = 'P0001'; end if;
   return public.qr_card_info(c);
 end $$;
