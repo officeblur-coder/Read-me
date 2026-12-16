@@ -115,6 +115,24 @@ begin
   perform public.platter_mark_manual(pid, false);
   r := public.platter_save(jsonb_build_object('id', pid, 'name', 'Mix', 'phone', '07', 'pay_method', 'cash', 'delivery_date', '2026-12-24', 'lines', '[{"name":"A","qty":2,"price":100}]'::jsonb));
   perform pg_temp.ok(r->>'pay_cash' is null and r->>'pay_card' is null, 'trecut pe cash: sumele cash/card se golesc');
+  -- card cadou Lyra: plată manuală (bifezi „achitat”), soldul cardului nu se atinge
+  insert into public.qr_cards(code, holder_name, balance, loaded_total) values ('LYRA-TEST-0001', 'Ana', 300, 300);
+  r := public.platter_save('{"name":"G","phone":"07","pay_method":"giftcard","gift_code":" LYRA-TEST-0001 ","tip":"20,5","delivery_date":"2026-12-24","lines":[{"name":"A","qty":1,"price":255}]}');
+  pid := (r->>'id')::uuid;
+  perform pg_temp.ok(r->>'pay_method' = 'giftcard' and r->>'gift_code' = 'LYRA-TEST-0001' and (r->>'tip')::numeric = 20.5 and (r->>'total')::numeric = 255, 'card cadou Lyra + cod + tips 20,50 (tips-ul nu intră în total)');
+  perform public.platter_mark_manual(pid, true);
+  perform pg_temp.ok((select pay_status = 'paid' from public.platter_orders where platter_orders.id = pid), 'card cadou: se bifează achitat manual');
+  perform pg_temp.ok((select balance = 300 from public.qr_cards where code = 'LYRA-TEST-0001'), 'soldul cardului cadou nu se modifică din registru');
+  r := public.platter_save('{"name":"G2","phone":"07","pay_method":"giftcard","delivery_date":"2026-12-24","lines":[{"name":"A","qty":1,"price":10}]}');
+  perform pg_temp.ok(r->>'gift_code' is null, 'card cadou: codul e opțional');
+  r := public.platter_save(jsonb_build_object('id', pid, 'name', 'G', 'phone', '07', 'pay_method', 'giftcard', 'gift_code', 'LYRA-TEST-0001', 'tip', 30, 'delivery_date', '2026-12-24', 'lines', '[{"name":"A","qty":1,"price":255}]'::jsonb));
+  perform pg_temp.ok((r->>'tip')::numeric = 30, 'tips-ul se poate schimba și după plată');
+  r := public.platter_save('{"name":"O","phone":"07","pay_method":"online","tip":15,"delivery_date":"2026-12-24","lines":[{"name":"A","qty":1,"price":10}]}');
+  perform pg_temp.ok((r->>'tip')::numeric = 0, 'plata online: fără tips');
+  r := public.platter_save('{"name":"C","phone":"07","pay_method":"cash","tip":15,"delivery_date":"2026-12-24","lines":[{"name":"A","qty":1,"price":10}]}');
+  perform pg_temp.ok((r->>'tip')::numeric = 15, 'cash: tips salvat');
+  perform pg_temp.ok(pg_temp.err($q$select public.platter_save('{"name":"C","phone":"07","pay_method":"cash","tip":-1,"delivery_date":"2026-12-24","lines":[{"name":"A","qty":1,"price":10}]}')$q$) like 'Tips-ul trebuie%', 'tips negativ: refuzat');
+  pid := (select id from public.platter_orders where name = 'Mix' limit 1);
   -- card la POS și protocol
   r := public.platter_save(jsonb_build_object('name', 'Firma X', 'phone', '0700', 'pay_method', 'protocol', 'delivery_date', '2026-12-24',
         'lines', jsonb_build_array(jsonb_build_object('name', 'Platou Festiv Signature Lyra (1,8 kg)', 'qty', 2, 'price', 255))));

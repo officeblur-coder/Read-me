@@ -269,4 +269,3 @@ select u.id, n.name, n.role
   from auth.users u join (values ('simona@lyrasdelivery.ro', 'Simona', 'reception'), ('contabilitatecarduri@lyrasdelivery.ro', 'Contabilitate', 'accounting')) n(email, name, role)
     on lower(u.email) = n.email
 on conflict (user_id) do update set role = excluded.role, name = excluded.name;
-
