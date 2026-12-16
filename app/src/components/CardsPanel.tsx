@@ -12,7 +12,7 @@ type Card = {
   exists: boolean; code: string; holder_name?: string; phone?: string; email?: string | null; balance?: number; loaded_total?: number; spent_total?: number;
   expires_on?: string | null; blocked?: boolean; note?: string; gift_to?: string; message?: string; virtual?: boolean; source?: string; created_at?: string; loaded_at?: string | null; status?: Status; tx?: Tx[];
 };
-type Row = Required<Pick<Card, "code" | "holder_name" | "phone" | "balance" | "loaded_total" | "spent_total" | "status">> & { email: string | null; expires_on: string | null; loaded_at: string | null; updated_at: string; source?: string };
+type Row = Required<Pick<Card, "code" | "holder_name" | "phone" | "balance" | "loaded_total" | "spent_total" | "status">> & { email: string | null; expires_on: string | null; loaded_at: string | null; updated_at: string; created_at: string; source?: string };
 type Waiter = { email: string; name: string; role: string };
 
 const AMOUNTS = [50, 100, 150, 200, 500];
@@ -173,12 +173,36 @@ export default function CardsPanel({ mode }: { mode: "reception" | "waiter" }) {
   );
 }
 
-function CardsList({ onOpen, isAdmin }: { onOpen: (code: string) => void; isAdmin: boolean }) {
+// ziua emiterii, ora României
+const dayOf = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(iso));
+const weekStart = () => { const t = today(); const wd = (new Date(t + "T12:00:00Z").getUTCDay() + 6) % 7; return today(-wd); };
+const monthStart = () => today().slice(0, 8) + "01";
+type Period = "all" | "today" | "yesterday" | "week" | "month" | "custom";
+const PERIODS: [Period, string][] = [["all", "Oricând"], ["today", "Azi"], ["yesterday", "Ieri"], ["week", "Săptămâna asta"], ["month", "Luna asta"], ["custom", "Alege perioada"]];
+const money = (n: number) => n.toFixed(2).replace(".", ",");
+
+/** lista ca fișier CSV (se deschide în Excel), cu filtrele aplicate */
+function downloadCsv(list: Row[], label: string) {
+  const esc = (v: string | number | null | undefined) => { const t = String(v ?? ""); return /[";\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  const head = ["Cod", "Sursa", "Nume", "Telefon", "Email", "Data emiterii", "Valoare incarcata (lei)", "Consumat (lei)", "Sold ramas (lei)", "Valabil pana la", "Stare"];
+  const lines = list.map(r => [r.code, r.source === "cardapp" ? "CardApp" : "Lyra", r.holder_name, r.phone, r.email || "", dmy(dayOf(r.created_at)), money(Number(r.loaded_total)),
+    money(Number(r.spent_total)), money(Number(r.balance)), r.expires_on ? dmy(r.expires_on) : "fara termen", ST[r.status][0]].map(esc).join(";"));
+  const tot = (k: "loaded_total" | "spent_total" | "balance") => money(list.reduce((a, r) => a + Number(r[k]), 0));
+  lines.push(["TOTAL", "", `${list.length} carduri`, "", "", "", tot("loaded_total"), tot("spent_total"), tot("balance"), "", ""].join(";"));
+  const blob = new Blob(["\ufeff" + [head.join(";"), ...lines].join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const el = document.createElement("a"); el.href = URL.createObjectURL(blob); el.download = `carduri-cadou_${label}.csv`; el.click();
+  setTimeout(() => URL.revokeObjectURL(el.href), 4000);
+}
+
+export function CardsList({ onOpen, isAdmin, readOnly = false }: { onOpen?: (code: string) => void; isAdmin: boolean; readOnly?: boolean }) {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [waiters, setWaiters] = useState<Waiter[]>([]);
   const [err, setErr] = useState("");
-  const [f, setF] = useState<"all" | Status | "soon">("active");
+  const [f, setF] = useState<"all" | Status | "soon">(readOnly ? "all" : "active");
   const [q, setQ] = useState("");
+  const [period, setPeriod] = useState<Period>("all");
+  const [from, setFrom] = useState(today(-7));
+  const [to, setTo] = useState(today());
   const [nw, setNw] = useState({ email: "", name: "" });
   const load = useCallback(() => supabase.rpc("qr_overview").then(({ data, error }) => {
     if (error) { setErr(error.message); return; }
@@ -186,12 +210,24 @@ function CardsList({ onOpen, isAdmin }: { onOpen: (code: string) => void; isAdmi
   }), []);
   useEffect(() => { load(); }, [load]);
   const soon = today(30);
-  const list = useMemo(() => (rows || []).filter(r => (f === "all" || (f === "soon" ? r.status === "active" && !!r.expires_on && r.expires_on <= soon : r.status === f))
-    && (!q.trim() || `${r.code} ${r.holder_name} ${r.phone} ${r.email || ""}`.toLowerCase().includes(q.trim().toLowerCase()))), [rows, f, q, soon]);
+  // perioada emiterii: [de la, până la] inclusiv
+  const range = useMemo((): [string, string] | null => {
+    if (period === "today") return [today(), today()];
+    if (period === "yesterday") return [today(-1), today(-1)];
+    if (period === "week") return [weekStart(), today()];
+    if (period === "month") return [monthStart(), today()];
+    if (period === "custom") return from <= to ? [from, to] : [to, from];
+    return null;
+  }, [period, from, to]);
+  const inRange = useMemo(() => (rows || []).filter(r => !range || (dayOf(r.created_at) >= range[0] && dayOf(r.created_at) <= range[1])), [rows, range]);
+  const list = useMemo(() => inRange.filter(r => (f === "all" || (f === "soon" ? r.status === "active" && !!r.expires_on && r.expires_on <= soon : r.status === f))
+    && (!q.trim() || `${r.code} ${r.holder_name} ${r.phone} ${r.email || ""}`.toLowerCase().includes(q.trim().toLowerCase())))
+    .sort((a, b) => b.created_at.localeCompare(a.created_at)), [inRange, f, q, soon]);
   if (err) return <p className="qc-msg bad">{err}</p>;
   if (!rows) return <p className="muted">Se încarcă…</p>;
   const active = rows.filter(r => r.status === "active");
   const sum = (l: Row[], k: "balance" | "loaded_total" | "spent_total") => l.reduce((a, r) => a + Number(r[k]), 0);
+  const plabel = range ? (range[0] === range[1] ? dmy(range[0]) : `${dmy(range[0])} – ${dmy(range[1])}`) : "toate";
   async function addWaiter() {
     const { error } = await supabase.rpc("qr_set_user", { p_email: nw.email, p_name: nw.name, p_role: "waiter" });
     if (error) setErr(error.message); else { setNw({ email: "", name: "" }); load(); }
@@ -203,19 +239,27 @@ function CardsList({ onOpen, isAdmin }: { onOpen: (code: string) => void; isAdmi
       <div><small>ÎNCĂRCAT ÎN TOTAL</small><b className="num">{lei(sum(rows, "loaded_total"))}</b><span>consumat {lei(sum(rows, "spent_total"))}</span></div>
       <div><small>EXPIRĂ ÎN 30 ZILE</small><b className="num">{rows.filter(r => r.status === "active" && r.expires_on && r.expires_on <= soon).length}</b><span>{lei(sum(rows.filter(r => r.status === "active" && !!r.expires_on && r.expires_on <= soon), "balance"))} sold</span></div>
     </div>
+    <div className="qc-period"><span className="qc-lbl">Emise</span>
+      {PERIODS.map(([k, l]) => <button key={k} aria-pressed={period === k} onClick={() => setPeriod(k)}>{l}</button>)}
+      {period === "custom" && <span className="qc-range"><input type="date" value={from} max={today()} onChange={e => setFrom(e.target.value)} aria-label="De la" /><span>–</span>
+        <input type="date" value={to} max={today()} onChange={e => setTo(e.target.value)} aria-label="Până la" /></span>}
+    </div>
+    <div className="qc-psum"><span>Emise {range ? plabel : "în total"}: <b>{inRange.length}</b> carduri</span><span>valoare <b>{lei(sum(inRange, "loaded_total"))}</b></span>
+      <span>consumat <b>{lei(sum(inRange, "spent_total"))}</b></span><span>sold rămas <b>{lei(sum(inRange, "balance"))}</b></span>
+      <button className="rbtn" disabled={!list.length} onClick={() => downloadCsv(list, range ? (range[0] === range[1] ? range[0] : `${range[0]}_${range[1]}`) : "toate")}>Descarcă lista ({list.length}) · Excel</button></div>
     <div className="qc-filters">{([["active", "Active"], ["soon", "Expiră curând"], ["empty", "Sold 0"], ["expired", "Expirate"], ["blocked", "Blocate"], ["all", "Toate"]] as const).map(([k, l]) =>
       <button key={k} aria-pressed={f === k} onClick={() => setF(k)}>{l}</button>)}
       <input placeholder="Caută cod, nume, telefon…" value={q} onChange={e => setQ(e.target.value)} /></div>
     <div className="qc-table">
       {list.length === 0 && <p className="muted" style={{ padding: 16 }}>Niciun card aici.</p>}
-      {list.map(r => <button key={r.code} onClick={() => onOpen(r.code)}>
+      {list.map(r => <button key={r.code} className={readOnly ? "ro" : ""} onClick={() => !readOnly && onOpen?.(r.code)}>
         <span><b>{r.holder_name}</b><small>{r.code}{r.source === "cardapp" ? " (CardApp)" : ""}{r.phone ? ` · ${r.phone}` : ""}{r.email ? ` · ${r.email}` : ""}</small></span>
         <span className="num"><b>{lei(Number(r.balance))}</b><small>din {lei(Number(r.loaded_total))}</small></span>
-        <span><small>valabil până la</small>{dmy(r.expires_on)}</span>
+        <span><small>emis {dmy(dayOf(r.created_at))}</small>{r.expires_on ? `până la ${dmy(r.expires_on)}` : "fără termen"}</span>
         <span className={`qc-st ${ST[r.status][1]}`}>{ST[r.status][0]}</span>
       </button>)}
     </div>
-    {isAdmin && <div className="qc-waiters"><p className="qc-lbl">Conturi de ospătar</p>
+    {isAdmin && !readOnly && <div className="qc-waiters"><p className="qc-lbl">Conturi de ospătar</p>
       {waiters.map(w => <div key={w.email}><b>{w.name}</b><small>{w.email}</small>
         <button onClick={async () => { if (!window.confirm(`Scoți accesul pentru ${w.email}?`)) return; await supabase.rpc("qr_set_user", { p_email: w.email, p_name: w.name, p_role: "none" }); load(); }}>Scoate</button></div>)}
       <div className="qc-add"><input placeholder="email (creat întâi în Supabase)" value={nw.email} onChange={e => setNw({ ...nw, email: e.target.value })} />

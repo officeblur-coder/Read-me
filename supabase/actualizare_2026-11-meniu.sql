@@ -3743,7 +3743,7 @@ create or replace function public.qr_lookup(p_code text) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 declare c public.qr_cards; v_code text := public.qr_resolve(p_code);
 begin
-  if public.qr_role() is null then raise exception 'Fără acces la carduri.' using errcode = 'P0001'; end if;
+  if coalesce(public.qr_role(), '') not in ('reception', 'waiter') then raise exception 'Fără acces la carduri.' using errcode = 'P0001'; end if;
   if v_code is null then raise exception 'Scanează sau scrie codul cardului.' using errcode = 'P0001'; end if;
   select * into c from public.qr_cards where qr_cards.code = v_code;
   if not found then return jsonb_build_object('exists', false, 'code', v_code); end if;
@@ -3785,7 +3785,7 @@ create or replace function public.qr_spend(p_code text, p_amount numeric, p_note
 language plpgsql security definer set search_path = public as $$
 declare c public.qr_cards; v_code text := public.qr_resolve(p_code); who text := (public.qr_me())->>'name'; amt numeric := round(coalesce(p_amount, 0), 2);
 begin
-  if public.qr_role() is null then raise exception 'Fără acces la carduri.' using errcode = 'P0001'; end if;
+  if coalesce(public.qr_role(), '') not in ('reception', 'waiter') then raise exception 'Fără acces la carduri.' using errcode = 'P0001'; end if;
   select * into c from public.qr_cards where qr_cards.code = v_code for update;
   if not found then raise exception 'Cardul nu e încărcat. Trimite clientul la recepție.' using errcode = 'P0001'; end if;
   if c.blocked then raise exception 'Cardul e blocat.' using errcode = 'P0001'; end if;
@@ -3816,13 +3816,13 @@ create or replace function public.qr_overview() returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 declare today date := (now() at time zone 'Europe/Bucharest')::date;
 begin
-  if public.qr_role() is distinct from 'reception' then raise exception 'Doar recepția vede gestiunea cardurilor.' using errcode = 'P0001'; end if;
+  if coalesce(public.qr_role(), '') not in ('reception', 'accounting') then raise exception 'Doar recepția și contabilitatea văd lista cardurilor.' using errcode = 'P0001'; end if;
   return jsonb_build_object(
     'cards', coalesce((select jsonb_agg(to_jsonb(c) || jsonb_build_object('status',
         case when c.blocked then 'blocked' when c.expires_on is not null and c.expires_on < today then 'expired' when c.balance <= 0 then 'empty' else 'active' end)
         order by c.updated_at desc) from public.qr_cards c), '[]'),
-    'waiters', coalesce((select jsonb_agg(jsonb_build_object('email', u.email, 'name', w.name, 'role', w.role) order by w.name)
-        from public.qr_card_users w join auth.users u on u.id = w.user_id), '[]'));
+    'waiters', case when public.qr_role() = 'reception' then coalesce((select jsonb_agg(jsonb_build_object('email', u.email, 'name', w.name, 'role', w.role) order by w.name)
+        from public.qr_card_users w join auth.users u on u.id = w.user_id), '[]') else '[]' end);
 end $$;
 
 -- admin: adaugă / scoate un cont de ospătar (contul se creează întâi în Supabase → Authentication)
@@ -3834,7 +3834,7 @@ begin
   select id into uid from auth.users where lower(email) = lower(trim(p_email));
   if uid is null then raise exception 'Nu există cont cu emailul %. Creează-l întâi în Supabase → Authentication → Add user.', p_email using errcode = 'P0001'; end if;
   if p_role = 'none' then delete from public.qr_card_users where user_id = uid; return; end if;
-  if p_role not in ('reception', 'waiter') then raise exception 'Rol necunoscut.' using errcode = 'P0001'; end if;
+  if p_role not in ('reception', 'waiter', 'accounting') then raise exception 'Rol necunoscut.' using errcode = 'P0001'; end if;
   insert into public.qr_card_users(user_id, name, role) values (uid, coalesce(nullif(trim(p_name), ''), split_part(p_email, '@', 1)), p_role)
     on conflict (user_id) do update set name = excluded.name, role = excluded.role;
 end $$;
@@ -3892,6 +3892,20 @@ begin
   return public.qr_card_info(c);
 end $$;
 grant execute on function public.qr_issue(numeric, text, text, text, date, text, text, text), public.qr_set_text(text, text, text) to authenticated;
+
+-- =====================================================================
+-- Roluri în plus:
+--  * simona@ → gestiune completă a cardurilor (ca recepția, doar pentru carduri; nu primește acces la recepție)
+--  * contabilitatecarduri@ → acces moderat: vede doar lista cardurilor emise și soldul rămas, cu descărcare (fără scanare, încărcare, consum)
+-- Conturile se creează întâi în Supabase → Authentication; rularea din nou a scriptului le adaugă pe cele noi.
+-- =====================================================================
+alter table public.qr_card_users drop constraint if exists qr_card_users_role_check;
+alter table public.qr_card_users add constraint qr_card_users_role_check check (role in ('reception', 'waiter', 'accounting'));
+insert into public.qr_card_users(user_id, name, role)
+select u.id, n.name, n.role
+  from auth.users u join (values ('simona@lyrasdelivery.ro', 'Simona', 'reception'), ('contabilitatecarduri@lyrasdelivery.ro', 'Contabilitate', 'accounting')) n(email, name, role)
+    on lower(u.email) = n.email
+on conflict (user_id) do update set role = excluded.role, name = excluded.name;
 
 
 

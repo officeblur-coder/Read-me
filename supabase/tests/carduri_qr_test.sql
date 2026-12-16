@@ -5,7 +5,8 @@ begin if cond is distinct from true then raise exception 'TEST EȘUAT: %', msg; 
 create function pg_temp.as_(id text) returns void language sql as $$ select set_config('request.jwt.claim.sub', id, true) $$;
 create function pg_temp.err(sql text) returns text language plpgsql as $$ begin execute sql; return null; exception when sqlstate 'P0001' then return sqlerrm; end $$;
 insert into auth.users(id, email) values ('00000000-0000-4000-8000-0000000000c1', 'rx@t.ro'), ('00000000-0000-4000-8000-0000000000c2', 'ospatar@lyrasdelivery.ro'),
-  ('00000000-0000-4000-8000-0000000000c3', 'client@t.ro');
+  ('00000000-0000-4000-8000-0000000000c3', 'client@t.ro'), ('00000000-0000-4000-8000-0000000000c4', 'contabilitatecarduri@lyrasdelivery.ro'),
+  ('00000000-0000-4000-8000-0000000000c5', 'simona@lyrasdelivery.ro');
 insert into public.staff(user_id, name, role) values ('00000000-0000-4000-8000-0000000000c1', 'Recepție', 'reception');
 insert into public.qr_card_users(user_id, name, role) values ('00000000-0000-4000-8000-0000000000c2', 'Ospătar', 'waiter');
 do $$
@@ -54,6 +55,23 @@ begin
   perform pg_temp.ok((public.qr_lookup('ALT-COD-123'))->>'exists' = 'false', 'cod necunoscut: rămâne card nou');
   perform pg_temp.as_('00000000-0000-4000-8000-0000000000c2');
   perform pg_temp.ok((public.qr_spend('https://cardapp.ro/c/YGU_6931a77ee2ee9', 40))->>'balance' = '60.00', 'CardApp: ospătarul scade consumația');
+  perform pg_temp.as_('00000000-0000-4000-8000-0000000000c1');
+  -- Simona: gestiune completă; contabilitatea: doar lista
+  insert into public.qr_card_users(user_id, name, role)
+  select u.id, n.name, n.role from auth.users u join (values ('simona@lyrasdelivery.ro', 'Simona', 'reception'), ('contabilitatecarduri@lyrasdelivery.ro', 'Contabilitate', 'accounting')) n(email, name, role)
+    on lower(u.email) = n.email on conflict (user_id) do update set role = excluded.role, name = excluded.name;
+  perform pg_temp.as_('00000000-0000-4000-8000-0000000000c5');
+  perform pg_temp.ok((public.qr_me())->>'role' = 'reception' and not public.is_staff(), 'Simona: gestiune carduri, fără acces la recepție');
+  perform pg_temp.ok(jsonb_array_length((public.qr_overview())->'waiters') >= 1, 'Simona vede gestiunea');
+  perform pg_temp.as_('00000000-0000-4000-8000-0000000000c4');
+  perform pg_temp.ok((public.qr_me())->>'role' = 'accounting', 'contabilitate: rol propriu');
+  r := public.qr_overview();
+  perform pg_temp.ok(jsonb_array_length(r->'cards') >= 1 and jsonb_array_length(r->'waiters') = 0, 'contabilitate: vede cardurile, nu și ospătarii');
+  perform pg_temp.ok(pg_temp.err($q$select public.qr_lookup('LYRA-0001')$q$) like 'Fără acces%', 'contabilitate: nu scanează');
+  perform pg_temp.ok(pg_temp.err($q$select public.qr_spend('YGU_6931a77ee2ee9', 1)$q$) like 'Fără acces%', 'contabilitate: nu scade consumația');
+  perform pg_temp.ok(pg_temp.err($q$select public.qr_load('X-9', 50, 'A', '07', null, null)$q$) like 'Doar recepția%', 'contabilitate: nu încarcă');
+  perform pg_temp.ok(pg_temp.err($q$select public.qr_issue(50, 'A', '07', null, null)$q$) like 'Doar recepția%', 'contabilitate: nu emite');
+  perform pg_temp.ok(pg_temp.err($q$select public.qr_block('YGU_6931a77ee2ee9', true)$q$) like 'Doar recepția%', 'contabilitate: nu blochează');
   perform pg_temp.as_('00000000-0000-4000-8000-0000000000c1');
   -- card virtual: cod nou la fiecare emitere
   r := public.qr_issue(200, 'Ion Pop', '0722', null, null, '', 'Maria', 'La mulți ani!');
