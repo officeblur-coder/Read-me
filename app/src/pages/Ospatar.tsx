@@ -13,6 +13,13 @@ export default function Ospatar({ desk = false }: { desk?: boolean }) {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
   const [me, setMe] = useState<{ role: string; name: string } | null | undefined>(undefined);
+  // adăugat pe ecranul telefonului, deschide direct /carduri sau /ospatar (nu prima pagină a site-ului)
+  useEffect(() => {
+    const l = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
+    const old = l?.href;
+    if (l) l.href = desk ? "/manifest-carduri.webmanifest" : "/manifest-ospatar.webmanifest";
+    return () => { if (l && old) l.href = old; };
+  }, [desk]);
   useEffect(() => {
     document.title = desk ? "Carduri cadou · Recepție · Lyra" : "Carduri cadou · Lyra";
     supabase.auth.getSession().then(({ data }) => { setSession(data.session); setReady(true); });
