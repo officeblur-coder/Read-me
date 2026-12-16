@@ -62,7 +62,7 @@ export default function GiftIssue({ onOpen }: { onOpen: (code: string) => void }
 
       <p className="qc-lbl">Ce scrie pe card</p>
       <label className="fl"><span>Pentru (numele celui care primește cadoul)</span><input value={f.to} maxLength={40} onChange={e => setF({ ...f, to: e.target.value })} placeholder="ex. Maria" /></label>
-      <label className="fl"><span>Urare (opțional, {160 - f.message.length} caractere rămase)</span><textarea rows={2} maxLength={160} value={f.message} onChange={e => setF({ ...f, message: e.target.value })} placeholder="ex. La mulți ani!" /></label>
+      <label className="fl"><span>Urare (opțional, {160 - f.message.length} caractere rămase)</span><textarea rows={2} maxLength={160} value={f.message} onChange={e => setF({ ...f, message: e.target.value })} placeholder="ex. Poftă bună!" /></label>
       <div className="qc-quick">{MSGS.map(m => <button key={m} onClick={() => setF({ ...f, message: m })}>{m}</button>)}</div>
 
       <p className="qc-lbl">Cine cumpără cardul</p>
