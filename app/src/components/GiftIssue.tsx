@@ -10,7 +10,7 @@ const AMOUNTS = [50, 100, 150, 200, 300, 500];
 const TZ = "Europe/Bucharest";
 const today = (addDays = 0) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(Date.now() + addDays * 864e5));
 const num = (s: string) => Number(s.replace(",", ".")) || 0;
-const MSGS = ["La mulți ani!", "Crăciun fericit și poftă bună!", "Cu drag, pentru o seară specială.", "Mulțumim că ești alături de noi!"];
+const MSGS = ["La mulți ani!", "Poftă bună!", "Cu drag, pentru o seară specială.", "Mulțumim că ești alături de noi!"];
 
 /** previzualizarea cardului + print + descărcare */
 export function GiftView({ data, onNew }: { data: GiftData; onNew?: () => void }) {
