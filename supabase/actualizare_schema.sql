@@ -3822,3 +3822,55 @@ end $$;
 grant execute on function public.qr_lookup(text), public.qr_load(text, numeric, text, text, text, date, text), public.qr_spend(text, numeric, text),
   public.qr_block(text, boolean, text), public.qr_overview(), public.qr_set_user(text, text, text) to authenticated;
 
+-- =====================================================================
+-- Card cadou virtual (rubrica /carduri, calculatorul cu imprimantă): la fiecare emitere se generează un cod nou,
+-- cardul se încarcă cu suma aleasă și se printează / descarcă în format 9:16, cu QR-ul, suma și valabilitatea.
+-- =====================================================================
+alter table public.qr_cards add column if not exists gift_to text not null default '';   -- „Pentru …” (numele scris pe card)
+alter table public.qr_cards add column if not exists message text not null default '';   -- urarea de pe card
+alter table public.qr_cards add column if not exists virtual boolean not null default false;
+
+-- cod nou, ușor de citit (fără 0/O, 1/I): LYRA-XXXX-XXXX
+create or replace function public.qr_new_code() returns text
+language plpgsql volatile set search_path = public as $$
+declare a text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; v text;
+begin
+  loop
+    v := 'LYRA-' || (select string_agg(substr(a, 1 + floor(random() * 32)::int, 1), '' order by g) from generate_series(1, 4) g)
+         || '-' || (select string_agg(substr(a, 1 + floor(random() * 32)::int, 1), '' order by g) from generate_series(1, 4) g);
+    exit when not exists (select 1 from public.qr_cards where code = v);
+  end loop;
+  return v;
+end $$;
+revoke execute on function public.qr_new_code() from public, anon, authenticated;
+
+create or replace function public.qr_issue(p_amount numeric, p_name text, p_phone text, p_email text, p_expires date, p_note text default '',
+                                          p_to text default '', p_message text default '') returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare c public.qr_cards; v_code text;
+begin
+  if public.qr_role() is distinct from 'reception' then raise exception 'Doar recepția emite carduri cadou.' using errcode = 'P0001'; end if;
+  if coalesce(p_amount, 0) <= 0 then raise exception 'Alege valoarea cardului.' using errcode = 'P0001'; end if;
+  if length(coalesce(p_message, '')) > 160 then raise exception 'Urarea poate avea cel mult 160 de caractere.' using errcode = 'P0001'; end if;
+  v_code := public.qr_new_code();
+  perform public.qr_load(v_code, p_amount, p_name, p_phone, p_email, p_expires, coalesce(nullif(trim(p_note), ''), 'card cadou virtual'));
+  update public.qr_cards set gift_to = coalesce(trim(p_to), ''), message = coalesce(trim(p_message), ''), virtual = true
+   where code = v_code returning * into c;
+  return public.qr_card_info(c);
+end $$;
+
+-- schimbă doar textul de pe card (pentru retipărire)
+create or replace function public.qr_set_text(p_code text, p_to text, p_message text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare c public.qr_cards;
+begin
+  if public.qr_role() is distinct from 'reception' then raise exception 'Doar recepția modifică textul cardului.' using errcode = 'P0001'; end if;
+  if length(coalesce(p_message, '')) > 160 then raise exception 'Urarea poate avea cel mult 160 de caractere.' using errcode = 'P0001'; end if;
+  update public.qr_cards set gift_to = coalesce(trim(p_to), ''), message = coalesce(trim(p_message), ''), updated_at = now()
+   where code = public.qr_norm(p_code) returning * into c;
+  if not found then raise exception 'Cardul nu există.' using errcode = 'P0001'; end if;
+  return public.qr_card_info(c);
+end $$;
+grant execute on function public.qr_issue(numeric, text, text, text, date, text, text, text), public.qr_set_text(text, text, text) to authenticated;
+
+

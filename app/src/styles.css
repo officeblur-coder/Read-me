@@ -1989,3 +1989,28 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .pl-plus{font-size:22px;font-weight:700;padding-bottom:8px;color:var(--muted)}
 .pl-splitok{flex:1 1 100%;font-weight:700;color:#3fbf6f}
 .pl-splitok.bad{color:#ff5a4f}
+/* rubrica de carduri pe calculatorul de la recepție (/carduri) */
+.osp.desk .osp-main{max-width:1240px}
+.osp.desk .qc{max-width:none}
+/* card cadou virtual 9:16 */
+.gc-wrap{display:grid;gap:16px}
+.gc-issue{grid-template-columns:minmax(0,1fr) minmax(260px,380px);align-items:start}
+.gc-form{display:grid;gap:10px;padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.gc-form textarea{width:100%;resize:vertical;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text)}
+.gc-prev{position:sticky;top:76px;display:grid;gap:8px}
+.gc-card{display:block;width:100%;height:auto;aspect-ratio:9/16;border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px rgba(243,199,106,.25)}
+.gc-view{display:grid;grid-template-columns:minmax(240px,400px) minmax(0,1fr);gap:18px;align-items:start}
+.gc-actions{display:grid;gap:10px;align-content:start}
+.gc-ok{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:rgba(63,191,111,.12);border:1px solid rgba(63,191,111,.4)}
+.gc-ok>div{flex:1;display:grid}.gc-ok b{font-size:18px}.gc-ok span{color:var(--muted);font-size:13px}
+.qc-print{display:grid;gap:12px;margin-top:6px}
+.gc-print{display:none}
+@media (max-width:820px){.gc-issue,.gc-view{grid-template-columns:minmax(0,1fr)}.gc-prev{position:static;max-width:340px}}
+@page gcard{size:108mm 192mm;margin:0}
+@media print{
+  body.gc-printing>*:not(.gc-print){display:none!important}
+  body.gc-printing .gc-print,body.gc-printing .gc-print *{visibility:visible!important}
+  body.gc-printing .gc-print{display:block!important;page:gcard;position:static;width:108mm;height:192mm;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.gc-printing .gc-print svg{display:block;width:108mm;height:192mm}
+  body.gc-printing{background:#fff!important;margin:0}
+}

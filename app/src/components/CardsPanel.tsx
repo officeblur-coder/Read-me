@@ -4,12 +4,13 @@ import { supabase } from "../lib/supabase";
 import { lei } from "../lib/format";
 import Icon from "./Icon";
 import QrScanner from "./QrScanner";
+import GiftIssue, { GiftView } from "./GiftIssue";
 
 type Tx = { kind: "load" | "spend" | "block" | "unblock" | "edit"; amount: number; balance_after: number; note: string; by_name: string | null; created_at: string };
 type Status = "active" | "expired" | "empty" | "blocked";
 type Card = {
   exists: boolean; code: string; holder_name?: string; phone?: string; email?: string | null; balance?: number; loaded_total?: number; spent_total?: number;
-  expires_on?: string | null; blocked?: boolean; note?: string; created_at?: string; loaded_at?: string | null; status?: Status; tx?: Tx[];
+  expires_on?: string | null; blocked?: boolean; note?: string; gift_to?: string; message?: string; virtual?: boolean; created_at?: string; loaded_at?: string | null; status?: Status; tx?: Tx[];
 };
 type Row = Required<Pick<Card, "code" | "holder_name" | "phone" | "balance" | "loaded_total" | "spent_total" | "status">> & { email: string | null; expires_on: string | null; loaded_at: string | null; updated_at: string };
 type Waiter = { email: string; name: string; role: string };
@@ -38,7 +39,8 @@ const leftLabel = (iso?: string | null) => {
 export default function CardsPanel({ mode }: { mode: "reception" | "waiter" }) {
   const [isAdmin, setIsAdmin] = useState(false);
   useEffect(() => { supabase.rpc("qr_me").then(({ data }) => setIsAdmin(!!data?.admin)); }, []);
-  const [tab, setTab] = useState<"scan" | "list">("scan");
+  const [tab, setTab] = useState<"scan" | "issue" | "list">("scan");
+  const [showCard, setShowCard] = useState(false);
   const [scan, setScan] = useState(false);
   const [codeIn, setCodeIn] = useState("");
   const [card, setCard] = useState<Card | null>(null);
@@ -54,7 +56,7 @@ export default function CardsPanel({ mode }: { mode: "reception" | "waiter" }) {
 
   const say = (m: string, bad = false) => { setMsg({ m, bad }); if (!bad) setTimeout(() => setMsg(null), 4000); };
   const open = useCallback(async (code: string) => {
-    setScan(false); setBusy(true); setMsg(null); setSpend(""); setSpendNote(""); setAmt(null); setCustom("");
+    setScan(false); setBusy(true); setMsg(null); setShowCard(false); setSpend(""); setSpendNote(""); setAmt(null); setCustom("");
     const { data, error } = await supabase.rpc("qr_lookup", { p_code: code });
     setBusy(false);
     if (error) { say(error.message, true); return; }
@@ -97,6 +99,7 @@ export default function CardsPanel({ mode }: { mode: "reception" | "waiter" }) {
     <div className="qc">
       {mode === "reception" && <div className="qc-tabs">
         <button aria-pressed={tab === "scan"} onClick={() => setTab("scan")}><Icon name="tag" size={16} />Scanează / încarcă</button>
+        <button aria-pressed={tab === "issue"} onClick={() => setTab("issue")}><Icon name="star" size={16} />Emite card virtual</button>
         <button aria-pressed={tab === "list"} onClick={() => setTab("list")}><Icon name="orders" size={16} />Gestiune carduri</button>
       </div>}
 
@@ -151,6 +154,10 @@ export default function CardsPanel({ mode }: { mode: "reception" | "waiter" }) {
             <button className="qc-go" disabled={busy || (!card.exists && loadAmt <= 0) || !form.name.trim() || !form.phone.trim()} onClick={load}>
               {loadAmt > 0 ? `Încarcă ${lei(loadAmt)}` : "Salvează datele"}</button>
           </div>}
+          {mode === "reception" && card.exists && !card.blocked && <div className="qc-print">
+            <button className="rbtn" onClick={() => setShowCard(!showCard)}>{showCard ? "Ascunde cardul" : "Cardul 9:16 (print / imagine)"}</button>
+            {showCard && <GiftView data={{ code: card.code, amount: Number(card.balance), to: card.gift_to, message: card.message, expires: card.expires_on }} />}
+          </div>}
           {mode === "reception" && card.exists && <button className="qc-block" onClick={() => block(!card.blocked)}>{card.blocked ? "Deblochează cardul" : "Blochează cardul (pierdut / furat)"}</button>}
 
           {card.exists && (card.tx?.length || 0) > 0 && <div className="qc-tx"><p className="qc-lbl">Istoric</p>
@@ -159,6 +166,7 @@ export default function CardsPanel({ mode }: { mode: "reception" | "waiter" }) {
         </section>}
       </>}
 
+      {tab === "issue" && mode === "reception" && <GiftIssue onOpen={c => open(c)} />}
       {tab === "list" && mode === "reception" && <CardsList onOpen={c => open(c)} isAdmin={isAdmin} />}
       {scan && <QrScanner onResult={open} onClose={() => setScan(false)} />}
     </div>

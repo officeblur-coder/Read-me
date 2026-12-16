@@ -46,5 +46,16 @@ begin
   perform pg_temp.as_('00000000-0000-4000-8000-0000000000c1');
   r := public.qr_overview();
   perform pg_temp.ok(jsonb_array_length(r->'cards') = 1 and jsonb_array_length(r->'waiters') = 1, 'gestiune: cardurile și ospătarii');
+  -- card virtual: cod nou la fiecare emitere
+  r := public.qr_issue(200, 'Ion Pop', '0722', null, null, '', 'Maria', 'La mulți ani!');
+  perform pg_temp.ok(r->>'code' ~ '^LYRA-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$' and (r->>'balance')::numeric = 200 and r->>'virtual' = 'true'
+    and r->>'gift_to' = 'Maria' and r->>'message' = 'La mulți ani!' and r->'tx'->0->>'note' = 'card cadou virtual', 'card virtual emis cu 200 lei și cod nou');
+  e := (public.qr_issue(50, 'Ion Pop', '0722', null, null))->>'code';
+  perform pg_temp.ok(e <> r->>'code', 'a doua emitere: alt cod');
+  perform pg_temp.ok(pg_temp.err($q$select public.qr_issue(0, 'A', '07', null, null)$q$) like 'Alege valoarea%', 'card virtual fără sumă: refuzat');
+  perform pg_temp.ok((public.qr_set_text(e, 'Dana', 'Poftă bună'))->>'gift_to' = 'Dana', 'textul de pe card se poate schimba');
+  perform pg_temp.as_('00000000-0000-4000-8000-0000000000c2');
+  perform pg_temp.ok(pg_temp.err($q$select public.qr_issue(100, 'A', '07', null, null)$q$) like 'Doar recepția%', 'ospătarul nu emite carduri');
+  perform pg_temp.ok((public.qr_spend(e, 20))->>'balance' = '30.00', 'ospătarul scanează cardul virtual și scade consumația');
 end $$;
 rollback;

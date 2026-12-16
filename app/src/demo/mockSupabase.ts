@@ -376,6 +376,14 @@ function rpc(fn: string, args: Row = {}): Promise<{ data: any; error: any }> {
           } else if (c) { c.blocked = !!args.p_block; c.tx.unshift({ kind: args.p_block ? "block" : "unblock", amount: 0, balance_after: c.balance, note: args.p_note || "", by_name: "Recepție", created_at: iso() }); }
           save(); return res({ data: c ? info(c) : null, error: null });
         }
+        case "qr_issue": {
+          db.qrc = db.qrc || []; const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r4 = () => Array.from({ length: 4 }, () => A[Math.floor(Math.random() * 32)]).join("");
+          const a = Number(args.p_amount) || 0; if (a <= 0) return res({ data: null, error: { message: "Alege valoarea cardului." } });
+          const c: Row = { code: `LYRA-${r4()}-${r4()}`, holder_name: args.p_name, phone: args.p_phone, email: args.p_email || null, expires_on: args.p_expires, balance: a, loaded_total: a, spent_total: 0, blocked: false,
+            gift_to: args.p_to || "", message: args.p_message || "", virtual: true, created_at: iso(), updated_at: iso(),
+            tx: [{ kind: "load", amount: a, balance_after: a, note: args.p_note || "card cadou virtual", by_name: "Recepție", created_at: iso() }] };
+          db.qrc.push(c); save(); return res({ data: { ...structuredClone(c), exists: true, status: "active" }, error: null });
+        }
         case "qr_overview": return res({ data: { cards: (db.qrc || []).map((c: Row) => ({ ...c, status: c.blocked ? "blocked" : c.balance <= 0 ? "empty" : "active" })), waiters: [{ email: "ospatar@lyrasdelivery.ro", name: "Ospătar", role: "waiter" }] }, error: null });
         case "qr_set_user": return res({ data: null, error: null });
         case "platter_verify": { const o = db.platters.find((x: Row) => x.id === args.p_id)!; o.verified_at = args.p_ok ? iso() : null; o.verified_by = args.p_ok ? "Simona" : null; save(); return res({ data: null, error: null }); }

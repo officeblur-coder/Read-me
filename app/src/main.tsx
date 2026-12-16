@@ -56,6 +56,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
         {STAFF && <Route path="/curier" element={<Courier />} />}
         {STAFF && <Route path="/platouri" element={<Platouri />} />}
         {STAFF && <Route path="/ospatar" element={<Ospatar />} />}
+        {STAFF && <Route path="/carduri" element={<Ospatar desk />} />}
         <Route path="/platouri/plata/:token" element={<PlatouPlata />} />
         <Route path="/cont" element={<Account />} />
         <Route path="/confidentialitate" element={<Privacy />} />
