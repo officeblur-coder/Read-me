@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brandbook Pofte la Jar v2</title>
+<meta name="claude:search" content="Manual de identitate vizuală (brandbook) pentru restaurantul Pofte la Jar, varianta cu logo orizontal, flacără roșie și chevron auriu. Prezintă variantele de logo, zona de protecție, utilizările greșite, paleta de culori, tipografia, tonul vocii, stilul foto cu cărbuni aprinși și mockupuri: fațadă, meniu, pungă takeaway, cărți de vizită, șorț, suporturi de pahar, postare social și afiș. Pagină întunecată cu roșu, pergament și auriu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Rokkitt:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Layout: capitole numerotate pe o coloană lată; fiecare titlu e urmat de o linie aurie subțire, ca liniile din logo. */
+:root{
+  color-scheme: dark;
+  --carbune:#0A0A0A;
+  --fum:#171312;
+  --fum-2:#2B2421;
+  --flacara:#FA1704;
+  --jar:#C4160F;
+  --pergament:#FBEDD5;
+  --scanteie:#FCDA77;
+  --chihlimbar:#FCAA1F;
+  --kraft:#C9A271;
+  --display:"Rokkitt","Rockwell","Roboto Slab",Georgia,serif;
+  --body:"Barlow","Helvetica Neue",Arial,sans-serif;
+  --aur:linear-gradient(180deg,var(--scanteie),var(--chihlimbar));
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--carbune);color:var(--pergament);font-family:var(--body);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+h1,h2,h3{font-family:var(--display);font-weight:800;line-height:.98;margin:0;text-wrap:balance;text-transform:uppercase}
+p{margin:0;max-width:62ch}
+a{color:inherit}
+a:focus-visible{outline:2px solid var(--scanteie);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.label{font-family:var(--body);font-weight:600;letter-spacing:.28em;text-transform:uppercase;font-size:12.5px}
+section{padding:88px 0}
+.cap{display:flex;gap:20px;align-items:center;margin-bottom:40px}
+.cap .nr{font-family:var(--body);font-weight:700;font-size:15px;letter-spacing:.2em;color:var(--scanteie)}
+.cap h2{font-size:clamp(38px,5.6vw,62px)}
+.cap::after{content:"";flex:1;height:1.5px;background:var(--scanteie);opacity:.7;min-width:20px}
+.lead{font-size:20px;color:#cdbfa8;margin-bottom:40px}
+.perg{background:var(--pergament);color:var(--carbune)}
+.perg .lead,.perg .note{color:#5e5345}
+.perg .cap .nr{color:var(--jar)}
+.perg .cap::after{background:var(--carbune);opacity:.5}
+.chevron{display:block;fill:currentColor}
+
+/* Copertă */
+.coperta{position:relative;padding:64px 0 0;background:#000}
+.coperta .wrap{display:grid;grid-template-columns:1fr 1.15fr;gap:40px;align-items:center;position:relative;z-index:1}
+.coperta .logo{width:min(520px,100%);margin:0 auto}
+.coperta h1{font-size:clamp(46px,6.6vw,84px);margin:18px 0 22px}
+.coperta h1 span{color:var(--flacara)}
+.coperta .label{color:var(--scanteie)}
+.cuprins{display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:32px;padding:0;list-style:none}
+.cuprins a{display:block;font-weight:600;letter-spacing:.16em;text-transform:uppercase;font-size:12.5px;text-decoration:none;border:1.5px solid var(--fum-2);padding:8px 12px;border-radius:2px}
+.cuprins a:hover{border-color:var(--scanteie);color:var(--scanteie)}
+.coperta .jarbanda{height:210px;margin-top:8px;background:linear-gradient(#000,rgba(0,0,0,0) 55%),url(jar.jpg) center bottom/cover no-repeat}
+
+/* Poveste */
+.doua{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.valori{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:48px}
+.valoare{border-top:1.5px solid var(--scanteie);padding-top:16px}
+.valoare h3{font-size:27px;margin-bottom:8px}
+.valoare p{color:#cdbfa8;font-size:16px}
+
+/* Logo */
+.variante{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.var{border-radius:3px;padding:36px 24px 18px;display:flex;flex-direction:column;gap:22px;align-items:center;border:1.5px solid var(--fum-2)}
+.var img{width:100%;max-width:330px}
+.var .label{font-size:11.5px;letter-spacing:.2em;text-align:center}
+.v-negru{background:#000}.v-perg{background:var(--pergament);color:var(--carbune);border-color:var(--pergament)}
+.v-rosu{background:var(--jar);border-color:var(--jar)}.v-kraft{background:var(--kraft);color:var(--carbune);border-color:var(--kraft)}
+.constructie{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center;margin-top:64px}
+.protectie{background:var(--fum);border-radius:3px;padding:36px 24px;display:grid;place-items:center}
+.protectie .zona{position:relative;border:1.5px dashed var(--scanteie);padding:26px}
+.protectie .zona img{width:310px;outline:1px solid rgba(251,237,213,.25)}
+.protectie .x{position:absolute;font-weight:700;color:var(--scanteie);font-size:14px;line-height:1}
+.x.sus{top:6px;left:50%}.x.st{left:9px;top:50%}.x.dr{right:9px;top:50%}.x.jos{bottom:7px;left:50%}
+.reguli{display:grid;gap:22px}
+.reguli h3{font-size:25px;margin-bottom:6px}
+.reguli p{color:#cdbfa8}
+.minime{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap}
+.minime figure{margin:0;display:grid;gap:8px;justify-items:start}
+.minime figcaption{font-size:11.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#cdbfa8}
+
+/* Greșit */
+.gresit{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.gr{background:var(--fum);border-radius:3px;overflow:hidden}
+.gr .scena{height:200px;display:grid;place-items:center;overflow:hidden}
+.gr img{width:210px}
+.gr p{padding:12px 16px 14px;font-size:15.5px;border-top:1.5px solid var(--fum-2);display:flex;gap:10px}
+.gr p b{color:var(--flacara)}
+.g1 img{transform:scaleY(1.6) scaleX(.8)}
+.g2 img{transform:rotate(-14deg)}
+.g3 img{filter:hue-rotate(120deg)}
+.g4 .scena{background:var(--pergament)}
+.g5 img{filter:drop-shadow(0 0 12px #00e1ff) drop-shadow(5px 6px 0 #7a00ff)}
+.g6 img{width:520px;max-width:none;transform:translate(-90px,70px)}
+
+/* Culori */
+.culori{display:grid;grid-template-columns:2fr 1.5fr 1.5fr 1.2fr 1.2fr;border-radius:3px;overflow:hidden}
+.cul{padding:22px 18px;min-height:280px;display:flex;flex-direction:column;justify-content:flex-end;gap:3px}
+.cul h3{font-size:27px;margin-bottom:8px}
+.cul span{font-weight:500;font-size:14px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.c1{background:var(--flacara);color:#fff}.c2{background:#000;color:var(--pergament)}
+.c3{background:var(--pergament);box-shadow:inset 0 0 0 1.5px rgba(10,10,10,.18)}.c4{background:var(--scanteie)}.c5{background:var(--chihlimbar)}
+.proportii{display:flex;height:34px;border-radius:3px;overflow:hidden;margin:36px 0 12px}
+.proportii i{display:block}
+.note{font-size:15px}
+
+/* Tipografie */
+.tipo{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+.font{border:1.5px solid rgba(10,10,10,.2);border-radius:3px;padding:26px 24px;display:flex;flex-direction:column;gap:12px}
+.font .aa{font-size:100px;line-height:.9}
+.font .abc{font-size:18px;word-break:break-word}
+.font .rol{font-size:15px;color:#5e5345;margin-top:auto}
+.f-d .aa,.f-d .abc{font-family:var(--display);font-weight:800}
+.f-l .aa{font-weight:600}.f-l .abc{font-weight:600;letter-spacing:.28em;text-transform:uppercase;font-size:15px}
+.f-b .aa{font-weight:400}
+.ierarhie{margin-top:48px;border-top:1.5px solid var(--carbune);padding-top:28px;display:grid;gap:14px}
+.ierarhie .t1{font-family:var(--display);font-weight:800;font-size:clamp(42px,6.6vw,80px);line-height:.94;text-transform:uppercase}
+.ierarhie .t1 em{font-style:normal;color:var(--jar)}
+.ierarhie .t2{font-weight:700;letter-spacing:.28em;text-transform:uppercase;font-size:13px;color:var(--jar)}
+
+/* Voce + imagine */
+.voce{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.voce > div{background:var(--fum);border-radius:3px;padding:26px;border-top:1.5px solid var(--scanteie)}
+.voce h3{font-size:24px;margin-bottom:14px}
+.voce ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.voce li{font-family:var(--display);font-weight:700;font-size:23px;line-height:1.15}
+.voce .nu{border-top-color:var(--fum-2)}
+.voce .nu li{text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.6}
+.imagine{display:grid;grid-template-columns:1.25fr 1fr;gap:32px;margin-top:64px;align-items:center}
+.imagine .foto{height:300px;border-radius:3px;background:url(jar.jpg) center/cover}
+.imagine h3{font-size:25px;margin-bottom:8px}
+.imagine p{color:#cdbfa8;margin-bottom:18px}
+.imagine .chevron{width:220px;color:var(--chihlimbar)}
+
+/* Mockupuri */
+.mock{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.m{border-radius:3px;overflow:hidden;position:relative;min-height:430px;display:grid;place-items:center;padding:36px 24px 56px}
+.m > .label{position:absolute;left:18px;bottom:16px;font-size:11px;letter-spacing:.2em}
+.s3{grid-column:span 3}.s2{grid-column:span 2}.s4{grid-column:span 4}.s6{grid-column:span 6}
+
+.fatada{background:#1a1110;background-image:
+  linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.6)),
+  repeating-linear-gradient(0deg,transparent 0 26px,rgba(0,0,0,.55) 26px 29px),
+  repeating-linear-gradient(90deg,#33201b 0 62px,#241512 62px 65px,#3a241e 65px 127px,#241512 127px 130px);
+  padding:0;display:block;min-height:560px}
+.fatada .panou{position:absolute;left:8%;right:8%;top:40px;height:270px;background:#060606;border:1.5px solid var(--scanteie);box-shadow:0 0 0 8px #060606,0 22px 40px rgba(0,0,0,.8);display:grid;place-items:center}
+.fatada .panou img{width:min(330px,72%);filter:drop-shadow(0 0 22px rgba(250,23,4,.45))}
+.fatada .marchiza{position:absolute;left:8%;right:8%;top:330px;height:40px;background:var(--jar);border-bottom:4px solid var(--scanteie);clip-path:polygon(0 0,100% 0,103% 100%,-3% 100%);box-shadow:0 12px 18px rgba(0,0,0,.6)}
+.fatada .vitrina{position:absolute;left:11%;right:11%;top:370px;bottom:0;display:grid;grid-template-columns:1fr 110px 1fr;gap:14px}
+.fatada .vitrina i{display:block;background:radial-gradient(120% 90% at 50% 100%,#ffb347 0,#d9541a 35%,#40160b 78%,#160a07 100%);border:5px solid #060606;border-bottom:0;position:relative}
+.fatada .vitrina i:nth-child(2){background:linear-gradient(#17100e,#0c0807)}
+.fatada .vitrina i:nth-child(2)::after{content:"";position:absolute;right:12px;top:48%;width:5px;height:28px;background:var(--scanteie);border-radius:3px}
+.fatada .vitrina img{position:absolute;left:50%;top:26px;transform:translateX(-50%);width:120px;opacity:.92}
+.fatada > .label{z-index:2;background:#000;padding:5px 8px;left:12px;bottom:12px}
+
+.m-meniu{background:var(--fum)}
+.meniu{background:var(--pergament);color:var(--carbune);width:min(360px,100%);padding:26px 26px 20px;transform:rotate(-2deg);box-shadow:0 26px 50px rgba(0,0,0,.65)}
+.meniu > img{width:190px;margin:0 auto 6px}
+.meniu h4{font-family:var(--display);font-weight:800;font-size:23px;text-transform:uppercase;margin:16px 0 9px;color:var(--jar);border-bottom:1.5px solid var(--carbune);padding-bottom:3px;line-height:1}
+.meniu dl{margin:0;display:grid;gap:7px}
+.meniu dl div{display:flex;align-items:baseline;gap:6px;font-size:14.5px;line-height:1.2}
+.meniu dt{font-weight:600}
+.meniu dt small{display:block;font-weight:400;font-size:12px;color:#5e5345}
+.meniu dl div::after{content:"";order:1;flex:1;border-bottom:1.5px dotted rgba(10,10,10,.5)}
+.meniu dd{order:2;margin:0;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.meniu .sub{letter-spacing:.2em;text-transform:uppercase;font-size:9.5px;font-weight:600;text-align:center;margin-top:16px;color:#5e5345}
+
+.m-punga{background:var(--pergament);color:var(--carbune);align-items:end}
+.takeaway{display:flex;align-items:flex-end;gap:26px}
+.punga{position:relative;width:240px;height:300px;background:linear-gradient(90deg,#b98f5d 0,var(--kraft) 12%,#d2ad7e 50%,var(--kraft) 88%,#b98f5d 100%);clip-path:polygon(0 4%,8% 0,18% 4%,28% 0,38% 4%,50% 0,62% 4%,72% 0,82% 4%,92% 0,100% 4%,100% 100%,0 100%);display:grid;place-items:center;align-content:center;gap:14px;margin-top:60px}
+.punga img{width:190px}
+.punga span{font-weight:700;letter-spacing:.2em;font-size:9.5px;text-transform:uppercase}
+.punga-w{position:relative;filter:drop-shadow(0 18px 18px rgba(0,0,0,.28))}
+.punga-w::before{content:"";position:absolute;left:50%;top:0;transform:translateX(-50%);width:104px;height:90px;border:7px solid #a67c4b;border-bottom:0;border-radius:52px 52px 0 0}
+.pahar{width:108px;filter:drop-shadow(0 14px 14px rgba(0,0,0,.28))}
+.pahar .capac{height:14px;background:var(--jar);border-radius:6px 6px 2px 2px;margin:0 -4px}
+.pahar .corp{height:160px;background:#0a0a0a;clip-path:polygon(0 0,100% 0,86% 100%,14% 100%);display:grid;place-items:center}
+.pahar img{width:78px}
+
+.m-cv{background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),url(jar.jpg) center/cover}
+.cv-w{position:relative;width:min(410px,100%);height:320px}
+.cv{position:absolute;width:300px;max-width:82%;aspect-ratio:90/50;border-radius:4px;box-shadow:0 20px 36px rgba(0,0,0,.7)}
+.cv.fata{background:#000;border:1px solid var(--fum-2);left:0;top:8px;transform:rotate(-7deg);display:grid;place-items:center}
+.cv.fata img{width:66%}
+.cv.spate{background:var(--pergament);color:var(--carbune);right:0;bottom:12px;transform:rotate(5deg);padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between}
+.cv.spate b{font-family:var(--display);font-weight:800;font-size:23px;text-transform:uppercase;line-height:1;display:block}
+.cv.spate em{font-style:normal;font-weight:700;letter-spacing:.22em;font-size:9.5px;text-transform:uppercase;color:var(--jar)}
+.cv.spate p{font-size:12px;line-height:1.45}
+.cv.spate svg{color:var(--jar);width:70px}
+
+.m-sort{background:#cdbfa8;color:var(--carbune)}
+.sort{position:relative;width:250px}
+.sort svg{width:100%;display:block;filter:drop-shadow(0 18px 16px rgba(0,0,0,.35))}
+.sort img{position:absolute;left:50%;top:29%;width:54%;transform:translateX(-50%)}
+
+.m-suport{background:var(--fum)}
+.suporturi{position:relative;width:250px;height:310px}
+.suport{position:absolute;width:176px;height:176px;border-radius:50%;display:grid;place-items:center;box-shadow:0 14px 26px rgba(0,0,0,.6)}
+.suport img{width:80%}
+.suport.a{background:var(--jar);left:0;top:0}
+.suport.b{background:#000;right:0;bottom:0;box-shadow:0 14px 26px rgba(0,0,0,.6),inset 0 0 0 1.5px var(--scanteie),inset 0 0 0 7px #000,inset 0 0 0 8px rgba(252,218,119,.5)}
+
+.m-social{background:var(--pergament);color:var(--carbune)}
+.post{width:min(310px,100%);aspect-ratio:1;background:linear-gradient(rgba(0,0,0,.82),rgba(0,0,0,.25)),url(jar.jpg) center bottom/cover;color:var(--pergament);padding:22px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 22px 40px rgba(0,0,0,.35)}
+.post .label{font-size:10px;color:var(--scanteie)}
+.post b{font-family:var(--display);font-weight:800;font-size:38px;line-height:.94;text-transform:uppercase;display:block}
+.post b span{color:var(--scanteie)}
+.post img{width:120px;align-self:flex-end}
+
+.m-afis{background:#1d1917}
+.afis{width:min(250px,100%);background:#000;padding:8px;box-shadow:0 24px 44px rgba(0,0,0,.7),0 0 0 1px var(--fum-2)}
+.afis img{width:100%}
+.afis div{font-family:var(--display);font-weight:800;text-transform:uppercase;text-align:center;font-size:22px;line-height:1;padding:14px 6px 4px}
+.afis small{display:block;text-align:center;font-weight:600;letter-spacing:.24em;text-transform:uppercase;font-size:9.5px;color:var(--scanteie);padding-bottom:10px}
+
+footer{padding:44px 0 60px;border-top:1.5px solid var(--scanteie);color:#cdbfa8;font-size:15px}
+footer .wrap{display:flex;gap:24px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+footer img{width:130px}
+
+@media (max-width:900px){
+  .coperta .wrap,.doua,.constructie,.imagine{grid-template-columns:1fr}
+  .gresit,.valori{grid-template-columns:repeat(2,1fr)}
+  .tipo{grid-template-columns:1fr}
+  .culori{grid-template-columns:1fr 1fr}
+  .cul{min-height:160px}
+  .s2,.s3,.s4{grid-column:span 6}
+  section{padding:60px 0}
+  .fatada .panou{height:200px}.fatada .panou img{width:min(250px,72%)}.fatada .marchiza{top:260px}.fatada .vitrina{top:300px}.fatada{min-height:480px}
+}
+@media (max-width:520px){
+  .variante,.gresit,.valori,.voce,.culori{grid-template-columns:1fr}
+  .takeaway{gap:14px}
+  .punga{width:190px;height:260px}.punga img{width:150px}
+  .protectie .zona img{width:220px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="chevron" viewBox="0 0 420 100">
+    <path d="M0 4l150 6 60 58 60-58 150-6-140 20-70 72-70-72z"/>
+    <path d="M210 0l5.3 13.2 14.2 1-10.9 9.1 3.5 13.8L210 29.5l-12.1 7.6 3.5-13.8-10.9-9.1 14.2-1z"/>
+  </symbol>
+</svg>
+
+<header class="coperta">
+  <div class="wrap">
+    <div>
+      <div class="label">Manual de identitate vizuală · v2.0 · 2026</div>
+      <h1>Pofte<br>la <span>Jar</span></h1>
+      <p class="lead" style="margin-bottom:0">Regulile după care arată, sună și se poartă brandul, de la firma de la intrare până la șervețelul de pe masă.</p>
+      <ul class="cuprins">
+        <li><a href="#poveste">01 Poveste</a></li>
+        <li><a href="#logo">02 Logo</a></li>
+        <li><a href="#gresit">03 Așa nu</a></li>
+        <li><a href="#culori">04 Culori</a></li>
+        <li><a href="#tipografie">05 Tipografie</a></li>
+        <li><a href="#voce">06 Voce și imagine</a></li>
+        <li><a href="#mockupuri">07 Mockupuri</a></li>
+      </ul>
+    </div>
+    <img class="logo" src="logo.png" alt="Logo Pofte la Jar: flacără roșie deasupra numelui, cuvântul Restaurant și un chevron auriu cu stea">
+  </div>
+  <div class="jarbanda" role="img" aria-label="Cărbuni aprinși"></div>
+</header>
+
+<section id="poveste">
+  <div class="wrap">
+    <div class="cap"><span class="nr">01</span><h2>Povestea</h2></div>
+    <div class="doua">
+      <p class="lead" style="color:var(--pergament);font-size:24px;line-height:1.35">Jarul nu se grăbește. Carnea stă pe grătar cât trebuie, iar pofta se face singură, de la primul fum care iese pe ușă.</p>
+      <div style="display:grid;gap:16px">
+        <p>Pofte la Jar este un restaurant de grătar pe cărbuni. Identitatea lui pornește de la ce vezi în logo: flacăra, litera veche de firmă pictată, tocită de vreme, și chevronul auriu cu stea, ca un semn de casă bună.</p>
+        <p>Brandul vorbește direct și cald, ca o gazdă care îți pune farfuria în față fără multe explicații. Arată a loc cu tradiție: fond închis, lumină de jar, detalii aurii puține.</p>
+      </div>
+    </div>
+    <div class="valori">
+      <div class="valoare"><h3>Foc adevărat</h3><p>Gătim pe cărbuni, la vedere. Roșul din identitate este roșul flăcării, iar fotografia pornește mereu de la jar.</p></div>
+      <div class="valoare"><h3>Meșteșug</h3><p>Litera tocită și liniile subțiri vorbesc despre lucrul făcut cu mâna și cu răbdare.</p></div>
+      <div class="valoare"><h3>Masă deschisă</h3><p>Ton prietenos, fără pretenții. Vorbim cu „tu” și chemăm lumea la masă.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="logo" style="background:linear-gradient(var(--carbune),#120f0e)">
+  <div class="wrap">
+    <div class="cap"><span class="nr">02</span><h2>Logo</h2></div>
+    <p class="lead">Logo-ul are patru părți care stau mereu împreună: flacăra, numele, cuvântul „Restaurant” între linii și chevronul cu stea. Varianta color pe negru este cea principală.</p>
+    <div class="variante">
+      <div class="var v-negru"><img src="logo.png" alt="Logo color pe fond negru"><span class="label">Principal · pe fond închis</span></div>
+      <div class="var v-perg"><img src="logo-deschis.png" alt="Logo color cu litere negre pe fond pergament"><span class="label">Color · pe fond deschis</span></div>
+      <div class="var v-rosu"><img src="logo-alb.png" alt="Logo într-o singură culoare, pergament pe roșu"><span class="label">Monocrom pergament · pe roșu sau pe fotografie</span></div>
+      <div class="var v-kraft"><img src="logo-negru.png" alt="Logo într-o singură culoare, negru pe kraft"><span class="label">Monocrom negru · tipar într-o culoare</span></div>
+    </div>
+
+    <div class="constructie">
+      <div class="protectie">
+        <div class="zona">
+          <span class="x sus">x</span><span class="x st">x</span><span class="x dr">x</span><span class="x jos">x</span>
+          <img src="logo.png" alt="Logo cu zona de protecție marcată">
+        </div>
+      </div>
+      <div class="reguli">
+        <div><h3>Zona de protecție</h3><p>În jurul logo-ului rămâne liber un spațiu egal cu x, unde x este jumătate din înălțimea literelor din nume. Niciun text, margine sau alt logo nu intră în acest spațiu.</p></div>
+        <div><h3>Dimensiune minimă</h3><p>Tipar: 35 mm lățime. Ecran: 140 px lățime. Sub aceste valori cuvântul „Restaurant” și liniile subțiri se pierd.</p></div>
+        <div class="minime">
+          <figure><img src="logo.png" alt="" style="width:220px"><figcaption>Recomandat · 220 px+</figcaption></figure>
+          <figure><img src="logo.png" alt="" style="width:140px"><figcaption>Minim · 140 px</figcaption></figure>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="gresit">
+  <div class="wrap">
+    <div class="cap"><span class="nr">03</span><h2>Așa nu</h2></div>
+    <p class="lead">Șase greșeli care strică logo-ul. Dacă un material are nevoie de una dintre ele, materialul se schimbă, nu logo-ul.</p>
+    <div class="gresit">
+      <div class="gr g1"><div class="scena"><img src="logo.png" alt=""></div><p><b>✕</b>Nu îl întinde și nu îl turti.</p></div>
+      <div class="gr g2"><div class="scena"><img src="logo.png" alt=""></div><p><b>✕</b>Nu îl roti.</p></div>
+      <div class="gr g3"><div class="scena"><img src="logo.png" alt=""></div><p><b>✕</b>Nu îi schimba culorile.</p></div>
+      <div class="gr g4"><div class="scena"><img src="logo.png" alt=""></div><p><b>✕</b>Nu pune varianta de fond închis pe fond deschis. Literele dispar.</p></div>
+      <div class="gr g5"><div class="scena"><img src="logo.png" alt=""></div><p><b>✕</b>Fără umbre, străluciri sau contururi adăugate.</p></div>
+      <div class="gr g6"><div class="scena"><img src="logo.png" alt=""></div><p><b>✕</b>Nu îl decupa și nu despărți flacăra de nume.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="culori" class="perg">
+  <div class="wrap">
+    <div class="cap"><span class="nr">04</span><h2>Culori</h2></div>
+    <p class="lead">Cinci culori, toate scoase din logo. Negrul ține fundalul, roșul atrage privirea, pergamentul poartă textul, iar aurul apare puțin, ca scânteile.</p>
+    <div class="culori">
+      <div class="cul c1"><h3>Flacără</h3><span>HEX #FA1704</span><span>RGB 250 · 23 · 4</span><span>CMYK 0 · 95 · 100 · 0</span></div>
+      <div class="cul c2"><h3>Cărbune</h3><span>HEX #0A0A0A</span><span>RGB 10 · 10 · 10</span><span>CMYK 60 · 40 · 40 · 100</span></div>
+      <div class="cul c3"><h3>Pergament</h3><span>HEX #FBEDD5</span><span>RGB 251 · 237 · 213</span><span>CMYK 0 · 6 · 16 · 0</span></div>
+      <div class="cul c4"><h3>Scânteie</h3><span>HEX #FCDA77</span><span>RGB 252 · 218 · 119</span><span>CMYK 0 · 13 · 60 · 0</span></div>
+      <div class="cul c5"><h3>Chihlimbar</h3><span>HEX #FCAA1F</span><span>RGB 252 · 170 · 31</span><span>CMYK 0 · 38 · 92 · 0</span></div>
+    </div>
+    <div class="proportii" aria-label="Proporții de folosire: cărbune 60%, pergament 20%, flacără 15%, auriu 5%">
+      <i style="flex:60;background:var(--carbune)"></i><i style="flex:20;background:var(--pergament);box-shadow:inset 0 0 0 1.5px rgba(10,10,10,.18)"></i><i style="flex:15;background:var(--flacara)"></i><i style="flex:5;background:linear-gradient(90deg,var(--scanteie),var(--chihlimbar))"></i>
+    </div>
+    <p class="note">Proporții orientative într-un material: 60% cărbune, 20% pergament, 15% flacără, 5% auriu. Scânteie și Chihlimbar formează împreună degradeul chevronului; separat se folosesc doar pentru linii subțiri și detalii. Valorile CMYK sunt de pornire și se verifică pe probă de tipar.</p>
+  </div>
+</section>
+
+<section id="tipografie" class="perg" style="padding-top:0">
+  <div class="wrap">
+    <div class="cap"><span class="nr">05</span><h2>Tipografie</h2></div>
+    <p class="lead">Două familii gratuite (Google Fonts), cu diacritice românești complete. Literele din logo sunt desenate și nu se rescriu cu aceste fonturi.</p>
+    <div class="tipo">
+      <div class="font f-d"><span class="label">Titluri</span><div class="aa">Jă</div><div class="abc">ABCDEFGHIJKLMNOPRSȘTȚUVZ ĂÂÎ 0123456789</div><p class="rol"><b>Rokkitt ExtraBold.</b> Slab cu aer de firmă veche, potrivit lângă literele din logo. Titluri, afișe, prețuri mari. Mereu cu majuscule.</p></div>
+      <div class="font f-l"><span class="label">Etichete</span><div class="aa">Jă</div><div class="abc">Grătar · Garnituri · Băuturi</div><p class="rol"><b>Barlow SemiBold.</b> Majuscule mici, foarte spațiate, ca „RESTAURANT” din logo. Categorii de meniu, etichete, semnalistică.</p></div>
+      <div class="font f-b"><span class="label">Text</span><div class="aa">Jă</div><div class="abc">Ceafă de porc ținută o noapte în usturoi și cimbru, apoi pe jar.</div><p class="rol"><b>Barlow Regular / Medium.</b> Descrieri de preparate, texte lungi, site.</p></div>
+    </div>
+    <div class="ierarhie">
+      <div class="t2">Joi · de la ora 18:00</div>
+      <div class="t1">Seara de <em>coaste</em><br>afumate</div>
+      <p>Opt ore la fum de fag, zece minute pe jar. Vin cu murături de casă și cartofi țărănești.</p>
+    </div>
+  </div>
+</section>
+
+<section id="voce">
+  <div class="wrap">
+    <div class="cap"><span class="nr">06</span><h2>Voce și imagine</h2></div>
+    <p class="lead">Scurt, cald, cu poftă. Vorbim ca la masă, cu „tu”, și lăsăm mâncarea să facă impresie.</p>
+    <div class="voce">
+      <div><h3>Spunem</h3><ul>
+        <li>Azi aprindem jarul la 12:00.</li>
+        <li>Micii ies în zece minute. Merită.</li>
+        <li>Vino flămând.</li>
+        <li>Luat de pe jar, dus acasă.</li>
+      </ul></div>
+      <div class="nu"><h3>Nu spunem</h3><ul>
+        <li>Experiență culinară premium.</li>
+        <li>Vă rugăm să aveți amabilitatea să așteptați.</li>
+        <li>Cei mai buni mici din univers!!!</li>
+        <li>Soluții gastronomice pentru orice ocazie.</li>
+      </ul></div>
+    </div>
+    <div class="imagine">
+      <div class="foto" role="img" aria-label="Fotografie cu cărbuni aprinși, în stilul brandului"></div>
+      <div>
+        <h3>Stil foto</h3>
+        <p>Fond aproape negru, lumină caldă venită doar de la jar, fum și scântei. Cadre strânse pe cărbune, grătar și carne. Fără blitz, fără fundaluri albe, fără filtre reci.</p>
+        <h3>Chevronul cu stea</h3>
+        <p>Scos din logo, se folosește singur ca semn de final sau despărțitor, în auriu, niciodată mai lat decât logo-ul de pe același material.</p>
+        <svg class="chevron" viewBox="0 0 420 100" role="img" aria-label="Chevronul cu stea"><use href="#chevron"/></svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="mockupuri" style="padding-top:0">
+  <div class="wrap">
+    <div class="cap"><span class="nr">07</span><h2>Mockupuri</h2></div>
+    <p class="lead">Cum arată identitatea în lume. Preparatele, prețurile și datele de contact sunt exemple.</p>
+    <div class="mock">
+
+      <div class="m s6 fatada">
+        <div class="panou"><img src="logo.png" alt="Panou de firmă cu logo-ul deasupra intrării"></div>
+        <div class="marchiza"></div>
+        <div class="vitrina"><i><img src="logo-alb.png" alt=""></i><i></i><i><img src="logo-alb.png" alt=""></i></div>
+        <span class="label">Fațadă · panou luminos, marchiză, autocolant vitrină</span>
+      </div>
+
+      <div class="m s3 m-meniu">
+        <div class="meniu">
+          <img src="logo-deschis.png" alt="Logo">
+          <h4>De pe jar</h4>
+          <dl>
+            <div><dt>Mici<small>5 bucăți, muștar, pâine de casă</small></dt><dd>32 lei</dd></div>
+            <div><dt>Ceafă de porc<small>usturoi și cimbru</small></dt><dd>46 lei</dd></div>
+            <div><dt>Cârnați de casă</dt><dd>42 lei</dd></div>
+            <div><dt>Frigărui de pui</dt><dd>39 lei</dd></div>
+            <div><dt>Coaste afumate<small>8 ore la fum de fag</small></dt><dd>64 lei</dd></div>
+          </dl>
+          <h4>Lângă</h4>
+          <dl>
+            <div><dt>Cartofi țărănești</dt><dd>16 lei</dd></div>
+            <div><dt>Mămăligă la grătar</dt><dd>12 lei</dd></div>
+            <div><dt>Murături de casă</dt><dd>12 lei</dd></div>
+          </dl>
+          <div class="sub">Totul se face la comandă · 15–20 de minute</div>
+        </div>
+        <span class="label">Meniu A4</span>
+      </div>
+
+      <div class="m s3 m-punga">
+        <div class="takeaway">
+          <div class="punga-w"><div class="punga"><img src="logo-negru.png" alt="Logo negru pe pungă kraft"><span>Luat de pe jar, dus acasă</span></div></div>
+          <div class="pahar"><div class="capac"></div><div class="corp"><img src="logo-alb.png" alt="Logo pergament pe pahar negru"></div></div>
+        </div>
+        <span class="label">Takeaway · pungă kraft și pahar</span>
+      </div>
+
+      <div class="m s4 m-cv">
+        <div class="cv-w">
+          <div class="cv fata"><img src="logo.png" alt="Fața cărții de vizită"></div>
+          <div class="cv spate">
+            <div><b>Andrei Popescu</b><em>Maestru grătar</em></div>
+            <svg class="chevron" viewBox="0 0 420 100" aria-hidden="true"><use href="#chevron"/></svg>
+            <p>Str. Exemplu 12, București<br>07xx xxx xxx · poftelajar.example</p>
+          </div>
+        </div>
+        <span class="label">Cărți de vizită · 90 × 50 mm</span>
+      </div>
+
+      <div class="m s2 m-sort">
+        <div class="sort">
+          <svg viewBox="0 0 250 360" aria-hidden="true">
+            <path d="M88 38C96 6 154 6 162 38" fill="none" stroke="#C4160F" stroke-width="7"/>
+            <path d="M0 150h34M216 150h34" stroke="#C4160F" stroke-width="7"/>
+            <path d="M84 34h82c4 52 30 86 62 100v214H22V134c32-14 58-48 62-100z" fill="#0A0A0A"/>
+            <path d="M70 252h110v60H70z" fill="none" stroke="#2B2421" stroke-width="3"/>
+          </svg>
+          <img src="logo.png" alt="Logo pe pieptul șorțului">
+        </div>
+        <span class="label">Șorț echipă</span>
+      </div>
+
+      <div class="m s2 m-suport">
+        <div class="suporturi">
+          <div class="suport a"><img src="logo-alb.png" alt="Suport de pahar roșu cu logo pergament"></div>
+          <div class="suport b"><img src="logo.png" alt="Suport de pahar negru cu logo color"></div>
+        </div>
+        <span class="label">Suporturi de pahar · ⌀ 95 mm</span>
+      </div>
+
+      <div class="m s2 m-social">
+        <div class="post">
+          <span class="label">Vineri · sâmbătă · duminică</span>
+          <b>Azi aprindem<br>jarul la <span>12:00</span></b>
+          <img src="logo-alb.png" alt="Logo">
+        </div>
+        <span class="label">Postare social · 1080 × 1080</span>
+      </div>
+
+      <div class="m s2 m-afis">
+        <div class="afis">
+          <img src="vizual.jpg" alt="Imaginea-cheie a brandului: logo-ul peste cărbuni aprinși">
+          <div>Vino flămând</div>
+          <small>Deschis zilnic · 12–23</small>
+        </div>
+        <span class="label">Afiș · imaginea-cheie</span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Brandbook Pofte la Jar · v2.0 · decembrie 2026. Fișiere de logo incluse: color pentru fond închis, color pentru fond deschis, monocrom pergament, monocrom negru (PNG cu fundal transparent).</p>
+    <img src="logo.png" alt="">
+  </div>
+</footer>
+
+</body>
+</html>
