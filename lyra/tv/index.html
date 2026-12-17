@@ -128,7 +128,7 @@ const IMG = n => `img/${n}.jpg`, BG = n => `img/bg/${n}.jpg`;
 
 /* ---------- storyboard (seconds) ---------- */
 const XF = 0.8;                       // cross-fade between scenes
-const SCENES = [
+const SCENES_ALL = [
   { type: "intro", dur: 6 },
   { type: "festive" },
   { type: "xmas" },
@@ -157,6 +157,10 @@ const SCENES = [
   { type: "trio", cat: "limonade", ids: ["limonada-capsuni", "limonada-soc", "apple-pie"] },
   { type: "outro", dur: 8 }
 ];
+// holiday scenes (Platoul Festiv + bucate de sărbători) disappear automatically from 2 January 2027,
+// or on demand with ?noxmas (used to render the post-holiday video)
+const NOXMAS = /[?&]noxmas\b/.test(location.search) || Date.now() >= new Date(2027, 0, 2).getTime();
+const SCENES = NOXMAS ? SCENES_ALL.filter(s => s.type !== "festive" && s.type !== "xmas") : SCENES_ALL;
 SCENES.forEach(s => { s.dur = s.dur || (s.type === "festive" ? 9.5 : s.type === "xmas" ? 8.5 : s.type === "hero" ? 6.6 : 7.4); });
 let acc = 0; SCENES.forEach(s => { s.start = acc; acc += s.dur - XF; });
 const TOTAL = acc + XF;               // loops seamlessly: outro fades into intro
