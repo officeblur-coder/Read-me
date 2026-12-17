@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>KitzAlpen Restaurant · Flyer A5</title>
+<style>
+/* A5 portrait, 3 mm bleed on every side: 154 × 216 mm. Keep text at least 6 mm inside the trim (= 9 mm from the edge). */
+@page{size:154mm 216mm;margin:0}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:500;src:url(fonts/cormorant-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'Cormorant Garamond';font-weight:500;src:url(fonts/cormorant-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'Cormorant Garamond';font-weight:600;src:url(fonts/cormorant-garamond-latin-600-normal.woff2)}
+@font-face{font-family:Manrope;font-weight:400;src:url(fonts/manrope-latin-400-normal.woff2)}
+@font-face{font-family:Manrope;font-weight:600;src:url(fonts/manrope-latin-600-normal.woff2)}
+@font-face{font-family:Manrope;font-weight:700;src:url(fonts/manrope-latin-700-normal.woff2)}
+:root{--deep:#121a16;--ink:#1d2721;--gold:#b8925a;--gold-l:#dcc08a;--cream:#f4efe4;--paper:#f3ede3}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#777}
+.page{position:relative;width:154mm;height:216mm;overflow:hidden;page-break-after:always;font-family:Manrope,sans-serif;color:var(--cream);background:var(--deep);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page:last-child{page-break-after:auto}
+.safe{position:absolute;inset:9mm}
+.serif{font-family:'Cormorant Garamond',Georgia,serif}
+.it{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:500}
+.kick{font-size:6.6pt;font-weight:700;letter-spacing:.34em;text-transform:uppercase;color:var(--gold-l)}
+.en{font-family:'Cormorant Garamond',serif;font-style:italic;color:rgba(244,239,228,.66)}
+svg.contours{position:absolute;inset:0;width:100%;height:100%}
+svg.contours path,svg.contours ellipse{fill:none;stroke:rgba(220,192,138,.18);stroke-width:.6}
+.snow i{position:absolute;border-radius:50%;background:#fff}
+.gline{height:.35mm;background:linear-gradient(90deg,var(--gold-l),transparent)}
+/* front */
+.hero{position:absolute;inset:0}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:38% 50%}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,26,22,.82) 0%,rgba(18,26,22,.25) 24%,rgba(18,26,22,0) 38%,rgba(18,26,22,.55) 54%,rgba(18,26,22,.95) 72%,#121a16 100%)}
+.ridge{position:absolute;left:0;right:0;width:100%}
+.badge{display:inline-flex;align-items:center;gap:2.4mm;padding:1.8mm 3.6mm;border-radius:20mm;border:.3mm solid rgba(220,192,138,.6);background:rgba(18,26,22,.55);font-size:7.2pt;font-weight:600}
+.badge b{color:var(--gold-l)}
+.hours{display:grid;grid-template-columns:1fr 1fr;gap:3mm}
+.hours div{border-top:.3mm solid rgba(220,192,138,.55);padding-top:2.2mm}
+.hours p:first-child{font-size:6.3pt;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--gold-l)}
+.hours .t{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:17pt;line-height:1.1;margin-top:1mm;font-variant-numeric:lining-nums}
+.hours .d{font-size:7pt;color:rgba(244,239,228,.78)}
+/* back */
+.back{background:var(--paper);color:var(--ink)}
+.back .kick{color:var(--gold)}
+.back .en{color:rgba(29,39,33,.6)}
+.dishes{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}
+.dish{position:relative}
+.dish .im{aspect-ratio:1.4/1;border-radius:2.6mm;overflow:hidden;box-shadow:0 2mm 4mm -2mm rgba(0,0,0,.45)}
+.dish img{width:100%;height:100%;object-fit:cover}
+.dish p{margin-top:1.6mm;font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:500;font-size:10.5pt;line-height:1.05}
+.dish small{display:block;font-family:Manrope;font-style:normal;font-size:5.6pt;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-top:.6mm}
+.qrs{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+.qr{display:flex;align-items:center;gap:3.4mm;text-align:left;border-radius:3.4mm;background:#fff;padding:3.4mm;text-align:center;box-shadow:0 2.4mm 6mm -3mm rgba(0,0,0,.35);border:.3mm solid rgba(184,146,90,.45)}
+.qr img{display:block;width:29mm;height:29mm;margin:0 auto}
+.qr b{display:block;margin-top:0;font-size:7pt;letter-spacing:.2em;text-transform:uppercase}
+.qr span{display:block;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:9pt;color:rgba(29,39,33,.62)}
+.foot{position:absolute;left:0;right:0;bottom:0;height:37mm;background:var(--deep);color:var(--cream)}
+.icon{display:inline-grid;place-items:center;width:5.4mm;height:5.4mm;border-radius:50%;border:.3mm solid rgba(220,192,138,.6);color:var(--gold-l);margin-right:2mm;vertical-align:middle}
+</style>
+</head>
+<body>
+
+<!-- ================= FRONT ================= -->
+<section class="page">
+  <div class="hero"><img src="img/hero.jpg" alt=""></div>
+  <div class="shade"></div>
+  <svg class="contours" viewBox="0 0 154 216" preserveAspectRatio="none" style="opacity:.55">
+    <path d="M-5 150 C 30 140, 60 162, 90 152 S 140 136, 160 150"/><path d="M-5 160 C 30 150, 60 172, 90 162 S 140 146, 160 160"/>
+    <path d="M-5 171 C 30 161, 60 183, 90 173 S 140 157, 160 171"/><path d="M-5 183 C 30 173, 60 195, 90 185 S 140 169, 160 183"/>
+  </svg>
+  <div class="snow" id="snowF"></div>
+  <!-- top: brand -->
+  <div style="position:absolute;left:12mm;right:12mm;top:12mm;display:flex;justify-content:space-between;align-items:flex-start">
+    <div style="display:flex;align-items:center;gap:2.6mm">
+      <svg viewBox="0 0 68 34" style="width:11mm;height:5.5mm"><path d="M2 32 L24 6 L33 17 L44 2 L66 32" fill="none" stroke="#dcc08a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      <div><div class="serif" style="font-weight:600;font-size:13pt;letter-spacing:.3em;line-height:1">KITZALPEN</div><div style="font-size:4.8pt;font-weight:700;letter-spacing:.32em;color:var(--gold-l);margin-top:.8mm">PENSION · CHALET · HOLLERSBACH</div></div>
+    </div>
+    <span class="badge">❄ <b>Winter</b> 2026 · 27</span>
+  </div>
+  <!-- bottom: title -->
+  <div style="position:absolute;left:12mm;right:12mm;bottom:13mm">
+    <p class="kick">Restaurant & Bar · Hollersbach</p>
+    <h1 class="it" style="font-size:42pt;line-height:.92;margin-top:3mm;letter-spacing:-.005em">Am Tisch.<br><span style="color:var(--gold-l)">Mitten in den Bergen.</span></h1>
+    <p class="en" style="font-size:13pt;margin-top:2mm">At the table – right in the mountains.</p>
+    <div class="gline" style="width:42mm;margin:4.5mm 0"></div>
+    <p style="font-size:8pt;line-height:1.5;color:rgba(244,239,228,.88);max-width:112mm">Alpenküche, Klassiker und Hausgemachtes – in der warmen Gaststube und an der Bar.<span class="en" style="font-size:9.5pt"> Alpine cooking, classics and homemade dishes.</span></p>
+    <div class="hours" style="margin-top:5mm">
+      <div><p>Frühstück · Breakfast</p><p class="t">8 – 10 Uhr</p><p class="d">täglich · daily</p></div>
+      <div><p>Abendessen · Dinner</p><p class="t">17 – 21 Uhr</p><p class="d">Di – So · Tue – Sun</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BACK ================= -->
+<section class="page back">
+  <svg class="contours" viewBox="0 0 154 216" preserveAspectRatio="none" style="opacity:.9">
+    <path d="M-5 20 C 30 12, 60 30, 90 22 S 140 8, 160 20" style="stroke:rgba(184,146,90,.22)"/><path d="M-5 30 C 30 22, 60 40, 90 32 S 140 18, 160 30" style="stroke:rgba(184,146,90,.22)"/>
+    <ellipse cx="128" cy="22" rx="14" ry="8" style="stroke:rgba(184,146,90,.22)"/><ellipse cx="128" cy="22" rx="24" ry="14" style="stroke:rgba(184,146,90,.22)"/>
+  </svg>
+  <div style="position:absolute;left:12mm;right:12mm;top:12mm">
+    <p class="kick">Kitzalpen Küche · Speisekarte</p>
+    <h2 class="it" style="font-size:25pt;line-height:1;margin-top:2.4mm">Unsere Klassiker.</h2>
+    <p class="en" style="font-size:11pt;margin-top:1mm">Our classics – the full menu online.</p>
+    <div class="dishes" style="margin-top:5mm">
+      <div class="dish"><div class="im"><img src="img/d-schnitzel-kitz.jpg" alt=""></div><p>Schnitzel Kitzalpen<small>Kitzalpen schnitzel</small></p></div>
+      <div class="dish"><div class="im"><img src="img/d-spaetzle.jpg" alt=""></div><p>Käsespätzle<small>Cheese spätzle</small></p></div>
+      <div class="dish"><div class="im"><img src="img/d-rindsgulasch.jpg" alt=""></div><p>Rindsgulasch<small>Beef goulash</small></p></div>
+      <div class="dish"><div class="im"><img src="img/d-forelle.jpg" alt=""></div><p>Bio-Forelle<small>Organic trout</small></p></div>
+      <div class="dish"><div class="im"><img src="img/d-eleven.jpg" alt=""></div><p>Eleven Burger<small>Black Angus</small></p></div>
+      <div class="dish"><div class="im"><img src="img/d-kaiserschmarrn.jpg" alt=""></div><p>Kaiserschmarrn<small>Emperor’s pancake</small></p></div>
+    </div>
+  </div>
+  <div class="qrs" style="position:absolute;left:12mm;right:12mm;top:121.5mm">
+    <div class="qr"><img src="img/qr-menu.png" alt=""><div><b>Speisekarte</b><span>Menu · scannen & entdecken</span><span style="font-size:7.5pt;margin-top:1.2mm">mit Preisen & Allergenen</span></div></div>
+    <div class="qr"><img src="img/qr-maps.png" alt=""><div><b>Route</b><span>Google Maps · Directions</span><span style="font-size:7.5pt;margin-top:1.2mm">Reitlehen 42, Hollersbach</span></div></div>
+  </div>
+  <div class="foot">
+    <svg class="ridge" viewBox="0 0 154 8" preserveAspectRatio="none" style="top:-7.9mm;height:8mm"><path fill="#121a16" d="M0 6 L10 4 L17 5 L26 1.5 L34 4.5 L43 3 L53 5.5 L63 1 L72 4 L80 2.6 L91 5 L100 .6 L110 4.4 L120 3 L130 5 L140 2 L148 4.2 L154 3.4 L154 8 L0 8Z"/></svg>
+    <div class="snow" id="snowB"></div>
+    <div style="position:absolute;left:12mm;right:12mm;top:7mm;display:flex;justify-content:space-between;gap:6mm">
+      <div>
+        <p class="kick">Pension KitzAlpen</p>
+        <p class="it" style="font-size:15pt;margin-top:1.6mm;line-height:1.05">Reitlehen 42<br>5731 Hollersbach im Pinzgau</p>
+      </div>
+      <div style="text-align:right;font-size:7.6pt;line-height:2;font-weight:600">
+        <div><span class="icon"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>www.kitzalpen.at</div>
+        <div><span class="icon"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span>+43 664 2376571</div>
+        <div style="font-size:6.6pt;color:rgba(244,239,228,.7);font-weight:400">Telefon & WhatsApp · Tischreservierung · table booking</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+// deterministic snow (same on every print)
+function snow(id, n, w, h, ymax, y0 = 0) {
+  const el = document.getElementById(id); let s = '';
+  for (let i = 0; i < n; i++) { const r = (k) => { const x = Math.sin(i * 12.9898 + k * 78.233 + n) * 43758.5453; return x - Math.floor(x); };
+    const z = .5 + r(2) * 1.3; s += `<i style="left:${(r(1) * w).toFixed(1)}mm;top:${(y0 + r(3) * ymax).toFixed(1)}mm;width:${z.toFixed(2)}mm;height:${z.toFixed(2)}mm;opacity:${(.25 + r(4) * .6).toFixed(2)};filter:blur(${(r(5) * .25).toFixed(2)}mm)"></i>`; }
+  el.innerHTML = s;
+}
+snow('snowF', 80, 154, 216, 95, 32);
+</script>
+</body>
+</html>

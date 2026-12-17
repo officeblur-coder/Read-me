@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KitzAlpen · TV</title>
+<style>
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:500;src:url(fonts/cormorant-garamond-latin-500-italic.woff2) format('woff2')}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:500;src:url(fonts/cormorant-garamond-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:600;src:url(fonts/cormorant-garamond-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Manrope;font-weight:400;src:url(fonts/manrope-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Manrope;font-weight:600;src:url(fonts/manrope-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Manrope;font-weight:700;src:url(fonts/manrope-latin-700-normal.woff2) format('woff2')}
+:root{--deep:#111915;--ink:#1d2721;--green:#243129;--gold:#c9a36a;--gold-l:#e2c58f;--cream:#f4efe4;--paper:#f2ece2}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;cursor:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:var(--deep);color:var(--cream);font-family:Manrope,system-ui,sans-serif}
+.serif{font-family:'Cormorant Garamond',Georgia,serif}
+.s{position:absolute;inset:0;visibility:hidden;overflow:hidden}
+.s.on{visibility:visible}
+/* slide in / out */
+.s.on{animation:sIn 1s ease both,sOut 1s ease 7s both}
+@keyframes sIn{from{opacity:0}to{opacity:1}}
+@keyframes sOut{from{opacity:1}to{opacity:0}}
+/* photos: Ken Burns */
+.ph{position:absolute;overflow:hidden;background:var(--ink)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.s.on .kb img{animation:kb 9s linear both}
+.s.on .kb2 img{animation:kb2 9s linear both}
+.s.on .kb3 img{animation:kb3 9s linear both}
+@keyframes kb{from{transform:scale(1.14) translate(1.5%,1%)}to{transform:scale(1.02) translate(0,0)}}
+@keyframes kb2{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.14) translate(-1.5%,-1%)}}
+@keyframes kb3{from{transform:scale(1.12) translate(-2%,0)}to{transform:scale(1.12) translate(2%,0)}}
+/* reveals */
+.s.on .rv-up{animation:rvUp 1.3s cubic-bezier(.7,0,.2,1) both}
+.s.on .rv-l{animation:rvL 1.3s cubic-bezier(.7,0,.2,1) both}
+.s.on .rv-r{animation:rvR 1.3s cubic-bezier(.7,0,.2,1) both}
+@keyframes rvUp{from{clip-path:inset(100% 0 0 0 round 26px)}to{clip-path:inset(0 0 0 0 round 26px)}}
+@keyframes rvL{from{clip-path:inset(0 100% 0 0 round 26px)}to{clip-path:inset(0 0 0 0 round 26px)}}
+@keyframes rvR{from{clip-path:inset(0 0 0 100% round 26px)}to{clip-path:inset(0 0 0 0 round 26px)}}
+.round{border-radius:26px;box-shadow:0 50px 90px -40px rgba(0,0,0,.85)}
+.frame::after{content:'';position:absolute;inset:14px;border:1.5px solid rgba(255,255,255,.5);border-radius:16px;pointer-events:none}
+/* text */
+.kick{font-size:22px;font-weight:700;letter-spacing:.42em;text-transform:uppercase;color:var(--gold-l)}
+.h{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:500;line-height:.98;letter-spacing:-.005em}
+.sub{font-size:20px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:rgba(244,239,228,.7)}
+.lead{font-size:30px;line-height:1.45;color:rgba(244,239,228,.88)}
+.ln{display:block;overflow:hidden;padding-bottom:.08em}
+.ln>span{display:inline-block}
+.s.on .up>span,.s.on .up{animation:up 1.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes up{from{transform:translateY(110%);opacity:0}to{transform:none;opacity:1}}
+.s.on .fade{animation:fade 1s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.d1{animation-delay:.35s!important}.d2{animation-delay:.6s!important}.d3{animation-delay:.85s!important}.d4{animation-delay:1.1s!important}.d5{animation-delay:1.35s!important}.d6{animation-delay:1.6s!important}.d7{animation-delay:1.85s!important}.d8{animation-delay:2.1s!important}
+.gline{height:2px;background:linear-gradient(90deg,var(--gold),transparent);transform-origin:left}
+.s.on .gline{animation:gl 1.4s cubic-bezier(.7,0,.2,1) .5s both}
+@keyframes gl{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.pill{display:inline-flex;align-items:center;gap:14px;padding:14px 26px;border-radius:999px;border:1.5px solid rgba(226,197,143,.55);font-size:24px;font-weight:600;color:var(--cream);background:rgba(17,25,21,.45);backdrop-filter:blur(6px)}
+.pill b{color:var(--gold-l);font-weight:700}
+/* decorations */
+svg.contours{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+svg.contours path,svg.contours ellipse{fill:none;stroke:rgba(226,197,143,.16);stroke-width:1.2;stroke-dasharray:1}
+.s.on svg.contours path,.s.on svg.contours ellipse{animation:draw 3.2s ease-in-out both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.peak path{stroke-dasharray:1}
+.s.on .peak path{animation:draw 1.6s ease-in-out .2s both}
+.ridge{position:absolute;left:0;right:0;bottom:-2px;height:150px;width:100%}
+.s.on .ridge{animation:ridge 2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ridge{from{transform:translateY(60%)}to{transform:none}}
+.grad-l{position:absolute;inset:0;background:linear-gradient(90deg,rgba(17,25,21,.94) 0%,rgba(17,25,21,.78) 38%,rgba(17,25,21,.15) 70%,rgba(17,25,21,0) 100%)}
+.grad-b{position:absolute;inset:0;background:linear-gradient(0deg,rgba(17,25,21,.92) 0%,rgba(17,25,21,.4) 40%,rgba(17,25,21,.1) 70%,rgba(17,25,21,.35) 100%)}
+.num{position:absolute;font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:500;font-size:420px;line-height:.8;color:transparent;-webkit-text-stroke:1.5px rgba(226,197,143,.32)}
+.s.on .num{animation:numIn 8s linear both}
+@keyframes numIn{from{transform:translateY(40px);opacity:0}12%{opacity:1}to{transform:translateY(-40px);opacity:1}}
+/* snow */
+.snow{position:absolute;inset:0;pointer-events:none}
+.snow i{position:absolute;top:-20px;width:var(--z);height:var(--z);border-radius:50%;background:rgba(255,255,255,.85);filter:blur(.6px)}
+.s.on .snow i{animation:fall var(--d) linear var(--w) both}
+@keyframes fall{from{transform:translate(0,-20px)}to{transform:translate(var(--x),1120px)}}
+/* summer */
+.sun i{background:rgba(255,226,160,.9);filter:blur(1px)}
+.s.on .sun i{animation:rise var(--d) linear var(--w) both}
+@keyframes rise{from{transform:translate(0,1100px)}to{transform:translate(var(--x),-40px)}}
+.sunglow{position:absolute;right:-200px;top:-260px;width:1100px;height:1100px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,140,.35),rgba(255,214,140,.08) 40%,transparent 65%);pointer-events:none}
+.s.on .sunglow{animation:glow 8s ease-in-out both}
+@keyframes glow{from{opacity:0;transform:scale(.85)}30%{opacity:1}to{opacity:1;transform:scale(1.05)}}
+/* winter → summer wipe */
+.s.on .wipe{animation:wipe 2.6s cubic-bezier(.7,0,.2,1) .6s both}
+@keyframes wipe{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+.wipe-line{position:absolute;top:0;bottom:0;width:4px;background:linear-gradient(transparent,var(--gold-l),transparent);box-shadow:0 0 30px 8px rgba(226,197,143,.5)}
+.s.on .wipe-line{animation:wipeLine 2.6s cubic-bezier(.7,0,.2,1) .6s both}
+@keyframes wipeLine{from{left:100%;opacity:1}90%{opacity:1}to{left:0;opacity:0}}
+/* chrome */
+.brand{position:absolute;left:84px;top:64px;display:flex;align-items:center;gap:18px;z-index:50}
+.brand b{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:34px;letter-spacing:.32em}
+.brand small{display:block;font-size:12.5px;font-weight:700;letter-spacing:.34em;color:var(--gold-l);margin-top:2px}
+.clock{position:absolute;right:84px;top:62px;z-index:50;text-align:right}
+.clock b{display:block;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:54px;line-height:1}
+.clock span{font-size:15px;font-weight:600;letter-spacing:.26em;text-transform:uppercase;color:rgba(244,239,228,.7)}
+.prog{position:absolute;left:84px;right:84px;bottom:44px;z-index:50;display:flex;gap:10px}
+.prog i{flex:1;height:3px;border-radius:3px;background:rgba(244,239,228,.22);overflow:hidden}
+.prog i b{display:block;height:100%;width:0;background:var(--gold-l)}
+.dish{position:absolute;overflow:hidden;border-radius:22px;box-shadow:0 40px 70px -36px rgba(0,0,0,.9)}
+.dish img{width:100%;height:100%;object-fit:cover}
+.dish .hm{position:absolute;left:18px;top:18px;z-index:2;padding:9px 18px 9px 16px;border-radius:40px;background:var(--gold-l);color:#1d2721;font:700 17px/1 Manrope,sans-serif;letter-spacing:.16em;text-transform:uppercase;font-style:normal;box-shadow:0 10px 24px -10px rgba(0,0,0,.7);display:flex;align-items:center;gap:8px}
+.dish .hm::before{content:'';width:8px;height:8px;border-radius:50%;background:#1d2721}
+.dish span{position:absolute;left:0;right:0;bottom:0;padding:40px 22px 18px;background:linear-gradient(0deg,rgba(17,25,21,.92),transparent);font-family:'Cormorant Garamond',serif;font-style:italic;font-size:32px}
+.s.on .pop{animation:pop .9s cubic-bezier(.2,.8,.2,1.25) both}
+@keyframes pop{from{transform:scale(.82) translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.icon{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:rgba(201,163,106,.16);border:1.5px solid rgba(226,197,143,.5);color:var(--gold-l)}
+.qr{background:var(--cream);padding:18px;border-radius:22px;box-shadow:0 40px 80px -30px rgba(0,0,0,.8)}
+.qr img{display:block;width:260px;height:260px;image-rendering:pixelated}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="brand" id="brand">
+    <svg class="peak" viewBox="0 0 68 34" width="62" height="31"><path pathLength="1" d="M2 32 L24 6 L33 17 L44 2 L66 32" fill="none" stroke="#e2c58f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    <div><b>KITZALPEN</b><small>PENSION · CHALET · HOLLERSBACH</small></div>
+  </div>
+  <div class="clock" id="clock"><b id="clk">--:--</b><span id="dte"></span></div>
+  <div class="prog" id="prog"></div>
+</div>
+
+<template id="contours"><svg class="contours" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <path pathLength="1" d="M-50 200 C 300 120, 600 330, 960 240 S 1600 90, 1980 260"/><path pathLength="1" d="M-50 300 C 300 220, 600 430, 960 340 S 1600 190, 1980 360"/>
+  <path pathLength="1" d="M-50 410 C 300 330, 600 540, 960 450 S 1600 300, 1980 470"/><path pathLength="1" d="M-50 530 C 300 450, 600 660, 960 570 S 1600 420, 1980 590"/>
+  <path pathLength="1" d="M-50 660 C 300 580, 600 790, 960 700 S 1600 550, 1980 720"/><path pathLength="1" d="M-50 800 C 300 720, 600 930, 960 840 S 1600 690, 1980 860"/>
+  <ellipse pathLength="1" cx="1480" cy="300" rx="120" ry="70"/><ellipse pathLength="1" cx="1480" cy="300" rx="210" ry="130"/><ellipse pathLength="1" cx="1480" cy="300" rx="300" ry="190"/>
+</svg></template>
+<template id="ridge"><svg class="ridge" viewBox="0 0 1920 150" preserveAspectRatio="none"><path fill="#111915" d="M0 110 L120 80 L200 96 L310 40 L400 84 L510 60 L630 98 L750 30 L860 76 L960 56 L1090 96 L1200 18 L1320 84 L1440 58 L1560 92 L1680 44 L1800 82 L1920 64 L1920 150 L0 150Z"/></svg></template>
+
+<script>
+/* ---------- slides (8 s each, 1 s cross-fade). Texts: facts published on kitzalpen.at ---------- */
+const P = (cls, img, style, extra = '') => `<div class="ph ${cls}" style="${style}"><img src="img/${img}.jpg" alt=""></div>${extra}`;
+const SNOW = (n) => { let s = '<div class="snow">'; for (let i = 0; i < n; i++) { const r = (k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
+  s += `<i style="left:${(r(1) * 100).toFixed(1)}%;--z:${(3 + r(2) * 6).toFixed(1)}px;--d:${(6 + r(3) * 6).toFixed(1)}s;--w:${(-r(4) * 6).toFixed(1)}s;--x:${((r(5) - .5) * 160).toFixed(0)}px;opacity:${(.35 + r(6) * .6).toFixed(2)}"></i>`; } return s + '</div>'; };
+const SUN = () => { let s = '<div class="sunglow"></div><div class="snow sun">'; for (let i = 0; i < 26; i++) { const r = (k) => { const x = Math.sin(i * 9.17 + k * 41.3) * 43758.5453; return x - Math.floor(x); };
+  s += `<i style="left:${(r(1) * 100).toFixed(1)}%;--z:${(3 + r(2) * 4).toFixed(1)}px;--d:${(10 + r(3) * 8).toFixed(1)}s;--w:${(-r(4) * 10).toFixed(1)}s;--x:${((r(5) - .5) * 220).toFixed(0)}px;opacity:${(.25 + r(6) * .4).toFixed(2)}"></i>`; } return s + '</div>'; };
+const C = () => document.getElementById('contours').innerHTML;
+const R = () => document.getElementById('ridge').innerHTML;
+const TITLE = (lines, size, cls = '') => `<h1 class="h ${cls}" style="font-size:${size}px">${lines.map((l, i) => `<span class="ln"><span class="up d${i + 1}">${l}</span></span>`).join('')}</h1>`;
+const ICON = {
+  bus: '<path d="M6 4h12a2 2 0 0 1 2 2v10H4V6a2 2 0 0 1 2-2Z"/><path d="M4 11h16M7 16v3M17 16v3"/>',
+  ski: '<path d="M4 20 20 4M7 21l2-2M3 17l2-2"/><path d="M9 6l3 3"/>',
+  wifi: '<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/>',
+  card: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/>',
+  car: '<path d="M5 16h14l-1.5-5a2 2 0 0 0-1.9-1.4H8.4A2 2 0 0 0 6.5 11Z"/><path d="M4 16v3h3v-3M17 16v3h3v-3"/>',
+  cup: '<path d="M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5Z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v2M12 3v2"/>',
+};
+const ic = (k) => `<div class="icon"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg></div>`;
+
+const SLIDES = [
+  // 1 welcome
+  `${P('kb', 'w-first', 'inset:0')}<div class="grad-b"></div><div style="position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 45%,rgba(17,25,21,.62),rgba(17,25,21,.25))"></div>${C()}${SNOW(70)}
+   <div style="position:absolute;left:0;right:0;top:300px;text-align:center">
+     <svg class="peak" viewBox="0 0 68 34" width="120" height="60"><path pathLength="1" d="M2 32 L24 6 L33 17 L44 2 L66 32" fill="none" stroke="#e2c58f" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>
+     <p class="kick fade d1" style="margin-top:26px">Hollersbach im Pinzgau</p>
+     ${TITLE(['Willkommen'], 190, '')}
+     <p class="serif fade d4" style="font-size:52px;font-style:italic;color:var(--gold-l);margin-top:6px">Welcome · Welkom · Bun venit</p>
+     <div class="gline" style="width:460px;margin:34px auto 0"></div>
+     <p class="sub fade d5" style="margin-top:28px">Pension · Chalet · Restaurant & Bar</p>
+   </div>${R()}`,
+  // 2 pension
+  `${C()}<div class="num" style="right:40px;top:120px">02</div>
+   ${P('kb round frame rv-l', 'aerial', 'left:820px;top:170px;width:1016px;height:600px')}
+   ${P('kb2 round frame rv-up d3', 'entrance', 'left:820px;top:800px;width:496px;height:236px')}
+   ${P('kb3 round frame rv-up d4', 'w-night', 'left:1340px;top:800px;width:496px;height:236px')}
+   <div style="position:absolute;left:84px;top:300px;width:680px">
+     <p class="kick fade">Die Pension · The guesthouse</p>
+     ${TITLE(['Ihr Zuhause', 'in den Alpen.'], 116)}
+     <div class="gline" style="width:300px;margin:30px 0"></div>
+     <p class="lead fade d4">Mitten im Nationalpark Hohe Tauern – rund 2 km zur Panoramabahn ins Skigebiet KitzSki.</p>
+     <p class="serif fade d5" style="font-size:30px;font-style:italic;color:rgba(244,239,228,.62);margin-top:14px">In the Hohe Tauern National Park – about 2 km to the Panoramabahn into KitzSki.</p>
+   </div>`,
+  // 3 halls
+  `${P('kb', 'hall', 'inset:0')}<div class="grad-l"></div>${C()}
+   ${P('kb2 round frame rv-r d3', 'hall2', 'left:1250px;top:190px;width:586px;height:400px')}
+   ${P('kb3 round frame rv-r d5', 'hall3', 'left:1250px;top:620px;width:586px;height:400px')}
+   <div style="position:absolute;left:84px;top:330px;width:900px">
+     <p class="kick fade">Willkommen im Haus · Welcome</p>
+     ${TITLE(['Ankommen.', 'Wohlfühlen.'], 136)}
+     <div class="gline" style="width:300px;margin:30px 0"></div>
+     <p class="lead fade d4">Altholz, warmes Licht und alpine Details – vom ersten Schritt an.</p>
+     <p class="serif fade d5" style="font-size:32px;font-style:italic;color:rgba(244,239,228,.62);margin-top:10px">Old wood, warm light and alpine details.</p>
+   </div>`,
+  // 4 rooms
+  `${P('kb', 'room', 'inset:0')}<div class="grad-l"></div>${C()}
+   ${P('kb2 round frame rv-r d3', 'room2', 'left:1250px;top:190px;width:586px;height:400px')}
+   ${P('kb3 round frame rv-r d5', 'room3', 'left:1250px;top:620px;width:586px;height:400px')}
+   <div style="position:absolute;left:84px;top:280px;width:900px">
+     <p class="kick fade">Zimmer · Rooms</p>
+     ${TITLE(['Gemütlich.', 'Alpin. Ruhig.'], 132)}
+     <div class="gline" style="width:300px;margin:30px 0"></div>
+     <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:10px">
+       <span class="pill fade d4"><b>17</b> Zimmer · rooms</span><span class="pill fade d5"><b>4</b> Kategorien</span><span class="pill fade d6">bis <b>4</b> Gäste</span>
+     </div>
+     <p class="lead fade d7" style="margin-top:26px">Doppel-, Dreibett-, Familien- und Vierbettzimmer.</p>
+   </div>`,
+  // 5 bath
+  `${C()}<div class="num" style="left:40px;bottom:70px">05</div>
+   ${P('kb2 round frame rv-up', 'bath', 'left:84px;top:170px;width:1000px;height:750px')}
+   <div style="position:absolute;left:1170px;top:330px;width:660px">
+     <p class="kick fade">Badezimmer · Bathroom</p>
+     ${TITLE(['Neu gestaltet.', 'Hell & modern.'], 104)}
+     <div class="gline" style="width:300px;margin:30px 0"></div>
+     <p class="lead fade d4">Eigenes Badezimmer mit Dusche.</p>
+     <p class="serif fade d5" style="font-size:32px;font-style:italic;color:rgba(244,239,228,.62);margin-top:10px">Newly renovated · private bathroom with shower.</p>
+   </div>`,
+  // 6 skiraum
+  `${P('kb', 'w-ski', 'inset:0')}<div class="grad-l"></div>${SNOW(40)}
+   ${P('kb2 round frame rv-r d3', 'w-ski2', 'left:1250px;top:190px;width:586px;height:400px')}
+   ${P('kb3 round frame rv-r d5', 'w-ski3', 'left:1250px;top:620px;width:586px;height:400px')}
+   <div style="position:absolute;left:84px;top:330px;width:900px">
+     <p class="kick fade">Skiraum · Ski room</p>
+     ${TITLE(['Ski abstellen.', 'Schuhe trocknen.'], 124)}
+     <div class="gline" style="width:300px;margin:30px 0"></div>
+     <p class="lead fade d4">Eigener Skiraum mit Schuhtrocknern – morgens warm in den Skischuh.</p>
+     <p class="serif fade d5" style="font-size:32px;font-style:italic;color:rgba(244,239,228,.62);margin-top:10px">Ski room with boot dryers.</p>
+   </div>`,
+  // 7 chalet winter
+  `${P('kb', 'chalet', 'inset:0')}<div class="grad-l"></div>${SNOW(70)}
+   <div style="position:absolute;left:84px;top:250px;width:860px">
+     <p class="kick fade">Das Chalet · Winter</p>
+     ${TITLE(['Ihr eigenes', 'Chalet', 'im Schnee.'], 136)}
+     <div class="gline" style="width:300px;margin:30px 0"></div>
+     <p class="lead fade d5">Ein ganzes Haus nur für Sie – direkt neben der Pension.</p>
+     <p class="serif fade d6" style="font-size:32px;font-style:italic;color:rgba(244,239,228,.62);margin-top:10px">A whole house just for you – next to the guesthouse.</p>
+   </div>
+   ${P('kb2 round frame rv-r d3', 'ch-night', 'left:1250px;top:170px;width:586px;height:390px')}
+   ${P('kb3 round frame rv-r d5', 'chalet2', 'left:1250px;top:590px;width:586px;height:420px')}${R()}`,
+  // 8 chalet inside
+  `${C()}<div class="num" style="right:40px;bottom:80px">08</div>
+   ${P('kb round frame rv-l', 'ch-in1', 'left:84px;top:170px;width:880px;height:560px')}
+   ${P('kb2 round frame rv-up d2', 'ch-bunk', 'left:84px;top:756px;width:428px;height:270px')}
+   ${P('kb3 round frame rv-up d3', 'chalet-table', 'left:536px;top:756px;width:428px;height:270px')}
+   ${P('kb2 round frame rv-r d4', 'ch-bath', 'left:1000px;top:170px;width:400px;height:300px')}
+   <div style="position:absolute;left:1000px;top:520px;width:840px">
+     <p class="kick fade">Innen · Inside</p>
+     ${TITLE(['Holz, Wärme,', 'viel Platz.'], 104)}
+     <div class="gline" style="width:300px;margin:26px 0"></div>
+     <div style="display:flex;flex-wrap:wrap;gap:14px">
+       <span class="pill fade d5">bis <b>4</b> Gäste</span><span class="pill fade d6"><b>2</b> Schlafzimmer</span><span class="pill fade d7">Voll ausgestattete Küche</span><span class="pill fade d8">Bad mit WC</span>
+     </div>
+   </div>`,
+  // 9 restaurant
+  `${C()}<div class="num" style="right:40px;top:120px">09</div>
+   ${P('kb round frame rv-l', 'w-rest', 'left:84px;top:170px;width:1060px;height:640px')}
+   ${P('kb2 round frame rv-up d3', 'w-rest2', 'left:84px;top:836px;width:520px;height:200px')}
+   ${P('kb3 round frame rv-up d4', 'w-rest3', 'left:624px;top:836px;width:520px;height:200px')}
+   <div style="position:absolute;left:1220px;top:290px;width:620px">
+     <p class="kick fade">Restaurant</p>
+     ${TITLE(['Am Tisch.', 'Mitten in', 'den Bergen.'], 104)}
+     <div class="gline" style="width:300px;margin:30px 0"></div>
+     <div style="display:flex;flex-direction:column;gap:14px;align-items:flex-start">
+       <span class="pill fade d5">${'Frühstück'} · täglich <b>8 – 10</b> Uhr</span>
+       <span class="pill fade d6">Abendessen · Di – So <b>17 – 21</b> Uhr</span>
+     </div>
+   </div>`,
+  // 10 breakfast
+  `${P('kb', 'w-bf', 'inset:0')}<div class="grad-l"></div>${C()}
+   <div style="position:absolute;left:84px;top:330px;width:900px">
+     <p class="kick fade">Frühstück · Breakfast</p>
+     ${TITLE(['Guten Morgen', 'in den Bergen.'], 128)}
+     <div class="gline" style="width:300px;margin:30px 0"></div>
+     <span class="pill fade d4">Frühstücksbuffet · täglich <b>8 – 10</b> Uhr</span>
+     <p class="serif fade d5" style="font-size:32px;font-style:italic;color:rgba(244,239,228,.62);margin-top:22px">Breakfast buffet · daily 8 – 10 am</p>
+   </div>`,
+  // 11 kitchen
+  `${C()}
+   <div style="position:absolute;left:84px;top:170px;width:1752px;display:flex;justify-content:space-between;align-items:flex-end">
+     <div><p class="kick fade">Kitzalpen Küche</p>${TITLE(['Alpenküche, Klassiker & Hausgemachtes.'], 84)}</div>
+     <p class="lead fade d4" style="text-align:right;font-size:26px">Die ganze Speisekarte<br>auf <b style="color:var(--gold-l)">kitzalpen.at</b></p>
+   </div>
+   ${[['m-wiener', 'Wiener Schnitzel'], ['m-english', 'Englisches Frühstück'], ['m-bolognese', 'Penne Bolognese'], ['m-gemuese', 'Gemüsesymphonie'], ['m-brownie', 'Brownie mit Pfirsich']]
+     .map(([img, cap], i) => `<div class="dish pop d${i + 2}" style="left:${84 + i * 356}px;top:380px;width:328px;height:464px"><img src="img/${img}.jpg" alt="" style="object-fit:contain;background:#1d2721"><em class="hm">Hausgemacht</em>${cap ? `<span>${cap}</span>` : ''}</div>`).join('')}`,
+  // 12 winter terrace
+  `${C()}${SNOW(60)}<div class="num" style="left:40px;bottom:70px">12</div>
+   ${P('kb2 round frame rv-up', 'w-terrace', 'left:1180px;top:110px;width:600px;height:900px')}
+   <div style="position:absolute;left:84px;top:330px;width:980px">
+     <p class="kick fade">Sonnenterrasse · Winter</p>
+     ${TITLE(['Wintersonne', 'auf der Terrasse.'], 124)}
+     <div class="gline" style="width:300px;margin:30px 0"></div>
+     <p class="lead fade d4">Abendlicht über den Bergen – direkt vor dem Restaurant.</p>
+     <p class="serif fade d5" style="font-size:32px;font-style:italic;color:rgba(244,239,228,.62);margin-top:10px">Winter sun on the terrace, right outside the restaurant.</p>
+   </div>`,
+  // 13 bar
+  `${P('kb', 'w-bar', 'inset:0')}<div class="grad-l"></div>${C()}
+   ${P('kb2 round frame rv-r d3', 'w-bar3', 'left:1290px;top:190px;width:546px;height:400px')}
+   ${P('kb3 round frame rv-r d5', 'w-bar2', 'left:1290px;top:620px;width:546px;height:400px')}
+   <div style="position:absolute;left:84px;top:330px;width:900px">
+     <p class="kick fade">Bar & Stube</p>
+     ${TITLE(['Danach', 'auf ein Glas.'], 136)}
+     <div class="gline" style="width:300px;margin:30px 0"></div>
+     <p class="lead fade d4">Aperitif, Bier, Wein und Glühwein – in der warmen Stube.</p>
+   </div>`,
+  // 14 winter activities
+  `${P('kb3', 'ski', 'inset:0')}<div class="grad-b"></div>${SNOW(80)}
+   ${P('kb round frame rv-up d2', 'gondola', 'left:84px;top:600px;width:420px;height:300px')}
+   ${P('kb2 round frame rv-up d3', 'park', 'left:530px;top:600px;width:420px;height:300px')}
+   ${P('kb round frame rv-up d4', 'rodel', 'left:976px;top:600px;width:420px;height:300px')}
+   ${P('kb2 round frame rv-up d5', 'snowshoe', 'left:1422px;top:600px;width:414px;height:300px')}
+   <div style="position:absolute;left:84px;top:190px;width:1500px">
+     <p class="kick fade">Winter · Aktivitäten</p>
+     ${TITLE(['Ski, Rodeln, Schneeschuh.'], 118)}
+     <p class="lead fade d4" style="margin-top:18px">KitzSki direkt vor der Tür – rund 2 km zur Panoramabahn Kitzbüheler Alpen.</p>
+   </div>
+   <div style="position:absolute;left:84px;top:918px;display:flex;gap:26px;font-size:20px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(244,239,228,.78)">
+     <span class="fade d5" style="width:420px">KitzSki</span><span class="fade d6" style="width:420px">Snowpark</span><span class="fade d7" style="width:420px">Rodeln</span><span class="fade d8">Schneeschuh</span>
+   </div>`,
+  // 15 season change
+  `<div class="ph kb" style="inset:0 50% 0 0"><img src="img/house.jpg" alt=""></div><div class="ph kb2 wipe" style="inset:0"><img src="img/s-main.jpg" alt=""></div>
+   <div style="position:absolute;inset:0;background:radial-gradient(60% 70% at 50% 50%,rgba(17,25,21,.55),rgba(17,25,21,.2))"></div>
+   <div class="wipe-line"></div>
+   <div style="position:absolute;left:0;right:0;top:360px;text-align:center">
+     <p class="kick fade d3">Winter · Sommer</p>
+     ${TITLE(['Und im Sommer …'], 170)}
+     <p class="serif fade d5" style="font-size:44px;font-style:italic;color:var(--gold-l);margin-top:14px">… and in summer</p>
+   </div>`,
+  // 16 summer
+  `${P('kb', 's-main', 'inset:0')}<div class="grad-l"></div>${SUN()}
+   ${P('kb2 round frame rv-r d3', 's-house2', 'left:1290px;top:560px;width:546px;height:420px')}
+   <div style="position:absolute;left:84px;top:300px;width:900px">
+     <p class="kick fade">Sommer · Summer</p>
+     ${TITLE(['Grüne Almen.', 'Lange Tage.'], 132)}
+     <div class="gline" style="width:300px;margin:30px 0"></div>
+     <p class="lead fade d4">Die Pension mit Sonnenterrasse – mitten im Nationalpark Hohe Tauern.</p>
+   </div>`,
+  // 17 chalet summer
+  `${P('kb', 's-chalet', 'inset:0')}<div class="grad-l"></div>${SUN()}
+   <div style="position:absolute;left:84px;top:250px;width:860px">
+     <p class="kick fade">Das Chalet · Sommer</p>
+     ${TITLE(['Ihr Chalet', 'im Grünen.'], 140)}
+     <div class="gline" style="width:300px;margin:30px 0"></div>
+     <p class="lead fade d4">Zwischen Wald und Wiese – privat, ruhig, nur für Sie.</p>
+     <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:26px">
+       <span class="pill fade d5">bis <b>4</b> Gäste</span><span class="pill fade d6"><b>2</b> Schlafzimmer</span>
+     </div>
+   </div>
+   ${P('kb2 round frame rv-r d3', 's-chalet2', 'left:1250px;top:170px;width:586px;height:390px')}
+   ${P('kb3 round frame rv-r d5', 's-chalet3', 'left:1250px;top:590px;width:586px;height:420px')}`,
+  // 18 chalet summer inside
+  `${C()}<div class="num" style="left:40px;bottom:80px">18</div>
+   ${P('kb2 round frame rv-up', 'ch-in2', 'left:900px;top:170px;width:936px;height:560px')}
+   ${P('kb round frame rv-up d2', 'ch-porch', 'left:900px;top:756px;width:456px;height:270px')}
+   ${P('kb3 round frame rv-up d3', 'ch-ext', 'left:1380px;top:756px;width:456px;height:270px')}
+   <div style="position:absolute;left:84px;top:330px;width:760px">
+     <p class="kick fade">Wohnen wie zuhause</p>
+     ${TITLE(['Ankommen.', 'Durchatmen.'], 112)}
+     <div class="gline" style="width:300px;margin:30px 0"></div>
+     <p class="lead fade d4">Eigene Küche, gemütlicher Wohnbereich, Bad mit WC.</p>
+     <p class="serif fade d5" style="font-size:32px;font-style:italic;color:rgba(244,239,228,.62);margin-top:10px">Own kitchen · cosy living area · bathroom with WC.</p>
+   </div>`,
+  // 19 terrace
+  `${P('kb', 's-terr', 'inset:0')}<div class="grad-l"></div>${SUN()}
+   ${P('kb2 round frame rv-r d3', 's-terr3', 'left:1290px;top:190px;width:546px;height:400px')}
+   ${P('kb3 round frame rv-r d5', 's-terr2', 'left:1290px;top:620px;width:546px;height:400px')}
+   <div style="position:absolute;left:84px;top:310px;width:900px">
+     <p class="kick fade">Terrasse & Restaurant</p>
+     ${TITLE(['Sommerabende', 'auf der Terrasse.'], 118)}
+     <div class="gline" style="width:300px;margin:30px 0"></div>
+     <div style="display:flex;flex-direction:column;gap:14px;align-items:flex-start">
+       <span class="pill fade d5">Frühstück · täglich <b>8 – 10</b> Uhr</span>
+       <span class="pill fade d6">Abendessen · Di – So <b>17 – 21</b> Uhr</span>
+     </div>
+   </div>`,
+  // 20 summer activities
+  `${P('kb3', 's-pano', 'inset:0')}<div class="grad-b"></div>${SUN()}
+   ${P('kb round frame rv-up d2', 's-krimml', 'left:84px;top:600px;width:420px;height:300px')}
+   ${P('kb2 round frame rv-up d3', 's-lake', 'left:530px;top:600px;width:420px;height:300px')}
+   ${P('kb round frame rv-up d4', 's-mtb', 'left:976px;top:600px;width:420px;height:300px')}
+   ${P('kb2 round frame rv-up d5', 's-hike', 'left:1422px;top:600px;width:414px;height:300px')}
+   <div style="position:absolute;left:84px;top:190px;width:1600px">
+     <p class="kick fade">Sommer · Hollersbach</p>
+     ${TITLE(['Wandern, Biken, Seen.'], 118)}
+     <p class="lead fade d4" style="margin-top:18px">Mit der Panoramabahn auf den Berg – Wasserfälle, Bergseen und Almen ringsum.</p>
+   </div>
+   <div style="position:absolute;left:84px;top:918px;display:flex;gap:26px;font-size:20px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(244,239,228,.78)">
+     <span class="fade d5" style="width:420px">Krimmler Wasserfälle</span><span class="fade d6" style="width:420px">Hintersee</span><span class="fade d7" style="width:420px">Mountainbike</span><span class="fade d8">Wandern</span>
+   </div>`,
+  // 21 service
+  `${P('kb2', 'skiraum', 'inset:0')}<div style="position:absolute;inset:0;background:rgba(17,25,21,.86)"></div>${C()}
+   <div style="position:absolute;left:84px;right:84px;top:200px">
+     <p class="kick fade">Service · Good to know</p>
+     ${TITLE(['Gut zu wissen.'], 120)}
+   </div>
+   <div style="position:absolute;left:84px;right:84px;top:470px;display:grid;grid-template-columns:repeat(3,1fr);gap:46px 60px">
+     ${[['bus', 'Guest Mobility Ticket', 'Bus & Bahn im Land Salzburg inklusive'], ['ski', 'Skiraum', 'mit Schuhtrocknern'], ['wifi', 'Gratis WLAN', 'free Wi-Fi'],
+        ['card', 'M+ Gästekarte', 'Vorteile in der Region Mittersill'], ['car', 'Gratis Parkplatz', 'free parking'], ['cup', 'Frühstücksbuffet', 'täglich 8 – 10 Uhr']]
+       .map(([k, t, s], i) => `<div class="pop d${i + 2}" style="display:flex;gap:26px;align-items:center">${ic(k)}<div><p class="serif" style="font-size:44px;font-style:italic;line-height:1.05">${t}</p><p style="font-size:22px;color:rgba(244,239,228,.7);margin-top:6px">${s}</p></div></div>`).join('')}
+   </div>`,
+  // 22 thanks
+  `${P('kb', 'chalet2', 'inset:0')}<div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(17,25,21,.95) 0%,rgba(17,25,21,.85) 55%,rgba(17,25,21,.55) 100%)"></div>${C()}${SNOW(50)}
+   <div style="position:absolute;left:84px;top:280px;width:860px">
+     <p class="kick fade">Danke · Thank you</p>
+     ${TITLE(['Schön, dass', 'Sie da sind.'], 132)}
+     <div class="gline" style="width:300px;margin:30px 0"></div>
+     <p class="lead fade d4">Fragen? WhatsApp & Telefon <b style="color:var(--gold-l)">+43 664 2376571</b></p>
+   </div>
+   <div style="position:absolute;left:1050px;top:330px;display:flex;gap:56px">
+     <div class="pop d3" style="text-align:center"><div class="qr"><img src="img/qr-site.png" alt=""></div><p class="sub" style="margin-top:22px;color:var(--cream)">kitzalpen.at</p><p style="font-size:20px;color:rgba(244,239,228,.65);margin-top:6px">Zimmer · Speisekarte · Ausflüge</p></div>
+     <div class="pop d5" style="text-align:center"><div class="qr"><img src="img/qr-review.png" alt=""></div><p class="sub" style="margin-top:22px;color:var(--cream)">Google ★★★★★</p><p style="font-size:20px;color:rgba(244,239,228,.65);margin-top:6px">Bewerten Sie uns · Rate us</p></div>
+   </div>${R()}`,
+];
+
+/* ---------- engine: one time function, also used to render the video frame by frame ---------- */
+const D = 8, X = 1;                       // slide length, cross-fade
+const STEP = D - X, TOTAL = SLIDES.length * STEP;
+const stage = document.getElementById('stage');
+const RENDER = new URLSearchParams(location.search).has('render');
+if (RENDER) { document.getElementById('clock').style.display = 'none'; }
+const els = SLIDES.map((html, i) => { const d = document.createElement('section'); d.className = 's'; d.style.zIndex = i + 1; d.innerHTML = html; stage.insertBefore(d, document.getElementById('brand')); return d; });
+const prog = document.getElementById('prog'); prog.innerHTML = SLIDES.map(() => '<i><b></b></i>').join('');
+const bars = [...prog.querySelectorAll('b')];
+function fit() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transformOrigin = 'center'; stage.style.transform = `translate(-50%,-50%) scale(${k})`; }
+fit(); addEventListener('resize', fit);
+function seek(el, ms) { el.getAnimations({ subtree: true }).forEach((a) => { a.pause(); a.currentTime = ms; }); }
+function render(t) {
+  t = ((t % TOTAL) + TOTAL) % TOTAL;
+  els.forEach((el, i) => {
+    let lt = t - i * STEP;
+    if (i === els.length - 1 && t < X) lt = t + TOTAL - i * STEP;
+    const on = lt >= 0 && lt < D;
+    if (on && !el.classList.contains('on')) el.classList.add('on');
+    if (!on && el.classList.contains('on')) el.classList.remove('on');
+    if (on) seek(el, lt * 1000);
+  });
+  const cur = Math.min(SLIDES.length - 1, Math.floor(t / STEP));
+  bars.forEach((b, i) => { b.style.width = i < cur ? '100%' : i === cur ? `${((t - cur * STEP) / STEP) * 100}%` : '0%'; });
+}
+function clock() { const d = new Date(); document.getElementById('clk').textContent = d.toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' }); document.getElementById('dte').textContent = d.toLocaleDateString('de-AT', { weekday: 'long', day: 'numeric', month: 'long' }); }
+window.KZ = { render, TOTAL };
+if (!RENDER) {
+  clock(); setInterval(clock, 10000);
+  const t0 = performance.now();
+  const loop = (now) => { render(X + (now - t0) / 1000); requestAnimationFrame(loop); };
+  document.fonts.ready.then(() => requestAnimationFrame(loop));
+  // fullscreen on first click / remote OK
+  addEventListener('click', () => document.documentElement.requestFullscreen?.().catch(() => {}));
+  addEventListener('keydown', (e) => { if (e.key === 'Enter') document.documentElement.requestFullscreen?.().catch(() => {}); });
+}
+</script>
+</body>
+</html>
