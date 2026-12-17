@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<title>Lyra · Winter Photo Corner A5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* A5 front/back, trim 148 x 210 mm + 20 mm bleed on every side = 188 x 250 mm.
+   Content stays 8 mm inside the trim (28 mm from the sheet edge). */
+:root{--gold:#d8b46a;--gold2:#f1d9a0;--gold3:#a8843f;--ice:#dfeefa;--text:#f5efe2;--muted:#c3cdd2;
+  --serif:'Cormorant Garamond','Times New Roman',serif;--sans:'Montserrat',Arial,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#555}
+body{font-family:var(--sans);color:var(--text);font-variant-numeric:lining-nums}
+.sheet{width:188mm;height:250mm;position:relative;overflow:hidden;margin:0 auto 8mm;
+  background:radial-gradient(110mm 70mm at 50% 8%,rgba(190,220,255,.22),transparent 70%),radial-gradient(90mm 90mm at 108% 75%,rgba(216,180,106,.16),transparent 70%),
+  radial-gradient(90mm 110mm at -8% 60%,rgba(120,170,210,.16),transparent 70%),linear-gradient(180deg,#0b2030 0%,#0a1b18 45%,#06120c 100%)}
+.frame{position:absolute;inset:24mm;border:.3mm solid rgba(223,238,250,.5);border-radius:2mm;z-index:5}
+.frame::before,.frame::after{content:"";position:absolute;width:6mm;height:6mm;border:.5mm solid var(--gold)}
+.frame::before{left:-1.4mm;top:-1.4mm;border-right:0;border-bottom:0}
+.frame::after{right:-1.4mm;bottom:-1.4mm;border-left:0;border-top:0}
+.snow{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.gold{background:linear-gradient(180deg,#fff7e3,var(--gold2) 42%,var(--gold) 72%,var(--gold3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.inner{position:absolute;left:28mm;right:28mm;top:28mm;bottom:28mm;display:flex;flex-direction:column;align-items:center;text-align:center;z-index:3}
+.inner>*{flex-shrink:0}
+.logo{width:17mm;filter:drop-shadow(0 1mm 3mm rgba(0,0,0,.5))}
+.kicker{font-size:5.8pt;font-weight:600;letter-spacing:.4em;text-transform:uppercase;color:var(--gold);margin-top:2.2mm;padding-left:.4em}
+.wt{font-family:var(--serif);font-style:italic;font-weight:600;font-size:34pt;line-height:.95;margin-top:1mm;padding-bottom:1mm}
+.wt small{display:block;font-style:normal;font-family:var(--sans);font-weight:600;font-size:6.6pt;letter-spacing:.5em;color:var(--ice);margin-top:1mm;padding-left:.5em}
+.ph{position:relative;border-radius:2mm;overflow:hidden;box-shadow:0 2.4mm 6mm rgba(0,0,0,.6),0 0 0 .35mm rgba(223,238,250,.6)}
+.ph img{display:block;width:100%;height:auto}
+.row{display:flex;gap:5mm;align-items:center;width:132mm;margin-top:4mm;text-align:left}
+.row .ph{width:54mm;flex:none}
+.col{flex:1;display:flex;flex-direction:column}
+.voucher{position:relative;border-radius:2.6mm;padding:3mm 4mm 3.2mm;background:linear-gradient(135deg,#f6e2b0,#d8b46a 55%,#a8843f);color:#1a1306;box-shadow:0 2mm 5mm rgba(0,0,0,.5)}
+.voucher::before,.voucher::after{content:"";position:absolute;top:50%;width:5mm;height:5mm;border-radius:50%;background:#0a1b1d;transform:translateY(-50%)}
+.voucher::before{left:-2.5mm}.voucher::after{right:-2.5mm}
+.voucher small{display:block;font-size:5.4pt;font-weight:700;letter-spacing:.22em;text-transform:uppercase}
+.voucher b{display:block;font-family:var(--serif);font-weight:700;font-size:40pt;line-height:.9;margin-top:1mm}
+.voucher b span{font-family:var(--sans);font-size:11pt;letter-spacing:.12em;margin-left:1mm}
+.voucher em{display:block;font-family:var(--serif);font-style:italic;font-size:9.6pt;margin-top:.6mm}
+.steps{display:grid;gap:2.2mm;margin-top:4mm}
+.steps div{display:flex;gap:2.4mm;align-items:flex-start;font-size:7.2pt;line-height:1.35}
+.steps i{font-style:normal;flex:none;width:5.6mm;height:5.6mm;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:9pt;color:#0a1b18;background:var(--ice)}
+.steps strong{color:var(--gold2)}
+.qrbox{display:flex;align-items:center;gap:4.5mm;width:132mm;margin-top:5mm;padding:3mm 4.5mm 3mm 3mm;border-radius:2.6mm;text-align:left;
+  background:linear-gradient(135deg,rgba(223,238,250,.14),rgba(223,238,250,.05));border:.35mm solid rgba(223,238,250,.6)}
+.qr{flex:none;width:30mm;height:30mm;padding:1.8mm;border-radius:1.6mm;background:#fff;box-shadow:0 1mm 3mm rgba(0,0,0,.4)}
+.qr img{display:block;width:100%;height:100%}
+.qrbox small{display:block;font-size:5.6pt;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--ice)}
+.qrbox b{display:block;font-family:var(--serif);font-weight:700;font-size:16pt;line-height:1.05;margin-top:1mm}
+.qrbox p{font-size:7pt;line-height:1.45;color:var(--text);margin-top:1.4mm}
+.qrbox p strong{color:var(--gold2)}
+.announce{display:inline-flex;align-items:center;gap:2.6mm;margin-top:auto;padding:2.2mm 5mm;border-radius:6mm;border:.35mm solid rgba(223,238,250,.6);background:rgba(223,238,250,.08);font-size:7.4pt}
+.announce b{font-family:var(--serif);font-size:13pt;color:var(--gold2)}
+/* back */
+.back .inner{justify-content:center}
+.blogo{width:44mm;filter:drop-shadow(0 2mm 6mm rgba(0,0,0,.55))}
+.orn{display:flex;align-items:center;gap:3mm;color:var(--ice);font-size:9pt;margin-top:6mm}
+.orn::before,.orn::after{content:"";width:22mm;height:.25mm;background:linear-gradient(90deg,transparent,var(--ice))}
+.orn::after{transform:scaleX(-1)}
+.thanks{font-family:var(--serif);font-style:italic;font-weight:600;font-size:40pt;line-height:1;margin-top:5mm;padding-bottom:1mm}
+.tl{font-family:var(--serif);font-style:italic;font-size:11.5pt;color:var(--gold2);margin-top:1mm}
+.msg{font-family:var(--serif);font-size:12pt;line-height:1.5;max-width:118mm;margin-top:6mm}
+.cal{display:flex;align-items:center;gap:6mm;margin-top:8mm;text-align:left}
+.day{width:34mm;border-radius:2.4mm;overflow:hidden;text-align:center;background:linear-gradient(180deg,#fbf6ea,#efe3c6);color:#14281c;box-shadow:0 2mm 5mm rgba(0,0,0,.45)}
+.day::before{content:"";display:block;height:3mm;background:linear-gradient(90deg,#a3201f,#c23a2f)}
+.day span{display:block;font-size:5.4pt;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#6b5a32;margin-top:1.6mm}
+.day b{display:block;font-family:var(--serif);font-weight:700;font-size:38pt;line-height:1}
+.day span:last-child{margin:0 0 2.4mm}
+.cal p{font-size:8pt;line-height:1.5;max-width:70mm}
+.cal p b{display:block;font-family:var(--serif);font-size:15pt;color:var(--gold2);line-height:1.1;margin-bottom:1mm}
+.sign{font-family:var(--serif);font-style:italic;font-size:13pt;color:var(--gold2);margin-top:8mm}
+.foot{display:flex;align-items:center;gap:3mm;margin-top:5mm;font-size:5.8pt;font-weight:600;letter-spacing:.28em;text-transform:uppercase;color:var(--muted)}
+.foot i{width:1mm;height:1mm;border-radius:50%;background:var(--gold);display:block}
+</style>
+</head>
+<body>
+
+<!-- FAȚĂ: concursul + QR -->
+<section class="sheet">
+  <svg class="snow" id="s1" viewBox="0 0 188 250" preserveAspectRatio="none"></svg>
+  <div class="inner">
+    <img class="logo" src="../img/logo.webp" alt="Lyra">
+    <div class="kicker">Concurs · 18 decembrie – 2 ianuarie</div>
+    <div class="wt gold">Winter Photo Corner<small>LYRA</small></div>
+    <div class="row">
+      <div class="ph"><img src="../social/img/winter-corner.jpg" alt="Winter Photo Corner Lyra"></div>
+      <div class="col">
+        <div class="voucher"><small>Cea mai faină poză câștigă</small><b>500<span>LEI</span></b><em>voucher de consumație la Lyra</em></div>
+        <div class="steps">
+          <div><i>1</i><span>Fă-ți o poză în <strong>Winter Photo Corner</strong></span></div>
+          <div><i>2</i><span>Scanează codul QR și adaug-o ca <strong>comentariu la postarea concursului</strong></span></div>
+          <div><i>3</i><span><strong>Cea mai faină poză</strong> câștigă voucherul!</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="qrbox">
+      <div class="qr"><img src="qr-concurs.svg" alt="QR postarea concursului"></div>
+      <div>
+        <small>Scanează · încarcă · câștigă</small>
+        <b class="gold">Încarcă poza ta aici</b>
+        <p>Codul deschide <strong>postarea concursului</strong> de pe pagina de Facebook <strong>Restaurant Lyra</strong>. Pune poza ta într-un comentariu și gata, ești în concurs!</p>
+      </div>
+    </div>
+    <div class="announce">❄ Câștigătorul se anunță pe <b>2 ianuarie</b></div>
+  </div>
+  <div class="frame"></div>
+</section>
+
+<!-- VERSO: mulțumiri + anunț câștigător -->
+<section class="sheet back">
+  <svg class="snow" id="s2" viewBox="0 0 188 250" preserveAspectRatio="none"></svg>
+  <div class="inner">
+    <img class="blogo" src="../img/logo.webp" alt="Lyra">
+    <div class="orn">❄</div>
+    <div class="thanks gold">Vă mulțumim!</div>
+    <div class="tl">Köszönjük! · Thank you!</div>
+    <div class="msg">Mulțumim tuturor celor care au zâmbit în Winter Photo Corner și ne-au trimis pozele lor. Fiecare imagine e o amintire frumoasă de iarnă petrecută la Lyra.</div>
+    <div class="cal">
+      <div class="day"><span>Sâmbătă</span><b>2</b><span>ianuarie</span></div>
+      <p><b>Anunțarea câștigătorului</b>Câștigătorul voucherului de 500 de lei va fi anunțat pe 2 ianuarie, pe pagina de Facebook Restaurant Lyra.</p>
+    </div>
+    <div class="sign">Sărbători fericite și un an nou minunat!</div>
+    <div class="foot">E60 KM 7, Vațman<i></i>restaurantlyra.ro</div>
+  </div>
+  <div class="frame"></div>
+</section>
+
+<script>
+(function(){
+  for (const [id, seed] of [["s1", 3], ["s2", 8]]) {
+    const svg = document.getElementById(id);
+    let k = 0; const r = () => { const x = Math.sin(seed * 91.7 + (k++) * 12.9898) * 43758.5453; return x - Math.floor(x); };
+    const flake = (x, y, R, o) => { let d = ""; for (let a = 0; a < 6; a++) { const t = a * Math.PI / 3, c = Math.cos(t), s = Math.sin(t);
+      d += `M${x} ${y}L${x + c * R} ${y + s * R}`; const bx = x + c * R * .55, by = y + s * R * .55;
+      for (const q of [-1, 1]) { const t2 = t + q * .7; d += `M${bx} ${by}L${bx + Math.cos(t2) * R * .3} ${by + Math.sin(t2) * R * .3}`; } }
+      return `<path d="${d}" stroke="#eaf4ff" stroke-width="${R / 12}" stroke-linecap="round" fill="none" opacity="${o}"/>`; };
+    let o = "";
+    const F = [[12, 14, 6], [176, 12, 7], [10, 120, 5], [178, 110, 5], [14, 236, 6], [174, 238, 7], [94, 8, 4], [94, 243, 4], [8, 64, 3.5], [180, 180, 4]];
+    for (const [x, y, R] of F) o += flake(x, y, R, .6 + r() * .3);
+    for (let i = 0; i < 380; i++) { const x = r() * 188, y = r() * 250; if (x > 22 && x < 166 && y > 22 && y < 228) continue; o += `<circle cx="${x}" cy="${y}" r="${.25 + r() * .6}" fill="#fff" opacity="${.3 + r() * .6}"/>`; }
+    svg.innerHTML = o;
+  }
+})();
+</script>
+</body>
+</html>
