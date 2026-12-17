@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<title>Lyra · Popas la preț domol A4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* A4 front/back, trim 210 x 297 mm + 30 mm bleed on every side = 270 x 357 mm.
+   Content stays ~12 mm inside the trim. Photos are shown whole. */
+:root{--bg:#06120c;--gold:#d8b46a;--gold2:#f1d9a0;--gold3:#a8843f;--text:#f5efe2;--muted:#c9c1ad;
+  --serif:'Cormorant Garamond','Times New Roman',serif;--sans:'Montserrat',Arial,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#555}
+body{font-family:var(--sans);color:var(--text);font-variant-numeric:lining-nums}
+.sheet{width:270mm;height:357mm;position:relative;overflow:hidden;margin:0 auto 10mm;background:var(--bg)}
+.glow{position:absolute;inset:0;background:
+  radial-gradient(150mm 90mm at 50% 10%,rgba(216,180,106,.22),transparent 70%),
+  radial-gradient(140mm 140mm at 108% 80%,rgba(179,38,42,.20),transparent 70%),
+  radial-gradient(130mm 150mm at -8% 55%,rgba(40,110,70,.30),transparent 70%)}
+.frame{position:absolute;inset:36mm;border:.35mm solid rgba(216,180,106,.6);border-radius:2.4mm;z-index:5}
+.frame::before,.frame::after{content:"";position:absolute;width:8mm;height:8mm;border:.6mm solid var(--gold)}
+.frame::before{left:-1.6mm;top:-1.6mm;border-right:0;border-bottom:0}
+.frame::after{right:-1.6mm;bottom:-1.6mm;border-left:0;border-top:0}
+.gold{background:linear-gradient(180deg,#fff7e3,var(--gold2) 42%,var(--gold) 72%,var(--gold3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.inner{position:absolute;left:42mm;right:42mm;top:42mm;bottom:41mm;display:flex;flex-direction:column;align-items:center;text-align:center;z-index:3}
+.inner>*{flex-shrink:0}
+.kicker{font-size:7.4pt;font-weight:600;letter-spacing:.4em;text-transform:uppercase;color:var(--gold);padding-left:.4em}
+.ph{position:relative;border-radius:2.4mm;overflow:hidden;box-shadow:0 3mm 8mm rgba(0,0,0,.55),0 0 0 .4mm rgba(216,180,106,.75)}
+.ph img{display:block;width:100%;height:auto}
+/* front */
+.logo{width:26mm;filter:drop-shadow(0 1mm 3mm rgba(0,0,0,.5))}
+h1{font-family:var(--serif);font-style:italic;font-weight:600;font-size:46pt;line-height:1;margin-top:1.4mm;padding-bottom:1mm}
+.sub{font-family:var(--serif);font-style:italic;font-size:15pt;color:var(--gold2)}
+.salon{width:186mm;margin-top:5mm}
+.row{display:flex;align-items:center;gap:8mm;width:186mm;margin-top:6mm;text-align:left}
+.row .ph{width:92mm;flex:none}
+.offer{flex:1}
+.pct{display:flex;align-items:flex-start;line-height:.8}
+.pct b{font-family:var(--serif);font-weight:700;font-size:104pt;letter-spacing:-1mm}
+.pct span{font-family:var(--serif);font-weight:700;font-size:42pt;margin-top:2mm;margin-left:1mm}
+.lm{font-family:var(--serif);font-style:italic;font-weight:600;font-size:21pt;margin-top:1mm}
+.when{display:grid;gap:2.2mm;margin-top:4mm}
+.when div{display:flex;align-items:center;gap:3mm;font-size:11pt;font-weight:600}
+.when i{font-style:normal;width:9mm;height:9mm;border-radius:50%;display:grid;place-items:center;flex:none;background:rgba(216,180,106,.14);border:.35mm solid rgba(216,180,106,.7);font-size:10pt}
+.when strong{color:var(--gold2)}
+.invite{font-family:var(--serif);font-style:italic;font-size:17pt;color:var(--gold2);margin-top:auto}
+.fine{font-size:7.4pt;color:var(--muted);margin-top:2.4mm}
+.foot{display:flex;align-items:center;gap:4mm;margin-top:3mm;font-size:7pt;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+.foot i{width:1.2mm;height:1.2mm;border-radius:50%;background:var(--gold);display:block}
+/* back */
+.back .inner{justify-content:center}
+.blogo{width:80mm;filter:drop-shadow(0 3mm 8mm rgba(0,0,0,.55))}
+.orn{display:flex;align-items:center;gap:4mm;color:var(--gold);font-size:10pt;margin-top:10mm}
+.orn::before,.orn::after{content:"";width:34mm;height:.3mm;background:linear-gradient(90deg,transparent,var(--gold))}
+.orn::after{transform:scaleX(-1)}
+.thanks{font-family:var(--serif);font-style:italic;font-weight:600;font-size:64pt;line-height:1;margin-top:8mm;padding-bottom:2mm}
+.tl{font-family:var(--serif);font-style:italic;font-size:17pt;color:var(--gold2);margin-top:2mm}
+.msg{font-family:var(--serif);font-size:17pt;line-height:1.5;max-width:150mm;margin-top:10mm}
+.sign{font-family:var(--serif);font-style:italic;font-size:18pt;color:var(--gold2);margin-top:8mm}
+.contact{display:flex;gap:10mm;margin-top:14mm;font-size:8.6pt;color:var(--muted);text-align:center}
+.contact b{display:block;font-size:6.8pt;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:1.4mm;font-weight:600}
+.spark{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+</style>
+</head>
+<body>
+
+<!-- FAȚĂ: oferta -->
+<section class="sheet">
+  <div class="glow"></div>
+  <svg class="spark" id="sp1" viewBox="0 0 270 357" preserveAspectRatio="none"></svg>
+  <div class="inner">
+    <img class="logo" src="../img/logo.webp" alt="Lyra">
+    <div class="kicker" style="margin-top:3mm">18 decembrie – 12 februarie</div>
+    <h1 class="gold">Popas la preț domol</h1>
+    <div class="sub">Fă un popas la noi și bucură-te de o masă pe gustul tău</div>
+    <div class="ph salon"><img src="salon-hd.jpg" alt="Salonul Lyra"></div>
+    <div class="row">
+      <div class="ph"><img src="../tv/img/ciolan-varza-rosie.jpg" alt=""></div>
+      <div class="offer">
+        <div class="pct gold"><b>−20</b><span>%</span></div>
+        <div class="lm">la tot meniul</div>
+        <div class="when">
+          <div><i>📅</i><span>De <strong>luni până vineri</strong></span></div>
+          <div><i>⏰</i><span>Între orele <strong>09:00 – 12:00</strong></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="invite">Te așteptăm cu drag să faci un popas cu folos! ❤️</div>
+    <div class="fine">Oferta este valabilă în perioada 18 decembrie – 12 februarie și nu se cumulează cu alte promoții.</div>
+    <div class="foot">E60 KM 7, Vațman<i></i>0265 333 090<i></i>restaurantlyra.ro</div>
+  </div>
+  <div class="frame"></div>
+</section>
+
+<!-- VERSO: mulțumire -->
+<section class="sheet back">
+  <div class="glow"></div>
+  <svg class="spark" id="sp2" viewBox="0 0 270 357" preserveAspectRatio="none"></svg>
+  <div class="inner">
+    <img class="blogo" src="../img/logo.webp" alt="Lyra">
+    <div class="orn">✦</div>
+    <div class="thanks gold">Vă mulțumim!</div>
+    <div class="tl">Köszönjük! · Thank you!</div>
+    <div class="msg">Vă mulțumim că ne-ați trecut pragul. De 20 de ani gătim cu drag, ca acasă, și ne bucurăm de fiecare popas pe care îl faceți la noi. Vă așteptăm cu aceeași căldură și data viitoare!</div>
+    <div class="sign">Cu drag, echipa Lyra</div>
+    <div class="contact">
+      <div><b>Adresă</b>E60 KM 7, Vațman</div>
+      <div><b>Telefon</b>0265 333 090</div>
+      <div><b>Web</b>restaurantlyra.ro</div>
+    </div>
+  </div>
+  <div class="frame"></div>
+</section>
+
+<script>
+function sp(svg, seed) {
+  const r = k => { const x = Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
+  let o = "";
+  for (let i = 0; i < 420; i++) {
+    const x = r(i) * 270, y = r(i + 500) * 357, s = .2 + r(i + 900) * .6, a = .25 + r(i + 1300) * .55;
+    if (x > 38 && x < 232 && y > 38 && y < 319) continue;
+    if (r(i + 1700) > .88) { const L = 1.4 + s * 3; o += `<path d="M${x} ${y-L}Q${x} ${y} ${x+L} ${y}Q${x} ${y} ${x} ${y+L}Q${x} ${y} ${x-L} ${y}Q${x} ${y} ${x} ${y-L}Z" fill="#f1d9a0" opacity="${a}"/>`; }
+    else o += `<circle cx="${x}" cy="${y}" r="${s * .5}" fill="#f1d9a0" opacity="${a * .7}"/>`;
+  }
+  svg.innerHTML = o;
+}
+sp(document.getElementById("sp1"), 4); sp(document.getElementById("sp2"), 9);
+</script>
+</body>
+</html>
