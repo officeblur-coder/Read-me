@@ -86,8 +86,28 @@ const fmtNum = n => {
   const s = Number.isInteger(n) ? String(n) : n.toFixed(2);
   return lang === "en" ? s : s.replace(".", ",");
 };
-const price = p => (typeof p === "number" ? fmtNum(p) : esc(p));
-const priceHTML = p => `<span class="price">${price(p)}<small>LEI</small></span>`;
+/* ---------- HAPPY HOUR ----------
+   18 Dec 2026 – 12 Feb 2027, Monday–Friday 09:00–12:00 (Romanian time): every price −20%.
+   Switches on and off by itself; ?hh=1 / ?hh=0 force it on/off for checking. */
+const HH = { from: "2026-12-18", to: "2027-02-12", days: [1, 2, 3, 4, 5], start: 9, end: 12, pct: 20 };
+let happy = false;
+function roNow() {
+  const o = {}; new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Bucharest", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hour12: false, weekday: "short" })
+    .formatToParts(new Date()).forEach(x => (o[x.type] = x.value));
+  return { date: `${o.year}-${o.month}-${o.day}`, hour: (+o.hour) % 24, wd: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(o.weekday) };
+}
+function isHappy() {
+  const f = (location.search.match(/[?&]hh=([01])/) || [])[1];
+  if (f) return f === "1";
+  try { const n = roNow(); return n.date >= HH.from && n.date <= HH.to && HH.days.includes(n.wd) && n.hour >= HH.start && n.hour < HH.end; } catch (e) { return false; }
+}
+const disc = p => Math.round(p * (100 - HH.pct)) / 100;
+const eff = p => (happy && typeof p === "number" ? disc(p) : p);
+const price = p => (typeof p === "number" ? fmtNum(eff(p)) : esc(p));
+const money = v => (happy ? `<s>${fmtNum(v)}</s> ${fmtNum(disc(v))}` : fmtNum(v));
+const priceHTML = p => (happy && typeof p === "number"
+  ? `<span class="price hh"><s>${fmtNum(p)}</s>${fmtNum(disc(p))}<small>LEI</small></span>`
+  : `<span class="price">${price(p)}<small>LEI</small></span>`);
 const hour = () => new Date().getHours();
 const greet = () => { const h = hour(); return h < 11 ? t("morning") : h < 18 ? t("day") : t("evening"); };
 const plus = '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
@@ -95,7 +115,7 @@ const check = '<svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>';
 const playI = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
 const gridI = '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>';
 
-const sub = it => it.half ? `${esc(t("half"))}: ${fmtNum(it.half[0])} lei` : it.glass ? `${esc(t("glass"))}: ${fmtNum(it.glass)} lei` : it.big ? `${esc(it.big[1])}: ${fmtNum(it.big[0])} lei` : "";
+const sub = it => it.half ? `${esc(t("half"))}: ${money(it.half[0])} lei` : it.glass ? `${esc(t("glass"))}: ${money(it.glass)} lei` : it.big ? `${esc(it.big[1])}: ${money(it.big[0])} lei` : "";
 function tagsHTML(it, max = 3) {
   const f = (it.f || "").split(" ").filter(x => x && t("tags")[x]);
   const order = ["new", "spicy", "chef", "smoker", "charcoal", "veg", "post", "home", "share", "hot", "kids", "garnish", "nonalc"];
@@ -307,7 +327,7 @@ function openDish(id) {
       <h2>${esc(tr(it.n))}</h2>
       ${it.d ? `<p class="desc">${esc(tr(it.d))}</p>` : ""}
       ${tagAll ? `<div class="dd-tags">${tagAll}</div>` : ""}
-      <div class="dd-row"><div><div class="w">${esc(it.w || "")}</div>${it.half ? `<div class="w">${esc(t("half"))}: <b>${fmtNum(it.half[0])} lei</b> · ${esc(it.half[1])}</div>` : (it.glass || it.big) ? `<div class="w">${sub(it)}</div>` : ""}</div>${priceHTML(it.p)}</div>
+      <div class="dd-row"><div><div class="w">${esc(it.w || "")}</div>${it.half ? `<div class="w">${esc(t("half"))}: <b>${money(it.half[0])} lei</b> · ${esc(it.half[1])}</div>` : (it.glass || it.big) ? `<div class="w">${sub(it)}</div>` : ""}</div>${priceHTML(it.p)}</div>
       ${wine ? `<button class="pair" data-wine="${wine.id}"><span class="gl">🍷</span><span><small>${esc(t("pairWith"))}</small><b>${esc(tr(wine.n))}</b></span></button>` : ""}
       <div class="dd-actions">
         <button class="btn btn-gold" id="ddAdd">${plus.replace("<svg", '<svg style="stroke-width:2.4"')}${esc(t("addToList"))}</button>
@@ -369,7 +389,7 @@ function flyToCart(el) {
 }
 function orderStats() {
   let n = 0, sum = 0, approx = false;
-  for (const id in st.order) { const q = st.order[id], it = BY[id]; n += q; if (typeof it.p === "number") sum += it.p * q; else { approx = true; sum += (parseFloat(String(it.p)) || 0) * q; } }
+  for (const id in st.order) { const q = st.order[id], it = BY[id]; n += q; if (typeof it.p === "number") sum += eff(it.p) * q; else { approx = true; sum += (parseFloat(String(it.p)) || 0) * q; } }
   return { n, sum, approx };
 }
 function updateBadge(bump) {
@@ -384,7 +404,7 @@ function renderList() {
     <h2>${esc(t("myList"))}</h2><p class="note">${esc(t("listNote"))}</p>
     <div class="litems">${ids.length ? ids.map(id => { const it = BY[id]; return `
       <div class="li">${it.img ? `<img src="${src(it, 1)}" alt="">` : `<img alt="" src="img/t/${cat(it.cat).cover}.webp">`}
-        <div class="lt"><b>${esc(tr(it.n))}</b><span>${price(it.p)} lei</span></div>
+        <div class="lt"><b>${esc(tr(it.n))}</b><span>${typeof it.p === "number" ? money(it.p) : price(it.p)} lei</span></div>
         <div class="qty"><button data-q="-1" data-id="${id}">−</button><em>${st.order[id]}</em><button data-q="1" data-id="${id}">+</button></div></div>`; }).join("")
       : `<div class="empty">${t("empty")}</div>`}</div>
     ${ids.length ? `<div class="ltotal"><span>${esc(t("total"))}${approx ? " ≈" : ""}</span><span class="price">${fmtNum(Math.round(sum * 100) / 100)}<small>LEI</small></span></div>
@@ -494,8 +514,29 @@ $("#toTop").onclick = () => scrollTo({ top: 0, behavior: "instant" });
 $("#btnLang").onclick = () => {
   const order = ["ro", "en", "hu"]; setLang(order[(order.indexOf(lang) + 1) % 3]);
   track("limba schimbată: " + lang.toUpperCase());
-  const y = scrollY; render(); scrollTo(0, y);
+  const y = scrollY; render(); updateBand(); scrollTo(0, y);
 };
+const HH_TXT = {
+  ro: ["HAPPY HOUR", "−20% la tot meniul", "Prețurile afișate sunt deja reduse", "Luni – Vineri · 09:00 – 12:00", "Nu se cumulează cu alte promoții"],
+  en: ["HAPPY HOUR", "−20% on the whole menu", "Prices shown are already discounted", "Mon – Fri · 09:00 – 12:00", "Cannot be combined with other offers"],
+  hu: ["HAPPY HOUR", "−20% az egész étlapra", "A feltüntetett árak már kedvezményesek", "H – P · 09:00 – 12:00", "Más akcióval nem vonható össze"]
+};
+function updateBand() {
+  const b = $("#hhband");
+  document.body.classList.toggle("happy", happy);
+  b.hidden = !happy; if (!happy) return;
+  const x = HH_TXT[lang] || HH_TXT.ro;
+  const one = `<span><b>✦ ${x[0]}</b><em>${esc(x[1])}</em>${esc(x[2])} · ${esc(x[3])} · ${esc(x[4])}</span>`;
+  b.innerHTML = `<div class="hh-track">${one.repeat(4)}</div>`;
+}
+function checkHappy() {
+  const h = isHappy(); if (h === happy) return;
+  happy = h; updateBand();
+  if (!$("#app").hidden) { const y = scrollY; render(); scrollTo(0, y); if (!$("#list").hidden) renderList(); }
+}
+happy = isHappy();
+setInterval(checkHappy, 20000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) checkHappy(); });
 function setLang(l) { lang = l; try { localStorage.setItem("lyra-lang", l); } catch (e) {} }
 
 /* =====================================================================
@@ -533,7 +574,7 @@ document.querySelectorAll(".lang-btn").forEach(b => b.onclick = () => {
   goFullscreen();
   setLang(b.dataset.lang);
   track("limba: " + b.dataset.lang.toUpperCase());
-  render();
+  render(); updateBand();
   $("#app").hidden = false;
   $("#intro").classList.add("leave");
   setTimeout(() => { $("#intro").classList.add("gone"); $("#intro").hidden = true; }, 950);
